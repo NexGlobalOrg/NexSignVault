@@ -1,0 +1,101 @@
+# Custom ESLint plugin
+
+## Ownership and execution
+
+`frontend/packages/eslint-plugin-nexsignvault` is the single canonical
+implementation of NexSignVault-specific JavaScript and TypeScript source
+rules. `frontend/packages/eslint-config` composes standard ESLint rules,
+maintained plugins, and the custom plugin into the only Flat Config.
+`pnpm lint` builds workspace dependencies and the plugin, then runs the full
+configuration with zero tolerated warnings. A successful frontend `prepare`
+build makes the plugin resolvable by editor integrations after installation;
+open the repository root as the VS Code workspace. Its settings route ESLint
+to `frontend/`.
+
+The plugin package is private and workspace-owned. Do not create another
+plugin, duplicate a rule under an alias, or add a frontend-specific package to
+the NexSignVault repository root.
+
+## Rule inventory and ownership
+
+- `nexsignvault/documentation-remarks` requires a meaningful declaration
+  summary and explanatory `@remarks`, and rejects metadata-only blocks and
+  known placeholder descriptions. Maintained `eslint-plugin-jsdoc` rules own
+  declaration coverage, applicable tag descriptions, and return documentation.
+  The documentation rules run through `pnpm lint` across maintained source,
+  tests, scripts, and root-level JavaScript/TypeScript tooling. They enforce
+  structural and objectively recognizable issues; semantic accuracy still
+  requires source review.
+- `nexsignvault/no-non-documentation-comments` rejects ordinary comments in
+  ESLint-managed JavaScript and TypeScript. The repository integrity scanner
+  retains broader coverage for generated/excluded files and CSS or shell
+  comments.
+- `nexsignvault/no-relative-imports` covers only dynamic imports, TypeScript
+  import types, and CommonJS `require`. ESLint core `no-restricted-imports`
+  owns static imports and re-exports, preventing duplicate diagnostics.
+- `nexsignvault/no-cross-feature-private-imports` protects application feature
+  ownership and public feature indexes, a NexSignVault-specific boundary not
+  represented by the existing import plugins.
+- `nexsignvault/no-redundant-jsdoc-types` allows truthful `{void}` return tags;
+  TypeScript additionally uses `jsdoc/no-types` to reject redundant types.
+- `nexsignvault/semantic-conditions` requires a named predicate for
+  boolean-valued conditions and JSX logical rendering. The maintained
+  `@typescript-eslint/strict-boolean-expressions` rule owns non-boolean
+  condition types so one finding does not produce duplicate diagnostics.
+- `nexsignvault/no-unauthorized-native-controls` rejects direct native control
+  JSX and React `createElement` calls in application code, including local
+  string aliases. Reusable controls must come from the public `@nex-ui/react`
+  package.
+- `nexsignvault/no-browser-native-validation` requires JSX forms to use
+  `noValidate` and rejects `reportValidity`, `setCustomValidity`, and global
+  browser alert/confirm/prompt interfaces.
+- `nexsignvault/no-direct-external-ui-imports` rejects static, re-exported,
+  dynamic-literal, and CommonJS imports from known generic component-library
+  packages while allowing low-level positioning and icon adapters.
+- `nexsignvault/no-native-title-tooltips` rejects `title` props on native and
+  Nex UI interactive controls without restricting semantic dialog or content
+  titles.
+- `nexsignvault/no-unauthorized-test-frameworks` rejects imports from browser
+  automation frameworks; isolated unit runners and component-testing tools
+  remain permitted.
+
+The rules are separate modules in `packages/eslint-plugin-nexsignvault/src/rules/`.
+Shared JSDoc parsing and return-behavior analysis live in focused support
+modules, not in the rule registry.
+
+## Adding or changing a rule
+
+1. Inspect the active Flat Config and evaluate ESLint core,
+   TypeScript-ESLint, `eslint-plugin-jsdoc`, React and other installed plugins.
+   Implement a custom rule only for a requirement they cannot reliably cover.
+2. Use the TypeScript ESLint rule API and AST nodes. Use parser services and
+   the type checker only for rules that require actual TypeScript types.
+3. Give each rule metadata, documentation URL, schema, stable message IDs and
+   actionable diagnostics. Avoid semantic fixes and suggestions unless their
+   safety is provable.
+4. Register the rule once in `src/index.ts`, enable it as an error in the
+   appropriate canonical Flat Config scope, and document its boundary here and
+   in the package README.
+5. Add valid, invalid, edge and regression cases to its RuleTester suite.
+   Plugin integrity tests verify implementation, suite, docs and activation
+   inventories remain aligned.
+6. Run the focused RuleTester suite, `pnpm lint`, and `pnpm quality`. Use a
+   temporary invalid source fixture to verify an ordinary lint diagnostic;
+   remove the fixture before finishing.
+
+## Standalone checks and boundaries
+
+Do not add a separate script for JavaScript or TypeScript source checks already
+expressible through ESLint. Core Flat Config options and custom rules report
+inline configuration and source violations during `pnpm lint`. The
+`quality:no-suppressions` repository-governance scanner remains because it
+also checks filesystem ownership, non-ESLint languages and excluded/generated
+source. Stylelint owns CSS checks; Dependency Cruiser owns repository-wide
+dependency graphs; TypeScript, Knip, Vitest, package verification, and Graphify
+retain their respective responsibilities.
+
+Future Nex JavaScript and TypeScript projects should maintain one
+project-owned custom plugin when project-specific rules are needed, reuse
+maintained rules first, test and document each custom rule, and execute all
+applicable rules through the project's standard lint command. Do not create a
+shared external ESLint repository as part of this standard.

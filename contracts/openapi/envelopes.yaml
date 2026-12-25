@@ -1,0 +1,1627 @@
+openapi: 3.1.0
+info:
+  title: NexSignVault API
+  version: 0.1.0
+  description: >
+    Defines workspace-scoped envelope and document operations, validation,
+    and error-response contracts for the NexSignVault API.
+servers:
+  - url: /api
+    description: API base path used by the current deployment.
+paths:
+  /envelopes:
+    description: Creates a new envelope draft from the supplied recipient and title.
+    post:
+      operationId: createEnvelope
+      summary: Create an envelope draft
+      description: >
+        Validates the requested title and recipient address, then returns the
+        newly created draft. The operation does not send the envelope for
+        signature.
+      requestBody:
+        required: true
+        description: Recipient and title information for the new draft.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEnvelopeRequest"
+      responses:
+        "201":
+          description: The validated envelope draft created from this request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Envelope"
+        "400":
+          description: The request body could not be parsed as JSON.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: A syntactically valid request contains fields that violate the envelope constraints.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/envelopes:
+    description: Reads and filters envelopes within one explicitly selected workspace.
+    get:
+      operationId: listEnvelopes
+      summary: List workspace envelopes
+      description: >
+        Returns matching envelopes in the selected workspace, ordered by the
+        requested field and divided into one-based pages.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Identifier of the workspace whose envelopes are requested.
+            Production APIs must verify that the authenticated principal can
+            access this workspace. The value must contain 1 to 128 characters
+            and at least one non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: query
+          name: search
+          required: false
+          description: >
+            Optional case-insensitive search across envelope identifiers,
+            titles, and recipient email addresses. At most 120 characters are
+            accepted.
+          schema:
+            type: string
+            maxLength: 120
+        - in: query
+          name: status
+          required: false
+          description: >
+            Repeat this parameter to include multiple envelope lifecycle
+            statuses. `all` disables status filtering and must appear alone;
+            `in_progress` includes awaiting-signature, in-review, and
+            expiring-soon envelopes and must also appear alone. When omitted,
+            the filter defaults to `all`.
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 7
+            uniqueItems: true
+            items:
+              type: string
+              enum:
+                - all
+                - in_progress
+                - awaiting_signature
+                - cancelled
+                - in_review
+                - completed
+                - draft
+                - expired
+                - expiring_soon
+            default:
+              - all
+          style: form
+          explode: true
+        - in: query
+          name: page
+          required: false
+          description: >
+            One-based page number; defaults to 1. Values below 1 or above the
+            JavaScript safe-integer limit are rejected.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+            default: 1
+        - in: query
+          name: pageSize
+          required: false
+          description: >
+            Number of matching envelopes requested per page; defaults to 25
+            and must be between 1 and 100.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - in: query
+          name: sortBy
+          required: false
+          description: Field used to order matching envelopes before pagination; accepts `updatedAt` or `title` and defaults to `updatedAt`.
+          schema:
+            type: string
+            enum: [updatedAt, title]
+            default: updatedAt
+        - in: query
+          name: sortOrder
+          required: false
+          description: Direction applied to the selected sort field; accepts `asc` or `desc` and defaults to `desc`.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: Matching workspace envelopes and pagination totals.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvelopeCollection"
+        "403":
+          description: The workspace identifier is absent or the caller cannot access that workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: A list filter, page, page size, or sort value violates the accepted constraints.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: An unexpected server failure prevented retrieval of the envelope collection.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/envelopes/{envelopeId}/send:
+    description: Sends one draft envelope for signature in the selected workspace.
+    post:
+      operationId: sendEnvelope
+      summary: Send an envelope
+      description: >
+        Transitions a workspace-owned draft to `awaiting_signature`. Only drafts
+        can be sent; records in another lifecycle state are rejected.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the envelope.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: path
+          name: envelopeId
+          required: true
+          description: Stable identifier of the envelope to send.
+          schema:
+            type: string
+            pattern: "^NX-\\d{4}-\\d{3}$"
+      responses:
+        "200":
+          description: The envelope after it entered the awaiting-signature state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Envelope"
+        "403":
+          description: The workspace is inaccessible or the envelope cannot be accessed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "404":
+          description: The envelope does not exist in the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "409":
+          description: The envelope is already sent or cannot transition to awaiting signature.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/envelopes/{envelopeId}/cancel:
+    description: Cancels one envelope that is not already complete.
+    post:
+      operationId: cancelEnvelope
+      summary: Cancel an envelope
+      description: >
+        Transitions a workspace-owned envelope to `cancelled`. Completed, draft,
+        cancelled, and expired envelopes cannot be cancelled.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the envelope.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: path
+          name: envelopeId
+          required: true
+          description: Stable identifier of the envelope to cancel.
+          schema:
+            type: string
+            pattern: "^NX-\\d{4}-\\d{3}$"
+      responses:
+        "200":
+          description: The envelope after it entered the cancelled state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Envelope"
+        "403":
+          description: The workspace is inaccessible or the envelope cannot be accessed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "404":
+          description: The envelope does not exist in the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "409":
+          description: The envelope cannot transition to cancelled.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/documents:
+    description: Lists or creates PDF documents belonging to the selected workspace.
+    get:
+      operationId: listDocuments
+      summary: List workspace documents
+      description: Returns document metadata in reverse creation order for one workspace.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Workspace whose document metadata is requested. Production APIs
+            must verify access for the authenticated principal. The value must
+            contain 1 to 128 characters and at least one non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+      responses:
+        "200":
+          description: Metadata for documents in the selected workspace.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentCollection"
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: Document metadata could not be retrieved from storage.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    post:
+      operationId: uploadDocument
+      summary: Upload a workspace PDF
+      description: >
+        Stores one PDF and returns its metadata. Files must be at most
+        10485760 bytes, use the application/pdf media type and begin with the
+        PDF header. Header validation is not a full PDF or security inspection.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Workspace that will own the uploaded document. Production APIs
+            must verify access for the authenticated principal. The value must
+            contain 1 to 128 characters and at least one non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+      requestBody:
+        required: true
+        description: Multipart form containing one PDF file and its original filename.
+        content:
+          multipart/form-data:
+            schema:
+              description: Single PDF file submitted for workspace storage.
+              type: object
+              additionalProperties: false
+              required: [file]
+              properties:
+                file:
+                  description: PDF bytes and original filename submitted as a multipart file part.
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Metadata for the newly stored document.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentMetadata"
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: The submitted file or multipart form violates document constraints.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: The document could not be persisted in workspace storage.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/documents/{documentId}:
+    description: Manages one document in the selected workspace.
+    patch:
+      operationId: renameDocument
+      summary: Rename a workspace document
+      description: >
+        Changes only the document name while preserving its identifier,
+        creation timestamp and original PDF bytes. The mock implementation
+        does not provide production authentication or authorization.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Workspace owning the requested document. Production APIs must
+            verify access for the authenticated principal. The value must
+            contain 1 to 128 characters and at least one non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: path
+          name: documentId
+          required: true
+          description: Stable identifier of the document whose name will change.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        description: Replacement display name for the selected document.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameDocumentRequest"
+      responses:
+        "200":
+          description: Updated document metadata after the name change commits.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentMetadata"
+        "400":
+          description: The request body is not valid JSON.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "404":
+          description: No document with this identifier exists in the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: The replacement name violates document constraints.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: The document name could not be persisted in workspace storage.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      operationId: deleteDocument
+      summary: Delete a workspace document
+      description: >
+        Permanently removes the selected document and its stored PDF content
+        from the specified workspace. The mock implementation does not provide
+        production authentication or authorization.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Workspace owning the requested document. Production APIs must
+            verify access for the authenticated principal. The value must
+            contain 1 to 128 characters and at least one non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: path
+          name: documentId
+          required: true
+          description: Stable identifier of the document that will be removed.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: The document and its content were removed.
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "404":
+          description: No document with this identifier exists in the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: The document could not be removed from workspace storage.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/documents/{documentId}/copies:
+    description: Creates independent copies of one document in the selected workspace.
+    post:
+      operationId: duplicateDocument
+      summary: Duplicate a workspace document
+      description: >
+        Creates a document with a new identifier and creation timestamp while
+        retaining the source name and original PDF bytes. Each successful
+        request creates a distinct copy. The mock implementation does not
+        provide production authentication or authorization.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Workspace owning the source and copied documents. Production APIs
+            must verify access for the authenticated principal. The value
+            must contain 1 to 128 characters and at least one non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: path
+          name: documentId
+          required: true
+          description: Stable identifier of the source document to copy.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Metadata for the independently persisted copy.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentMetadata"
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "404":
+          description: No source document with this identifier exists in the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: The source could not be read or the copy could not be persisted.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/documents/{documentId}/content:
+    description: Retrieves original PDF bytes for a document in the selected workspace.
+    get:
+      operationId: downloadDocument
+      summary: Download a workspace document
+      description: Returns the original stored PDF bytes without generating replacement content.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Workspace owning the requested document. Production APIs must
+            verify access for the authenticated principal. The value must
+            contain 1 to 128 characters and at least one non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: path
+          name: documentId
+          required: true
+          description: Stable identifier of the document whose content is requested.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Original PDF bytes stored for the selected document.
+          content:
+            application/pdf:
+              schema:
+                description: Unmodified bytes of the workspace PDF document.
+                type: string
+                format: binary
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "404":
+          description: No document with this identifier exists in the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: The stored document content could not be retrieved.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/templates:
+    description: Lists and creates workspace templates.
+    get:
+      operationId: listTemplates
+      summary: List workspace templates
+      description: Returns workspace templates matched by search text and lifecycle status.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the templates.
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        - in: query
+          name: search
+          description: Case-insensitive text matched against template names and descriptions.
+          schema: { type: string, maxLength: 120 }
+        - in: query
+          name: status
+          description: Lifecycle status used to filter the template collection.
+          schema:
+            type: string
+            enum: [all, draft, published, archived]
+            default: all
+      responses:
+        "200":
+          description: Matching workspace templates.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateCollection" }
+        "403":
+          description: The workspace header is missing or inaccessible.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+    post:
+      operationId: createTemplate
+      summary: Create a workspace template
+      description: Creates a draft template owned by the selected workspace.
+      requestBody:
+        required: true
+        description: Template fields submitted for creation.
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTemplateRequest" }
+      responses:
+        "201":
+          description: The created template.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Template" }
+        "422":
+          description: The template request violates accepted constraints.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+  /v1/templates/{templateId}:
+    description: Reads, updates, or archives one workspace template.
+    patch:
+      operationId: updateTemplate
+      summary: Update a workspace template
+      description: Changes supplied template fields or lifecycle status.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the template.
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        - in: path
+          name: templateId
+          required: true
+          description: Stable identifier of the template to update.
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        description: Template fields changed by this operation.
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTemplateRequest" }
+      responses:
+        "200":
+          description: The updated template.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Template" }
+        "404":
+          description: The template does not exist in the selected workspace.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+  /v1/templates/{templateId}/copies:
+    description: Creates an independent workspace copy of one template.
+    post:
+      operationId: duplicateTemplate
+      summary: Create an independent copy of a workspace template
+      description: Copies template content and metadata into a distinct draft record.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the source template.
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        - in: path
+          name: templateId
+          required: true
+          description: Stable identifier of the source template.
+          schema: { type: string, format: uuid }
+      responses:
+        "201":
+          description: A distinct copy of the source template.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Template" }
+  /v1/contacts:
+    description: Lists and creates workspace contacts.
+    get:
+      operationId: listContacts
+      summary: List workspace contacts
+      description: Returns workspace contacts matched by search text and lifecycle status.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the contacts.
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        - in: query
+          name: search
+          description: Case-insensitive text matched against contact names, email addresses, and companies.
+          schema: { type: string, maxLength: 120 }
+        - in: query
+          name: status
+          description: Lifecycle status used to filter the contact collection.
+          schema:
+            type: string
+            enum: [all, active, archived]
+            default: all
+      responses:
+        "200":
+          description: Matching workspace contacts.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContactCollection" }
+    post:
+      operationId: createContact
+      summary: Create a workspace contact
+      description: Creates an active contact owned by the selected workspace.
+      requestBody:
+        required: true
+        description: Contact identity fields submitted for creation.
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateContactRequest" }
+      responses:
+        "201":
+          description: The created contact.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Contact" }
+  /v1/contacts/{contactId}:
+    description: Updates or archives one workspace contact.
+    patch:
+      operationId: updateContact
+      summary: Update or archive a workspace contact
+      description: Changes supplied contact fields or lifecycle status.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the contact.
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        - in: path
+          name: contactId
+          required: true
+          description: Stable identifier of the contact to update.
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        description: Contact fields changed by this operation.
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateContactRequest" }
+      responses:
+        "200":
+          description: The updated contact.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Contact" }
+        "404":
+          description: The contact does not exist in the selected workspace.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+  /v1/contacts/{contactId}/copies:
+    description: Creates an independent workspace copy of one contact.
+    post:
+      operationId: duplicateContact
+      summary: Create an independent copy of a workspace contact
+      description: Copies contact identity and metadata into a distinct active record.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: Identifier of the workspace that owns the source contact.
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        - in: path
+          name: contactId
+          required: true
+          description: Stable identifier of the source contact.
+          schema: { type: string, format: uuid }
+      responses:
+        "201":
+          description: A distinct copy of the source contact.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Contact" }
+  /v1/search:
+    description: Searches persisted envelope records inside one explicitly selected workspace.
+    get:
+      operationId: searchWorkspaceEnvelopes
+      summary: Search workspace envelopes
+      description: >
+        Matches the query against envelope identifiers, titles, and recipient
+        email addresses, then returns a bounded ranked result set.
+      parameters:
+        - in: header
+          name: X-Workspace-Id
+          required: true
+          description: >
+            Identifier of the workspace to search. Production APIs must verify
+            that the authenticated principal can access this workspace. The
+            value must contain 1 to 128 characters and at least one
+            non-whitespace character.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "\\S"
+        - in: query
+          name: q
+          required: true
+          description: >
+            Search text matched case-insensitively against envelope
+            identifiers, titles, and recipient email addresses. It must contain
+            between 2 and 120 characters.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 120
+        - in: query
+          name: limit
+          required: false
+          description: Maximum number of ranked matches included in this response; defaults to 10 and must be between 1 and 20.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 10
+      responses:
+        "200":
+          description: Ranked envelope matches and the total-match continuation indicator.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSearchResponse"
+        "403":
+          description: The workspace identifier is absent or the caller cannot access that workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: The query text or requested result limit violates the search constraints.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: An unexpected server failure prevented the workspace search from completing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/session:
+    description: Returns the authenticated user's session context for the selected workspace.
+    get:
+      operationId: getCurrentSession
+      summary: Get current session context
+      description: >
+        Returns the authenticated user, workspace memberships, preferences,
+        and permissions for the explicitly selected workspace. The API must
+        verify that the authenticated principal can access the workspace.
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceHeader"
+          description: Workspace whose authenticated session context is requested.
+      responses:
+        "200":
+          description: The authenticated session context for the selected workspace.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentSessionResponse"
+        "403":
+          description: The caller cannot access the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: An unexpected server failure prevented the session context from loading.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    patch:
+      operationId: updateSessionPreferences
+      summary: Update current-session preferences
+      description: >
+        Updates presentation preferences for the authenticated principal in
+        the selected workspace and returns the updated session context.
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceHeader"
+          description: Workspace whose session preferences are updated.
+      requestBody:
+        required: true
+        description: Presentation preferences to update for the active workspace session.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionPreferencesUpdate"
+      responses:
+        "200":
+          description: The validated session context after preference updates.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentSessionResponse"
+        "403":
+          description: The caller cannot access the selected workspace.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: The preference payload is invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  parameters:
+    WorkspaceHeader:
+      in: header
+      name: X-Workspace-Id
+      required: true
+      description: >
+        Identifier of the workspace that owns the requested envelope.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: "\\S"
+    EnvelopeId:
+      in: path
+      name: envelopeId
+      required: true
+      description: Stable identifier of the envelope whose lifecycle is changing.
+      schema:
+        type: string
+        pattern: "^NX-\\d{4}-\\d{3}$"
+  schemas:
+    Template:
+      description: Workspace template metadata and lifecycle status.
+      type: object
+      additionalProperties: false
+      required: [id, name, description, status, createdAt, updatedAt]
+      properties:
+        id:
+          description: Stable identifier assigned to this workspace template.
+          type: string
+          format: uuid
+        name:
+          description: User-visible name of the reusable template.
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          description: Optional explanatory text attached to the template.
+          type: string
+          maxLength: 2000
+        status:
+          description: Lifecycle state controlling whether the template is reusable.
+          type: string
+          enum: [draft, published, archived]
+        createdAt:
+          description: Timestamp when the template was created.
+          type: string
+          format: date-time
+        updatedAt:
+          description: Timestamp when the template was last changed.
+          type: string
+          format: date-time
+    TemplateCollection:
+      description: Matching workspace templates.
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          description: Template records matching the current workspace query.
+          type: array
+          items: { $ref: "#/components/schemas/Template" }
+    CreateTemplateRequest:
+      description: Fields used to create a workspace template.
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          description: Required user-visible template name.
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          description: Optional explanatory text for the template.
+          type: string
+          maxLength: 2000
+          default: ""
+    UpdateTemplateRequest:
+      description: Template fields changed by one workspace update.
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          description: Replacement template name when the field is supplied.
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          description: Replacement template description when the field is supplied.
+          type: string
+          maxLength: 2000
+        status:
+          description: Replacement lifecycle state for the template.
+          type: string
+          enum: [draft, published, archived]
+    Contact:
+      description: Workspace contact identity and lifecycle status.
+      type: object
+      additionalProperties: false
+      required: [id, name, email, company, status, createdAt, updatedAt]
+      properties:
+        id:
+          description: Stable identifier assigned to this workspace contact.
+          type: string
+          format: uuid
+        name:
+          description: User-visible name of the contact.
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          description: Email address used for envelope recipient interactions.
+          type: string
+          format: email
+          maxLength: 254
+        company:
+          description: Optional organization associated with the contact.
+          type: string
+          maxLength: 160
+        status:
+          description: Lifecycle state of the workspace contact.
+          type: string
+          enum: [active, archived]
+        createdAt:
+          description: Timestamp when the contact was created.
+          type: string
+          format: date-time
+        updatedAt:
+          description: Timestamp when the contact was last changed.
+          type: string
+          format: date-time
+    ContactCollection:
+      description: Matching workspace contacts.
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          description: Contact records matching the current workspace query.
+          type: array
+          items: { $ref: "#/components/schemas/Contact" }
+    CreateContactRequest:
+      description: Fields used to create a workspace contact.
+      type: object
+      additionalProperties: false
+      required: [name, email]
+      properties:
+        name:
+          description: Required user-visible contact name.
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          description: Required email address for the contact.
+          type: string
+          format: email
+          maxLength: 254
+        company:
+          description: Optional organization associated with the contact.
+          type: string
+          maxLength: 160
+          default: ""
+    UpdateContactRequest:
+      description: Contact fields changed by one workspace update.
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          description: Replacement contact name when the field is supplied.
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          description: Replacement email address when the field is supplied.
+          type: string
+          format: email
+          maxLength: 254
+        company:
+          description: Replacement organization text when the field is supplied.
+          type: string
+          maxLength: 160
+        status:
+          description: Replacement contact lifecycle state.
+          type: string
+          enum: [active, archived]
+    RenameDocumentRequest:
+      description: Replacement display name for a stored workspace document.
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          description: >
+            New document display name. It must contain 1 to 255 UTF-16 code
+            units and at least one non-whitespace character; it is stored
+            unchanged. A supplementary Unicode character occupies two units.
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: "\\S"
+    DocumentMetadata:
+      description: Metadata identifying an uploaded PDF in one workspace.
+      type: object
+      additionalProperties: false
+      required: [id, name, contentType, size, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Stable identifier used to retrieve the stored document content.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Original filename supplied with the uploaded PDF, between 1 and 255 characters.
+        contentType:
+          type: string
+          const: application/pdf
+          description: Media type assigned to this stored PDF document.
+        size:
+          type: integer
+          minimum: 5
+          maximum: 10485760
+          description: Number of original PDF bytes retained for this document.
+        createdAt:
+          type: string
+          format: date-time
+          description: Time the document was stored, expressed as an RFC 3339 date-time.
+    DocumentCollection:
+      description: Document metadata available in the selected workspace.
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          description: Workspace documents in reverse creation order, with no file content embedded.
+          items:
+            $ref: "#/components/schemas/DocumentMetadata"
+    CreateEnvelopeRequest:
+      description: Fields required to create an unsent envelope draft.
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - recipientEmail
+      properties:
+        title:
+          type: string
+          description: >
+            Human-readable document title. Surrounding whitespace is trimmed
+            before enforcing the 3-to-120 character limit, and at least one
+            non-whitespace character is required.
+          pattern: "\\S"
+          minLength: 3
+          maxLength: 120
+        recipientEmail:
+          type: string
+          description: >
+            Email address of the person who will receive the draft. It must
+            satisfy the API email format and contain between 1 and 254
+            characters.
+          format: email
+          minLength: 1
+          maxLength: 254
+    Envelope:
+      description: Complete envelope representation returned after draft creation.
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - recipientEmail
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          description: Stable envelope identifier in the `NX-YYYY-NNN` format.
+          pattern: "^NX-\\d{4}-\\d{3}$"
+        title:
+          type: string
+          description: Human-readable title stored for this envelope.
+        recipientEmail:
+          type: string
+          description: Email address of the person associated with this envelope.
+          format: email
+        status:
+          type: string
+          description: Newly created envelopes are returned as drafts and are not yet sent for signature.
+          const: draft
+        createdAt:
+          type: string
+          description: Time the envelope draft was created, expressed as an RFC 3339 date-time.
+          format: date-time
+    EnvelopeListItem:
+      description: Envelope fields shown in collection and search results.
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - recipientEmail
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: Stable envelope identifier in the `NX-YYYY-NNN` format.
+          pattern: "^NX-\\d{4}-\\d{3}$"
+        title:
+          type: string
+          description: Display title stored for this envelope, between 1 and 120 characters.
+          minLength: 1
+          maxLength: 120
+        recipientEmail:
+          type: string
+          description: Recipient email address associated with the envelope, limited to 254 characters.
+          format: email
+          maxLength: 254
+        status:
+          description: Current business state of the envelope.
+          $ref: "#/components/schemas/EnvelopeStatus"
+        createdAt:
+          type: string
+          description: Time the envelope was created, expressed as an RFC 3339 date-time.
+          format: date-time
+        updatedAt:
+          type: string
+          description: Time the envelope was most recently updated, expressed as an RFC 3339 date-time.
+          format: date-time
+    EnvelopeStatus:
+      description: >
+        Business lifecycle state of an envelope. `awaiting_signature` is
+        waiting for a recipient, `cancelled` was stopped before completion,
+        `completed` has finished signing, `draft` has not been sent,
+        `expired` exceeded its signing deadline, `expiring_soon` is approaching
+        its deadline, and `in_review` is awaiting an internal review step.
+      type: string
+      enum:
+        - awaiting_signature
+        - cancelled
+        - completed
+        - draft
+        - expired
+        - expiring_soon
+        - in_review
+    EnvelopeCollection:
+      description: Workspace envelope page, matching-item totals, and workspace-wide status summary.
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - page
+        - pageSize
+        - totalItems
+        - totalPages
+        - summary
+      properties:
+        items:
+          type: array
+          description: Envelopes included in the requested page after filtering and sorting.
+          items:
+            $ref: "#/components/schemas/EnvelopeListItem"
+        page:
+          type: integer
+          description: One-based page number actually returned; it is bounded by the available page count.
+          minimum: 1
+        pageSize:
+          type: integer
+          description: Requested number of envelopes per page.
+          minimum: 1
+        totalItems:
+          type: integer
+          description: Number of envelopes matching the filters before pagination.
+          minimum: 0
+        totalPages:
+          type: integer
+          description: Number of pages required to contain all matching envelopes at the requested page size.
+          minimum: 0
+        summary:
+          type: object
+          description: Counts for every envelope in the workspace, independent of the current list filters.
+          additionalProperties: false
+          required: [total, inProgress, completed, draft]
+          properties:
+            total:
+              type: integer
+              description: Total number of envelopes in the workspace.
+              minimum: 0
+            inProgress:
+              type: integer
+              description: Workspace envelopes awaiting signature, in review, or expiring soon.
+              minimum: 0
+            completed:
+              type: integer
+              description: Workspace envelopes whose signing process is complete.
+              minimum: 0
+            draft:
+              type: integer
+              description: Workspace envelopes not yet sent for signature.
+              minimum: 0
+    GlobalSearchResponse:
+      description: Ranked envelope matches and continuation metadata for a workspace search.
+      type: object
+      additionalProperties: false
+      required: [items, total, hasMore]
+      properties:
+        items:
+          type: array
+          description: Highest-ranked matching envelopes up to the requested result limit.
+          items:
+            $ref: "#/components/schemas/EnvelopeListItem"
+        total:
+          type: integer
+          description: Total number of matching envelopes before applying the result limit.
+          minimum: 0
+        hasMore:
+          type: boolean
+          description: Whether additional matches exist beyond the items included in this response.
+    SessionPreferencesUpdate:
+      description: Presentation preferences that may be updated through session.
+      type: object
+      additionalProperties: false
+      required: [language]
+      properties:
+        language:
+          description: Preferred BCP 47 language tag.
+          type: string
+          enum: [en, pt-BR]
+    CurrentSessionResponse:
+      description: Authenticated user and selected workspace context.
+      type: object
+      additionalProperties: false
+      required: [user, activeWorkspace, workspaces, permissions, preferences]
+      properties:
+        user:
+          description: Authenticated user identity displayed by the application shell.
+          $ref: "#/components/schemas/SessionUser"
+        activeWorkspace:
+          description: Workspace selected for this session context.
+          $ref: "#/components/schemas/SessionWorkspace"
+        workspaces:
+          type: array
+          description: Workspaces accessible to the authenticated user.
+          items:
+            $ref: "#/components/schemas/SessionWorkspace"
+        permissions:
+          type: array
+          description: Permissions granted to the user in the active workspace.
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+        preferences:
+          description: Language and presentation preferences for the session.
+          $ref: "#/components/schemas/SessionPreferences"
+    SessionUser:
+      description: Authenticated user identity displayed by the application shell.
+      type: object
+      additionalProperties: false
+      required: [id, firstName, lastName, displayName, email, initials]
+      properties:
+        id:
+          description: Stable authenticated user identifier.
+          type: string
+          minLength: 1
+          maxLength: 128
+        firstName:
+          description: User's given name.
+          type: string
+          minLength: 1
+          maxLength: 100
+        lastName:
+          description: User's family name.
+          type: string
+          minLength: 1
+          maxLength: 100
+        displayName:
+          description: Full name displayed by the application shell.
+          type: string
+          minLength: 1
+          maxLength: 201
+        email:
+          description: User's primary email address.
+          type: string
+          format: email
+          maxLength: 254
+        initials:
+          description: Short fallback avatar text.
+          type: string
+          minLength: 1
+          maxLength: 3
+        avatarUrl:
+          description: Optional absolute URL for the user's avatar.
+          type: string
+          format: uri
+    SessionWorkspace:
+      description: Workspace the authenticated user can access.
+      type: object
+      additionalProperties: false
+      required: [id, name, initials, organizationName, role, plan]
+      properties:
+        id:
+          description: Stable workspace identifier.
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          description: User-visible workspace name.
+          type: string
+          minLength: 1
+          maxLength: 120
+        initials:
+          description: Short fallback workspace avatar text.
+          type: string
+          minLength: 1
+          maxLength: 3
+        organizationName:
+          description: Organization associated with the workspace.
+          type: string
+          minLength: 1
+          maxLength: 120
+        role:
+          description: User's role within the workspace.
+          type: string
+          enum: [owner, admin, member, viewer]
+        plan:
+          description: Workspace subscription tier.
+          type: string
+          enum: [free, business, enterprise]
+    SessionPreferences:
+      description: Authenticated user preferences used by the application shell.
+      type: object
+      additionalProperties: false
+      required: [language]
+      properties:
+        language:
+          description: Preferred BCP 47 language tag.
+          type: string
+          enum: [en, pt-BR]
+    ProblemDetails:
+      description: >
+        Machine-readable error envelope following the Problem Details format,
+        extended with a NexSignVault error code and optional validation
+        details.
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - errorCode
+      properties:
+        type:
+          type: string
+          description: URI identifying the problem type; use the standard about:blank value when no specific type is defined.
+          format: uri
+        title:
+          type: string
+          description: Short, human-readable summary of the problem type.
+        status:
+          type: integer
+          description: HTTP status code associated with this problem response.
+        errorCode:
+          description: Stable NexSignVault code that clients can use to classify this failure.
+          $ref: "#/components/schemas/ErrorCode"
+        detail:
+          type: string
+          description: Optional human-readable explanation specific to this occurrence.
+        instance:
+          type: string
+          description: Optional URI identifying this particular problem occurrence.
+          format: uri-reference
+        traceId:
+          type: string
+          description: Optional server trace identifier for correlating this failure with operational logs.
+        errors:
+          type: array
+          description: Field-level validation failures included when request data is invalid.
+          items:
+            $ref: "#/components/schemas/ValidationProblem"
+    ValidationProblem:
+      description: One field-specific validation failure within a ProblemDetails response.
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - errorCode
+      properties:
+        field:
+          type: string
+          description: >
+            Path to the invalid field, using dots between object properties and
+            bracket notation for array indexes.
+        errorCode:
+          description: Stable validation code describing why this field was rejected.
+          $ref: "#/components/schemas/ErrorCode"
+        params:
+          type: object
+          description: Optional scalar values that explain validation limits, such as the minimum or maximum accepted value.
+          additionalProperties:
+            oneOf:
+              - type: string
+                description: Textual validation context such as a field value or expected format.
+              - type: number
+                description: Numeric validation context such as an accepted minimum or maximum.
+    ErrorCode:
+      description: >
+        Stable machine-readable codes for parsing, validation, authorization,
+        resource state, rate limiting, and server failures. Each value names a
+        specific failure category; clients should branch on the code rather
+        than localized error text.
+      type: string
+      x-enumDescriptions:
+        INVALID_JSON: The request body could not be parsed as JSON.
+        VALIDATION_FAILED: One or more request fields failed validation.
+        REQUIRED_FIELD: A required field is missing or empty.
+        INVALID_EMAIL: An email address is invalid.
+        MIN_LENGTH: A field is shorter than its minimum length.
+        MAX_LENGTH: A field is longer than its maximum length.
+        INVALID_VALUE: A field value is invalid.
+        UNAUTHENTICATED: Authentication is required.
+        PERMISSION_DENIED: The caller is not allowed to perform this operation.
+        RESOURCE_NOT_FOUND: The requested resource does not exist.
+        DOCUMENT_NOT_FOUND: The requested document does not exist.
+        TEMPLATE_NOT_FOUND: The requested template does not exist.
+        CONTACT_NOT_FOUND: The requested contact does not exist.
+        ENVELOPE_NOT_FOUND: The requested envelope does not exist.
+        WORKSPACE_NOT_FOUND: The requested workspace does not exist.
+        RESOURCE_CONFLICT: The operation conflicts with the current resource state.
+        DOCUMENT_ALREADY_COMPLETED: The document has already been completed.
+        DOCUMENT_IMMUTABLE: The document can no longer be changed.
+        ENVELOPE_ALREADY_SENT: The envelope has already been sent.
+        INVALID_ENVELOPE_TRANSITION: The envelope cannot transition to the requested state.
+        SIGNATURE_ALREADY_COMPLETED: The signature has already been completed.
+        WORKSPACE_ACCESS_DENIED: The caller cannot access this workspace.
+        TEMPLATE_NOT_PUBLISHED: The template is not published.
+        ENVELOPE_EXPIRED: The envelope has expired.
+        SIGNING_SESSION_EXPIRED: The signing session has expired.
+        RATE_LIMIT_EXCEEDED: The request rate limit has been exceeded.
+        SERVICE_UNAVAILABLE: The service is temporarily unavailable.
+        WORKFLOW_EXECUTION_FAILED: The workflow execution failed.
+        WEBHOOK_DELIVERY_FAILED: The webhook delivery failed.
+        INTERNAL_SERVER_ERROR: An unexpected server error occurred.
+      enum:
+        - INVALID_JSON
+        - VALIDATION_FAILED
+        - REQUIRED_FIELD
+        - INVALID_EMAIL
+        - MIN_LENGTH
+        - MAX_LENGTH
+        - INVALID_VALUE
+        - UNAUTHENTICATED
+        - PERMISSION_DENIED
+        - RESOURCE_NOT_FOUND
+        - DOCUMENT_NOT_FOUND
+        - TEMPLATE_NOT_FOUND
+        - CONTACT_NOT_FOUND
+        - ENVELOPE_NOT_FOUND
+        - WORKSPACE_NOT_FOUND
+        - RESOURCE_CONFLICT
+        - DOCUMENT_ALREADY_COMPLETED
+        - DOCUMENT_IMMUTABLE
+        - ENVELOPE_ALREADY_SENT
+        - INVALID_ENVELOPE_TRANSITION
+        - SIGNATURE_ALREADY_COMPLETED
+        - WORKSPACE_ACCESS_DENIED
+        - TEMPLATE_NOT_PUBLISHED
+        - ENVELOPE_EXPIRED
+        - SIGNING_SESSION_EXPIRED
+        - RATE_LIMIT_EXCEEDED
+        - SERVICE_UNAVAILABLE
+        - WORKFLOW_EXECUTION_FAILED
+        - WEBHOOK_DELIVERY_FAILED
+        - INTERNAL_SERVER_ERROR

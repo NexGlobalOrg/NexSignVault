@@ -1,0 +1,186 @@
+{
+  "INVALID_JSON": {
+    "httpStatus": 400,
+    "title": "Invalid JSON",
+    "description": "The request body is not valid JSON.",
+    "params": {}
+  },
+  "VALIDATION_FAILED": {
+    "httpStatus": 422,
+    "title": "Validation failed",
+    "description": "One or more request fields failed validation.",
+    "params": {}
+  },
+  "REQUIRED_FIELD": {
+    "httpStatus": 422,
+    "title": "Required field",
+    "description": "A required field is missing or empty.",
+    "params": {}
+  },
+  "INVALID_EMAIL": {
+    "httpStatus": 422,
+    "title": "Invalid email",
+    "description": "An email address is invalid.",
+    "params": {}
+  },
+  "MIN_LENGTH": {
+    "httpStatus": 422,
+    "title": "Minimum length not met",
+    "description": "A field is shorter than its minimum length.",
+    "params": {
+      "min": "number"
+    }
+  },
+  "MAX_LENGTH": {
+    "httpStatus": 422,
+    "title": "Maximum length exceeded",
+    "description": "A field is longer than its maximum length.",
+    "params": {
+      "max": "number"
+    }
+  },
+  "INVALID_VALUE": {
+    "httpStatus": 422,
+    "title": "Invalid value",
+    "description": "A field value is invalid.",
+    "params": {}
+  },
+  "UNAUTHENTICATED": {
+    "httpStatus": 401,
+    "title": "Authentication required",
+    "description": "Authentication is required.",
+    "params": {}
+  },
+  "PERMISSION_DENIED": {
+    "httpStatus": 403,
+    "title": "Permission denied",
+    "description": "The caller is not allowed to perform this operation.",
+    "params": {}
+  },
+  "RESOURCE_NOT_FOUND": {
+    "httpStatus": 404,
+    "title": "Resource not found",
+    "description": "The requested resource does not exist.",
+    "params": {}
+  },
+  "DOCUMENT_NOT_FOUND": {
+    "httpStatus": 404,
+    "title": "Document not found",
+    "description": "The requested document does not exist.",
+    "params": {}
+  },
+  "TEMPLATE_NOT_FOUND": {
+    "httpStatus": 404,
+    "title": "Template not found",
+    "description": "The requested template does not exist.",
+    "params": {}
+  },
+  "CONTACT_NOT_FOUND": {
+    "httpStatus": 404,
+    "title": "Contact not found",
+    "description": "The requested contact does not exist.",
+    "params": {}
+  },
+  "ENVELOPE_NOT_FOUND": {
+    "httpStatus": 404,
+    "title": "Envelope not found",
+    "description": "The requested envelope does not exist.",
+    "params": {}
+  },
+  "WORKSPACE_NOT_FOUND": {
+    "httpStatus": 404,
+    "title": "Workspace not found",
+    "description": "The requested workspace does not exist.",
+    "params": {}
+  },
+  "RESOURCE_CONFLICT": {
+    "httpStatus": 409,
+    "title": "Resource conflict",
+    "description": "The operation conflicts with the current resource state.",
+    "params": {}
+  },
+  "DOCUMENT_ALREADY_COMPLETED": {
+    "httpStatus": 409,
+    "title": "Document already completed",
+    "description": "The document has already been completed.",
+    "params": {}
+  },
+  "DOCUMENT_IMMUTABLE": {
+    "httpStatus": 409,
+    "title": "Document is immutable",
+    "description": "The document can no longer be changed.",
+    "params": {}
+  },
+  "ENVELOPE_ALREADY_SENT": {
+    "httpStatus": 409,
+    "title": "Envelope already sent",
+    "description": "The envelope has already been sent.",
+    "params": {}
+  },
+  "INVALID_ENVELOPE_TRANSITION": {
+    "httpStatus": 409,
+    "title": "Invalid envelope transition",
+    "description": "The envelope cannot transition to the requested state.",
+    "params": {}
+  },
+  "SIGNATURE_ALREADY_COMPLETED": {
+    "httpStatus": 409,
+    "title": "Signature already completed",
+    "description": "The signature has already been completed.",
+    "params": {}
+  },
+  "WORKSPACE_ACCESS_DENIED": {
+    "httpStatus": 403,
+    "title": "Workspace access denied",
+    "description": "The caller cannot access this workspace.",
+    "params": {}
+  },
+  "TEMPLATE_NOT_PUBLISHED": {
+    "httpStatus": 409,
+    "title": "Template not published",
+    "description": "The template is not published.",
+    "params": {}
+  },
+  "ENVELOPE_EXPIRED": {
+    "httpStatus": 410,
+    "title": "Envelope expired",
+    "description": "The envelope has expired.",
+    "params": {}
+  },
+  "SIGNING_SESSION_EXPIRED": {
+    "httpStatus": 410,
+    "title": "Signing session expired",
+    "description": "The signing session has expired.",
+    "params": {}
+  },
+  "RATE_LIMIT_EXCEEDED": {
+    "httpStatus": 429,
+    "title": "Rate limit exceeded",
+    "description": "The request rate limit has been exceeded.",
+    "params": {}
+  },
+  "SERVICE_UNAVAILABLE": {
+    "httpStatus": 503,
+    "title": "Service unavailable",
+    "description": "The service is temporarily unavailable.",
+    "params": {}
+  },
+  "WORKFLOW_EXECUTION_FAILED": {
+    "httpStatus": 500,
+    "title": "Workflow execution failed",
+    "description": "The workflow execution failed.",
+    "params": {}
+  },
+  "WEBHOOK_DELIVERY_FAILED": {
+    "httpStatus": 502,
+    "title": "Webhook delivery failed",
+    "description": "The webhook delivery failed.",
+    "params": {}
+  },
+  "INTERNAL_SERVER_ERROR": {
+    "httpStatus": 500,
+    "title": "Internal server error",
+    "description": "An unexpected server error occurred.",
+    "params": {}
+  }
+}

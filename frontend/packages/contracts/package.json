@@ -1,0 +1,53 @@
+{
+  "name": "@nexsignvault/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#scripts/*": "./scripts/*"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./generated": {
+      "types": "./src/generated/envelopes.generated.ts",
+      "import": "./dist/generated/envelopes.generated.js"
+    },
+    "./envelope-constraints": {
+      "types": "./src/envelopes/envelope-constraints.ts",
+      "import": "./dist/envelopes/envelope-constraints.js"
+    },
+    "./envelope-list-constraints": {
+      "types": "./src/envelopes/envelope-list-constraints.ts",
+      "import": "./dist/envelopes/envelope-list-constraints.js"
+    },
+    "./global-search-constraints": {
+      "types": "./src/search/global-search-constraints.ts",
+      "import": "./dist/search/global-search-constraints.js"
+    },
+    "./envelope-statuses": {
+      "types": "./src/envelopes/envelope-statuses.ts",
+      "import": "./dist/envelopes/envelope-statuses.js"
+    },
+    "./errors": {
+      "types": "./src/generated/error-codes.generated.ts",
+      "import": "./dist/generated/error-codes.generated.js"
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate-openapi-types.mjs && node scripts/generate-error-codes.mjs",
+    "generate:check": "node scripts/generate-openapi-types.mjs --check && node scripts/generate-error-codes.mjs --check",
+    "build": "pnpm generate && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,117 @@
+# Agent instruction governance
+
+## Purpose and inheritance
+
+`AGENTS.md` files describe meaningful instruction boundaries, not filesystem
+boundaries. Read the repository root file and every applicable `AGENTS.md`
+from the root through the target directory. Treat applicable instructions as
+cumulative; avoid conflicts rather than relying on a precedence order. A child
+file may specialize an ancestor rule but must not silently weaken it.
+
+The [official VS Code custom-instructions reference](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference)
+documents that the Copilot harness discovers root, working-directory,
+intermediate, and target-path `AGENTS.md` files and combines applicable
+instructions without a general precedence order. VS Code's separate Local
+harness requires `chat.useAgentsMdFile` for root instructions and
+`chat.useNestedAgentsMdFiles` for nested files; nested discovery is
+experimental and disabled by default. Since the workspace cannot guarantee
+which harness or settings a user selects, the explicit ancestor-reading
+workflow remains mandatory. Links to other files are references, not proof
+that the linked content has been loaded.
+
+## Boundary registry
+
+[`agents.config.json`](../../../agents.config.json) is the machine-readable
+source of truth. The [governance checker](../../scripts/check-agents.mjs)
+enforces required placement, registered boundaries, structural discovery,
+references, names, and size.
+
+| Boundary                          | Ownership and reason                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                       | Repository-wide engineering, architecture, authorization, and quality requirements.                                    |
+| `contracts/`                      | Language-independent API sources are owned outside the frontend workspace.                                             |
+| `frontend/`                       | Independently managed web application and sole JavaScript workspace.                                                   |
+| `frontend/docs/`                  | Shared documentation ownership and canonical-source rules.                                                             |
+| `frontend/.github/`               | Native Copilot instruction, custom-agent, and skill discovery for the frontend workspace.                              |
+| `frontend/packages/<package>/`    | Each direct-child package manifest defines an independently maintained workspace package.                              |
+| `frontend/src/modules/contacts/`  | Owns contact application ports, contract-backed HTTP adapters, and contact collection workflows.                       |
+| `frontend/src/modules/envelopes/` | Owns envelope application contracts, API/validation adapters, display models, forms, and workflows.                    |
+| `frontend/src/modules/documents/` | Owns workspace document ports, HTTP validation, and file-library presentation.                                         |
+| `frontend/src/modules/templates/` | Owns template application ports, contract-backed HTTP adapters, and template lifecycle workflows.                      |
+| `.github/`                        | CI workflows enforce mandatory checks and fail explicitly on errors.                                                   |
+| `.husky/`                         | Repository-root Git hooks route validation for the monorepo and affected frontend paths.                               |
+| `frontend/scripts/`               | Repository governance and quality tooling uses specialized parsing, physical root ownership checks, and focused tests. |
+
+The registry requires each explicit boundary to have a meaningful
+justification. Packages are discovered from direct-child
+`frontend/packages/*/package.json` files rather than a duplicated package
+inventory. A module with files under `domain/` or `application/` is a
+structural candidate; register it with a reason before adding its
+module-level `AGENTS.md`. The current `dashboard` area has no domain or application layer; its
+presentation and demo data inherit `frontend/AGENTS.md` rather than creating
+another instruction boundary.
+
+See [Frontend agent ecosystem](./AGENT_ECOSYSTEM.md) for role ownership,
+activation, complexity, handoff, permissions, and current limitations.
+
+## Placement rules
+
+- Add a file only at a required, discovered, or explicitly registered
+  boundary. Do not create files in every directory, component, hook, or
+  architectural layer.
+- Do not add a `frontend/src/AGENTS.md` that repeats the application rules.
+  Add a module file only for distinct domain/application responsibility.
+- Keep independent package guidance at the package root. Subdirectories
+  inherit it unless they have a separately approved invariant that cannot be
+  expressed there.
+- Keep frontend documentation under `frontend/docs/` and Copilot
+  customizations under `frontend/.github/`; no `backend/` directory is created
+  by this policy.
+- Keep Serena and VS Code project configuration at the repository root. Add an
+  `AGENTS.md` only when a distinct instruction boundary needs specialized
+  rules; configuration directories do not automatically require one.
+- Do not add project instruction files to generated output, caches, vendored
+  content, or third-party dependency directories. Put generation guidance at
+  the owning source boundary.
+
+## Content and validation
+
+- Keep every `AGENTS.md` non-empty and at or below 200 physical lines; this is
+  a ceiling, not a target.
+- State only actionable, scope-specific rules. Link to canonical policies
+  rather than duplicating global requirements.
+- Use exact `AGENTS.md` capitalization. Keep Markdown references and
+  `.github/skills/<name>/SKILL.md` references valid. Custom agents belong in
+  `.github/agents/<name>.agent.md` and must have valid VS Code agent frontmatter.
+- `agents.config.json` discovers package roots and domain/application module
+  candidates, validates explicit justification, rejects stale registrations,
+  and rejects unregistered instruction files. `pnpm agents:check` also
+  validates custom agent metadata and referenced skills.
+- Extend [`check-agents.test.mjs`](../../scripts/check-agents.test.mjs) when
+  changing discovery or policy. Tests cover missing boundaries, inheritance
+  without redundant files, specialization, stale/new packages and modules,
+  references, filename case, generated/external paths, empty files, and line
+  limits.
+- `pnpm agents:check` runs placement governance and skill validation.
+  `pnpm docs:check` invokes it in local checks, Husky hooks, CI, and the full
+  `pnpm quality` pipeline.
+
+## Maintenance and semantic review
+
+Before adding, moving, or removing an instruction file, read it fully, identify
+unique guidance, compare it with its ancestor and canonical documentation,
+preserve valid information, update references, and add or revise focused
+governance tests. A new package is structurally required to own an instruction
+file; a new business module must first be reviewed and registered with an
+evidence-based reason. Remove registry entries when their boundaries cease to
+exist.
+
+Static checks cannot determine whether a business boundary is semantically
+important or whether its instructions are complete. Reviewers must justify
+those decisions from actual architecture evidence; do not treat a successful
+checker as proof of semantic completeness.
+
+Refresh Graphify after instruction ownership or source relationships change
+with `graphify update . --force`, then run `graphify check-update .` to verify
+that no semantic re-extraction is pending. A non-forced `graphify update .`
+can additionally confirm that the structural graph has no changes.
