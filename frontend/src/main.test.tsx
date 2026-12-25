@@ -131,6 +131,8 @@ it("shows localized startup feedback while the mock backend initializes", async 
   bootstrapMocks.startMockBackend.mockReturnValue(backendReady);
 
   await import("@/main.js");
+  const { StartupSkeleton: startupSkeleton } =
+    await import("@/app/components/StartupSkeleton.js");
   await vi.waitFor(() => {
     expect(bootstrapMocks.renderRoot).toHaveBeenCalledOnce();
   });
@@ -144,6 +146,7 @@ it("shows localized startup feedback while the mock backend initializes", async 
 
   expect(bootstrapMocks.createRoot).toHaveBeenCalledOnce();
   expect(bootstrapMocks.renderRoot.mock.calls[0]?.[0]).toMatchObject({
+    type: startupSkeleton,
     props: { label: translatedStartupLabel },
   });
 

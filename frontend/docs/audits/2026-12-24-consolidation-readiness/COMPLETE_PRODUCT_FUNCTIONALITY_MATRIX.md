@@ -33,4 +33,5 @@ Document, template and contact initial collections now use contextual
 skeletons. Same-query refreshes retain loaded results; visual verification and
 the product-wide loading-state audit remain pending. Scoped collection
 refreshes now reject obsolete results and retain at most 20 cached filter
-scopes; tests cover overlapping requests and cache eviction.
+scopes; tests cover overlapping requests and cache eviction. Startup uses a
+shell-shaped skeleton; its appearance requires visual review.

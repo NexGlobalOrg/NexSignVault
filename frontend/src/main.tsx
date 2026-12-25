@@ -1,9 +1,10 @@
-import { applyInitialTheme, LoadingState, ThemeProvider } from "@nex-ui/react";
+import { applyInitialTheme, ThemeProvider } from "@nex-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement, StrictMode } from "react";
 import reactDom from "react-dom/client";
 
 import app from "@/App";
+import { StartupSkeleton } from "@/app/components/StartupSkeleton.js";
 import { apiModes } from "@/config/app-config-schema.js";
 import { getAppConfig } from "@/config/app-config.js";
 import { i18nReady, startupMessages } from "@/i18n.js";
@@ -108,7 +109,7 @@ async function initializeApplication(reactRoot: Root): Promise<void> {
 async function bootstrap(): Promise<void> {
   const reactRoot = reactDom.createRoot(getRootElement());
   reactRoot.render(
-    createElement(LoadingState, {
+    createElement(StartupSkeleton, {
       label: startupMessages.starting,
     }),
   );

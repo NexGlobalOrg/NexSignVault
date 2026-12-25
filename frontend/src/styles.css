@@ -493,6 +493,36 @@ button:disabled {
     var(--nex-space-6);
 }
 
+.startup-sidebar-content {
+  display: grid;
+  gap: var(--nex-space-6);
+  padding: var(--nex-space-3);
+}
+
+.startup-content {
+  display: grid;
+  gap: var(--nex-space-4);
+}
+
+.startup-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nex-space-4);
+  margin-top: var(--nex-space-4);
+}
+
+@media (width <= 820px) {
+  .startup-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 520px) {
+  .startup-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .workspace-collection-page {
   display: grid;
   min-width: 0;

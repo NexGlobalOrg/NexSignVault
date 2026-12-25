@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Replaced the startup spinner with a responsive, noninteractive shell
+  skeleton while translations and services initialize.
 - Bounded the template/contact query cache and isolated concurrent refreshes
   so obsolete requests cannot overwrite newer results or loading states.
 - PDF preview retrieval and rendering use a document-shaped skeleton until
