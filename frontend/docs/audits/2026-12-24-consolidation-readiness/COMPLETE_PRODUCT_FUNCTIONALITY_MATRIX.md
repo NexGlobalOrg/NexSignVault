@@ -28,3 +28,7 @@ require manual browser review.
 The document library now uses the shared responsive page container. A focused
 unit test verifies composition; visual verification of the correction and
 populated states across viewports remains pending.
+
+Document, template and contact initial collections now use contextual
+skeletons. Same-query refreshes retain loaded results; visual verification and
+the product-wide loading-state audit remain pending.

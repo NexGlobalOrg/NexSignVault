@@ -1,16 +1,10 @@
-import {
-  Button,
-  Card,
-  EmptyState,
-  LoadingState,
-  PageHeader,
-  TextInput,
-} from "@nex-ui/react";
+import { Button, Card, EmptyState, PageHeader, TextInput } from "@nex-ui/react";
 import { useState } from "react";
 
 import type { Template } from "@nexsignvault/validation/templates";
 
 import type { TemplatePageModel } from "@/modules/templates/presentation/TemplatesPage.js";
+import { WorkspaceCollectionSkeleton } from "@/shared/components/WorkspaceCollectionSkeleton.js";
 
 /**
  * Inputs for a template metadata form.
@@ -434,11 +428,12 @@ interface TemplateCollectionProps {
 export function TemplateCollection(props: TemplateCollectionProps) {
   const { model } = props;
   const searchLabel = model.t("secondary:templates.search");
+  const shouldShowLoading =
+    model.collection.isPending && !model.collection.hasData;
   const shouldShowEmptyState =
-    !model.collection.isPending &&
+    !shouldShowLoading &&
     !model.collection.hasError &&
     model.collection.items.length === 0;
-  const shouldShowLoading = model.collection.isPending;
   const shouldShowError = model.collection.hasError;
   return (
     <>
@@ -454,7 +449,9 @@ export function TemplateCollection(props: TemplateCollectionProps) {
       </div>
       <TemplateStatusFilters model={model} />
       {shouldShowLoading ? (
-        <LoadingState label={model.t("secondary:templates.loading")} />
+        <WorkspaceCollectionSkeleton
+          label={model.t("secondary:templates.loading")}
+        />
       ) : null}
       {shouldShowError ? (
         <div role="alert">{model.t("secondary:templates.error")}</div>

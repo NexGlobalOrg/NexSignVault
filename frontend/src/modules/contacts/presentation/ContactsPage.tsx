@@ -1,4 +1,4 @@
-import { Button, EmptyState, LoadingState, TextInput } from "@nex-ui/react";
+import { Button, EmptyState, TextInput } from "@nex-ui/react";
 import { useState } from "react";
 
 import type { Contact } from "@nexsignvault/validation/contacts";
@@ -11,6 +11,7 @@ import {
   useContactCollection,
   type ContactCollectionState,
 } from "@/modules/contacts/presentation/use-contact-collection.js";
+import { WorkspaceCollectionSkeleton } from "@/shared/components/WorkspaceCollectionSkeleton.js";
 
 /**
  * Workspace-scoped contact page inputs.
@@ -220,14 +221,14 @@ interface ContactFeedbackProps {
 function ContactFeedback(props: ContactFeedbackProps) {
   const { collection } = props;
   const { t } = useNexSignVaultTranslation();
-  const shouldShowLoading = collection.isPending;
+  const shouldShowLoading = collection.isPending && !collection.hasData;
   const shouldShowError = collection.hasError;
   const shouldShowEmptyState =
     !shouldShowLoading && !shouldShowError && collection.items.length === 0;
   return (
     <>
       {shouldShowLoading ? (
-        <LoadingState label={t("secondary:contacts.loading")} />
+        <WorkspaceCollectionSkeleton label={t("secondary:contacts.loading")} />
       ) : null}
       {shouldShowError ? (
         <div role="alert">{t("secondary:contacts.error")}</div>

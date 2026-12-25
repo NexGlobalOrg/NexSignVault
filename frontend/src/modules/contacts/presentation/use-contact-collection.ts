@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import type { Contact } from "@nexsignvault/validation/contacts";
 
 import type { ContactPort } from "@/modules/contacts/application/contact-port.js";
+import { useScopedCollectionQuery } from "@/shared/hooks/use-scoped-collection-query.js";
 
 /**
  * Search context for a workspace contact request.
@@ -36,6 +37,37 @@ interface ContactQuery {
 }
 
 /**
+ * Creates the contact mutation runner for a scoped collection query.
+ *
+ * @remarks
+ * Mutation errors remain associated with the query that initiated them.
+ *
+ * @param reload - Refreshes the current query.
+ *
+ * @param reportError - Associates a failed mutation with its query.
+ *
+ * @returns A runner for contact mutations followed by a collection refresh.
+ *
+ */
+function useContactMutation(
+  reload: (signal?: AbortSignal) => Promise<void>,
+  reportError: () => void,
+) {
+  return useCallback(
+    async (operation: (signal: AbortSignal) => Promise<Contact>) => {
+      const controller = new AbortController();
+      try {
+        await operation(controller.signal);
+        await reload();
+      } catch {
+        reportError();
+      }
+    },
+    [reload, reportError],
+  );
+}
+
+/**
  * Loads and refreshes a workspace contact collection through its port.
  *
  * @remarks
@@ -60,55 +92,14 @@ export function useContactCollection(
   query: ContactQuery,
 ) {
   const { search, status, workspaceId } = query;
-  const [items, setItems] = useState<Contact[]>([]);
-  const [isPending, setIsPending] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const reload = useCallback(
-    async (signal = new AbortController().signal) => {
-      setIsPending(true);
-      setHasError(false);
-      try {
-        const result = await contacts.list(search, status, signal);
-        setItems(result.items);
-      } catch {
-        const wasRequestAborted = signal.aborted;
-        if (!wasRequestAborted) setHasError(true);
-      } finally {
-        const wasRequestAborted = signal.aborted;
-        if (!wasRequestAborted) setIsPending(false);
-      }
-    },
+  const queryKey = JSON.stringify([workspaceId, search, status]);
+  const load = useCallback(
+    (signal: AbortSignal) => contacts.list(search, status, signal),
     [contacts, search, status],
   );
-  useEffect(() => {
-    const controller = new AbortController();
-    void reload(controller.signal);
-    return () => {
-      controller.abort();
-    };
-  }, [reload, workspaceId]);
-
-  /**
-   * Runs a mutation and reloads the current filtered collection.
-   *
-   * @remarks
-   * Errors leave form values available and set the collection error state.
-   *
-   * @param operation - Port operation requiring a cancellation signal.
-   *
-   * @returns A promise that settles after the mutation and attempted reload.
-   *
-   */
-  async function act(operation: (signal: AbortSignal) => Promise<Contact>) {
-    const controller = new AbortController();
-    try {
-      await operation(controller.signal);
-      await reload();
-    } catch {
-      setHasError(true);
-    }
-  }
-  return { items, isPending, hasError, act };
+  const collection = useScopedCollectionQuery(queryKey, load);
+  const act = useContactMutation(collection.reload, collection.reportError);
+  return { ...collection, act };
 }
 
 /**

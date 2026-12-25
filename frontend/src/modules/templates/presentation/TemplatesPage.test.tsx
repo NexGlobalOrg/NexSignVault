@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -61,6 +62,7 @@ const TEMPLATE_LABELS = {
   archive: "secondary:templates.archive",
   publish: "secondary:templates.publish",
   use: "secondary:templates.use",
+  published: "secondary:templates.statusPublished",
   loading: "secondary:templates.loading",
   empty: "secondary:templates.empty",
   error: "secondary:templates.error",
@@ -191,7 +193,7 @@ it("filters, edits, duplicates, and archives templates through the port", async 
   expect(onSearch).toHaveBeenCalledWith(TEMPLATE.name);
   await user.click(
     screen.getByRole("button", {
-      name: "secondary:templates.statusPublished",
+      name: TEMPLATE_LABELS.published,
     }),
   );
   await waitFor(() => {
@@ -279,6 +281,25 @@ it("shows loading while the initial collection request is pending", () => {
   templates.list.mockImplementation(() => new Promise(() => undefined));
   renderTemplatesPage(templates);
   expect(screen.getByText(TEMPLATE_LABELS.loading)).toBeInTheDocument();
+  const region = screen.getByRole("region", { name: TEMPLATE_LABELS.loading });
+  expect(region).toHaveAttribute("aria-busy", "true");
+  expect(region.querySelector("button, a, input")).toBeNull();
+});
+
+it("keeps loaded templates visible during a background refresh", async () => {
+  const user = userEvent.setup();
+  const templates = createTemplateTestPort();
+  renderTemplatesPage(templates);
+  expect(await screen.findByText(TEMPLATE.name)).toBeInTheDocument();
+  templates.list.mockImplementation(() => new Promise(() => undefined));
+  await user.click(
+    screen.getByRole("button", { name: TEMPLATE_LABELS.duplicate }),
+  );
+  await waitFor(() => {
+    expect(templates.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
+  });
+  expect(screen.getByText(TEMPLATE.name)).toBeInTheDocument();
+  expect(screen.queryByText(TEMPLATE_LABELS.loading)).not.toBeInTheDocument();
 });
 
 it("shows empty feedback after a successful empty collection response", async () => {
@@ -286,6 +307,70 @@ it("shows empty feedback after a successful empty collection response", async ()
   templates.list.mockResolvedValue({ items: [] });
   renderTemplatesPage(templates);
   expect(await screen.findByText(TEMPLATE_LABELS.empty)).toBeInTheDocument();
+});
+
+it("does not display an old empty result for a new filter", async () => {
+  const user = userEvent.setup();
+  const templates = createTemplateTestPort();
+  templates.list.mockResolvedValueOnce({ items: [] });
+  renderTemplatesPage(templates);
+  expect(await screen.findByText(TEMPLATE_LABELS.empty)).toBeInTheDocument();
+  templates.list.mockImplementation(() => new Promise(() => undefined));
+  await user.click(
+    screen.getByRole("button", { name: TEMPLATE_LABELS.published }),
+  );
+  expect(screen.queryByText(TEMPLATE_LABELS.empty)).not.toBeInTheDocument();
+  expect(screen.getByText(TEMPLATE_LABELS.loading)).toBeInTheDocument();
+});
+
+it("does not expose templates from the previous workspace while loading", async () => {
+  const templates = createTemplateTestPort();
+  const view = renderTemplatesPage(templates);
+  expect(await screen.findByText(TEMPLATE.name)).toBeInTheDocument();
+  templates.list.mockImplementation(() => new Promise(() => undefined));
+  view.rerender(
+    <TemplatesPage
+      onSearch={view.onSearch}
+      onUseTemplate={view.onUseTemplate}
+      search=""
+      templates={templates}
+      workspaceId="workspace-b"
+    />,
+  );
+  expect(screen.queryByText(TEMPLATE.name)).not.toBeInTheDocument();
+  expect(screen.getByText(TEMPLATE_LABELS.loading)).toBeInTheDocument();
+});
+
+it("ignores an aborted template response that resolves after a workspace change", async () => {
+  const templates = createTemplateTestPort();
+  let resolveResponse:
+    ((value: Awaited<ReturnType<TemplatePort["list"]>>) => void) | undefined;
+  const pending = new Promise<Awaited<ReturnType<TemplatePort["list"]>>>(
+    (resolve) => {
+      resolveResponse = resolve;
+    },
+  );
+  templates.list
+    .mockReturnValueOnce(pending)
+    .mockResolvedValueOnce({ items: [] });
+  const view = renderTemplatesPage(templates);
+  const oldSignal = templates.list.mock.calls[0]?.[2];
+  view.rerender(
+    <TemplatesPage
+      onSearch={view.onSearch}
+      onUseTemplate={view.onUseTemplate}
+      search=""
+      templates={templates}
+      workspaceId="workspace-b"
+    />,
+  );
+  expect(oldSignal?.aborted).toBe(true);
+  expect(await screen.findByText(TEMPLATE_LABELS.empty)).toBeInTheDocument();
+  await act(async () => {
+    resolveResponse?.({ items: [TEMPLATE] });
+    await pending;
+  });
+  expect(screen.queryByText(TEMPLATE.name)).not.toBeInTheDocument();
 });
 
 it("shows recoverable feedback after a collection request fails", async () => {

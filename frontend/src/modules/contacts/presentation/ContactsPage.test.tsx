@@ -61,6 +61,7 @@ const CONTACT_LABELS = {
   duplicate: "secondary:contacts.duplicate",
   archive: "secondary:contacts.archive",
   restore: "secondary:contacts.restore",
+  archived: "secondary:contacts.statusArchived",
   search: "secondary:contacts.search",
   loading: "secondary:contacts.loading",
   empty: "secondary:contacts.empty",
@@ -178,7 +179,7 @@ it("filters, edits, duplicates, and archives contacts through the port", async (
   });
   expect(onSearch).toHaveBeenCalledWith(CONTACT.name);
   await user.click(
-    screen.getByRole("button", { name: "secondary:contacts.statusArchived" }),
+    screen.getByRole("button", { name: CONTACT_LABELS.archived }),
   );
   await waitFor(() => {
     expect(contacts.list).toHaveBeenLastCalledWith(
@@ -264,6 +265,25 @@ it("shows loading while the initial collection request is pending", () => {
   contacts.list.mockImplementation(() => new Promise(() => undefined));
   renderContactsPage(contacts);
   expect(screen.getByText(CONTACT_LABELS.loading)).toBeInTheDocument();
+  const region = screen.getByRole("region", { name: CONTACT_LABELS.loading });
+  expect(region).toHaveAttribute("aria-busy", "true");
+  expect(region.querySelector("button, a, input")).toBeNull();
+});
+
+it("keeps loaded contacts visible during a background refresh", async () => {
+  const user = userEvent.setup();
+  const contacts = createContactTestPort();
+  renderContactsPage(contacts);
+  expect(await screen.findByText(CONTACT.name)).toBeInTheDocument();
+  contacts.list.mockImplementation(() => new Promise(() => undefined));
+  await user.click(
+    screen.getByRole("button", { name: CONTACT_LABELS.duplicate }),
+  );
+  await waitFor(() => {
+    expect(contacts.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
+  });
+  expect(screen.getByText(CONTACT.name)).toBeInTheDocument();
+  expect(screen.queryByText(CONTACT_LABELS.loading)).not.toBeInTheDocument();
 });
 
 it("shows empty feedback after a successful empty collection response", async () => {
@@ -271,6 +291,37 @@ it("shows empty feedback after a successful empty collection response", async ()
   contacts.list.mockResolvedValue({ items: [] });
   renderContactsPage(contacts);
   expect(await screen.findByText(CONTACT_LABELS.empty)).toBeInTheDocument();
+});
+
+it("does not display an old empty result for a new filter", async () => {
+  const user = userEvent.setup();
+  const contacts = createContactTestPort();
+  contacts.list.mockResolvedValueOnce({ items: [] });
+  renderContactsPage(contacts);
+  expect(await screen.findByText(CONTACT_LABELS.empty)).toBeInTheDocument();
+  contacts.list.mockImplementation(() => new Promise(() => undefined));
+  await user.click(
+    screen.getByRole("button", { name: CONTACT_LABELS.archived }),
+  );
+  expect(screen.queryByText(CONTACT_LABELS.empty)).not.toBeInTheDocument();
+  expect(screen.getByText(CONTACT_LABELS.loading)).toBeInTheDocument();
+});
+
+it("does not expose contacts from the previous workspace while loading", async () => {
+  const contacts = createContactTestPort();
+  const view = renderContactsPage(contacts);
+  expect(await screen.findByText(CONTACT.name)).toBeInTheDocument();
+  contacts.list.mockImplementation(() => new Promise(() => undefined));
+  view.rerender(
+    <ContactsPage
+      contacts={contacts}
+      onSearch={view.onSearch}
+      search=""
+      workspaceId="workspace-b"
+    />,
+  );
+  expect(screen.queryByText(CONTACT.name)).not.toBeInTheDocument();
+  expect(screen.getByText(CONTACT_LABELS.loading)).toBeInTheDocument();
 });
 
 it("shows recoverable feedback after a collection request fails", async () => {

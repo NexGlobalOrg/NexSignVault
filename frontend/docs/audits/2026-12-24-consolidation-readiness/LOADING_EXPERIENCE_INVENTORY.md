@@ -33,6 +33,13 @@ collection loading. Tests cover its busy region, noninteractive placeholders,
 replacement with results and preservation of cached rows during refresh.
 Document preview and upload state visuals remain to be audited manually.
 
+Template and contact collections use a workspace-owned card composition built
+from Nex UI primitives. Their scoped query state distinguishes an empty
+successful result from an unavailable result, retains same-query data during
+refresh, and cancels superseded list requests. Unit tests cover busy semantics,
+filter and workspace changes, delayed responses, success and failures. Card
+geometry and transitions still require manual theme and viewport inspection.
+
 The local Nex UI 0.9.3 skeleton, table and multi-select statuses are outside
 their busy regions, and standalone loading messages do not mark themselves
 busy. Unit tests verify this structure; actual announcement timing with assistive

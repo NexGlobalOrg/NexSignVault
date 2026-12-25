@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import type { Template } from "@nexsignvault/validation/templates";
 
 import type { TemplatePort } from "@/modules/templates/application/template-port.js";
+import { useScopedCollectionQuery } from "@/shared/hooks/use-scoped-collection-query.js";
 
 /**
  * Inputs required to load and mutate the active template collection.
@@ -65,6 +66,13 @@ interface TemplateCollectionState {
    */
   readonly isPending: boolean;
   /**
+   * Whether a successful collection response has been received.
+   *
+   * @remarks An empty response is also usable data during refresh.
+   *
+   */
+  readonly hasData: boolean;
+  /**
    * Whether the latest collection request failed.
    *
    * @remarks Cancellation does not set this recoverable error state.
@@ -90,6 +98,38 @@ interface TemplateCollectionState {
 }
 
 /**
+ * Runs template mutations and retains query-scoped failure feedback.
+ *
+ * @remarks
+ * Successful mutations refresh the current filtered collection.
+ *
+ * @param reload - Refreshes the current query.
+ *
+ * @param reportError - Associates a failed mutation with its query.
+ *
+ * @returns A mutation runner that reports whether the operation succeeded.
+ *
+ */
+function useTemplateMutation(
+  reload: TemplateCollectionState["reload"],
+  reportError: () => void,
+) {
+  return useCallback(
+    async (operation: (signal: AbortSignal) => Promise<Template>) => {
+      try {
+        await operation(new AbortController().signal);
+        await reload();
+        return true;
+      } catch {
+        reportError();
+        return false;
+      }
+    },
+    [reload, reportError],
+  );
+}
+
+/**
  * Owns abortable template queries and collection mutation feedback.
  *
  * @remarks
@@ -103,49 +143,16 @@ interface TemplateCollectionState {
 export function useTemplateCollection(
   props: UseTemplateCollectionProps,
 ): TemplateCollectionState {
-  const [items, setItems] = useState<Template[]>([]);
-  const [isPending, setIsPending] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const reload = useCallback(
-    async (signal = new AbortController().signal) => {
-      setIsPending(true);
-      setHasError(false);
-      try {
-        const result = await props.templates.list(
-          props.search,
-          props.status,
-          signal,
-        );
-        setItems(result.items);
-      } catch {
-        const wasRequestAborted = signal.aborted;
-        if (!wasRequestAborted) setHasError(true);
-      } finally {
-        const wasRequestAborted = signal.aborted;
-        if (!wasRequestAborted) setIsPending(false);
-      }
-    },
-    [props.search, props.status, props.templates],
+  const { templates, search, status, workspaceId } = props;
+  const queryKey = JSON.stringify([workspaceId, search, status]);
+  const load = useCallback(
+    (signal: AbortSignal) => templates.list(search, status, signal),
+    [search, status, templates],
   );
-  useEffect(() => {
-    const controller = new AbortController();
-    void reload(controller.signal);
-    return () => {
-      controller.abort();
-    };
-  }, [props.workspaceId, reload]);
-  const mutate = useCallback(
-    async (operation: (signal: AbortSignal) => Promise<Template>) => {
-      try {
-        await operation(new AbortController().signal);
-        await reload();
-        return true;
-      } catch {
-        setHasError(true);
-        return false;
-      }
-    },
-    [reload],
-  );
-  return { items, isPending, hasError, reload, mutate };
+  const collection = useScopedCollectionQuery(queryKey, load);
+  const mutate = useTemplateMutation(collection.reload, collection.reportError);
+  return {
+    ...collection,
+    mutate,
+  };
 }

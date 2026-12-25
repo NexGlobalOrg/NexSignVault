@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Workspace template and contact collections use contextual skeleton cards
+  for initial requests and preserve same-query results during refresh.
 - Started the cross-product skeleton-loading-first audit. Initial document
   collection loading now uses a contextual, accessible list skeleton.
 - Added a visual-quality skill covering responsive page composition, theme

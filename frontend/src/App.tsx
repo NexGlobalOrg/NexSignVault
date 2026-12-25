@@ -268,6 +268,7 @@ function ActivePageContent(props: AppPageContentProps) {
   if (isTemplates)
     return (
       <TemplatesPage
+        key={state.workspaceId}
         templates={templateDependencies}
         onUseTemplate={() => {
           state.setOverlay("new");
@@ -280,6 +281,7 @@ function ActivePageContent(props: AppPageContentProps) {
   if (isContacts)
     return (
       <ContactsPage
+        key={state.workspaceId}
         contacts={contactDependencies}
         onSearch={state.onSearch}
         search={state.search}
