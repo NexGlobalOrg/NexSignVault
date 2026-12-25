@@ -1,0 +1,42 @@
+{
+  "greetingMorning": "Bom dia, {{name}}",
+  "greetingAfternoon": "Boa tarde, {{name}}",
+  "greetingEvening": "Boa noite, {{name}}",
+  "greetingMorningGeneric": "Bom dia",
+  "greetingAfternoonGeneric": "Boa tarde",
+  "greetingEveningGeneric": "Boa noite",
+  "intro": "Acompanhe seus documentos e mantenha tudo em movimento.",
+  "metricsLabel": "Resumo de documentos",
+  "metrics": {
+    "pending": {
+      "label": "Precisam da sua atenção",
+      "helper": "envelopes em andamento",
+      "trend": "Veja o que está pendente"
+    },
+    "completed": {
+      "label": "Concluídos",
+      "helper": "neste espaço de trabalho",
+      "trend": "Acompanhe seus documentos"
+    },
+    "drafts": {
+      "label": "Rascunhos",
+      "helper": "prontos para continuar",
+      "trend": "Continue de onde parou"
+    }
+  },
+  "actionTitle": "Envie seu próximo documento",
+  "actionDescription": "Solicite assinaturas e acompanhe cada etapa.",
+  "createEnvelope": "Criar envelope",
+  "recentTitle": "Envelopes recentes",
+  "recentDescription": "Uma visão rápida do que está acontecendo.",
+  "viewAll": "Ver todos",
+  "emptyTitle": "Nenhum envelope por aqui",
+  "emptyDescription": "Crie seu primeiro envelope para acompanhar uma solicitação.",
+  "attentionTitle": "Precisa de atenção",
+  "attentionDescription": "O que pode avançar hoje.",
+  "loadingAttention": "Carregando itens que precisam de atenção…",
+  "allClearTitle": "Tudo em dia",
+  "allClearDescription": "Não há solicitações aguardando sua atenção.",
+  "inbox": "Abrir caixa de entrada",
+  "footer": "Feito para manter documentos em movimento."
+}

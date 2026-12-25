@@ -1,0 +1,14 @@
+{
+  "open": "Notificações",
+  "title": "Notificações",
+  "markRead": "Marcar como lidas",
+  "receivedTitle": "{{actorName}} recebeu {{documentName}}",
+  "completedTitle": "Assinatura concluída para {{documentName}}",
+  "loading": "Carregando notificações",
+  "errorTitle": "Não foi possível carregar as notificações",
+  "errorDetail": "Verifique sua conexão e tente novamente.",
+  "retry": "Tentar novamente",
+  "viewEnvelopes": "Ver todos os envelopes",
+  "emptyTitle": "Nenhuma notificação ainda",
+  "emptyDetail": "Atualizações de envelopes aparecerão aqui."
+}

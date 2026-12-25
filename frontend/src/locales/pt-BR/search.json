@@ -1,0 +1,30 @@
+{
+  "title": "Buscar em tudo",
+  "inputLabel": "Buscar neste espaço de trabalho",
+  "placeholder": "Buscar envelopes, destinatários e páginas",
+  "results": "Resultados da busca",
+  "clear": "Limpar busca",
+  "retry": "Tentar novamente",
+  "instructions": "Use as setas para navegar, Enter para abrir e Escape para fechar.",
+  "groups": {
+    "envelopes": "Envelopes",
+    "pages": "Páginas"
+  },
+  "status": {
+    "idle": "Digite pelo menos {{minimum}} caracteres para buscar.",
+    "minimumLength": "Digite pelo menos {{minimum}} caracteres para buscar.",
+    "loading": "Buscando envelopes do espaço de trabalho…",
+    "empty": "Nenhum resultado encontrado.",
+    "noEnvelopeMatches": "Nenhum envelope encontrado. Há páginas disponíveis.",
+    "error": "A busca falhou. Tente novamente.",
+    "errorWithPages": "Não foi possível buscar envelopes. Ainda é possível abrir as páginas encontradas.",
+    "moreResults": "Exibindo os primeiros {{count}} envelopes. Refine a busca."
+  },
+  "pages": {
+    "overview": "Painel, resumo e atividade recente",
+    "envelopes": "Solicitações, participantes e assinaturas",
+    "documents": "Biblioteca de documentos e arquivos",
+    "templates": "Modelos de documentos reutilizáveis",
+    "contacts": "Contatos do espaço de trabalho"
+  }
+}

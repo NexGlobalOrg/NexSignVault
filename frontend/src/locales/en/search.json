@@ -1,0 +1,30 @@
+{
+  "title": "Search everything",
+  "inputLabel": "Search this workspace",
+  "placeholder": "Search envelopes, recipients, and pages",
+  "results": "Search results",
+  "clear": "Clear search",
+  "retry": "Try again",
+  "instructions": "Use the arrow keys to navigate, Enter to open, and Escape to close.",
+  "groups": {
+    "envelopes": "Envelopes",
+    "pages": "Pages"
+  },
+  "status": {
+    "idle": "Type at least {{minimum}} characters to search.",
+    "minimumLength": "Type at least {{minimum}} characters to search.",
+    "loading": "Searching workspace envelopes…",
+    "empty": "No matching results.",
+    "noEnvelopeMatches": "No matching envelopes. Page results are available.",
+    "error": "Search failed. Try again.",
+    "errorWithPages": "Could not search envelopes. You can still open matching pages.",
+    "moreResults": "Showing the first {{count}} envelope matches. Refine your search."
+  },
+  "pages": {
+    "overview": "Dashboard, summary, and recent activity",
+    "envelopes": "Requests, participants, and signatures",
+    "documents": "Document library and files",
+    "templates": "Reusable document templates",
+    "contacts": "Workspace contacts"
+  }
+}

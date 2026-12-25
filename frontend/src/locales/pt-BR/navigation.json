@@ -1,0 +1,24 @@
+{
+  "sections": {
+    "overview": "Visão geral",
+    "envelopes": "Envelopes",
+    "documents": "Documentos",
+    "templates": "Modelos",
+    "contacts": "Contatos"
+  },
+  "primaryNav": "Navegação principal",
+  "automationNav": "Automação",
+  "settingsNav": "Configurações",
+  "workspace": "ESPAÇO DE TRABALHO",
+  "automation": "AUTOMAÇÃO",
+  "manage": "GERENCIAR",
+  "workflow": "Fluxos de trabalho",
+  "bulkSend": "Envios em massa",
+  "comingSoon": "EM BREVE",
+  "unavailable": "Indisponível",
+  "settings": "Configurações",
+  "helpPrompt": "Precisa de ajuda?",
+  "helpCenter": "Visite nossa central",
+  "workspacePlan": "Plano profissional",
+  "administrator": "Administrador"
+}

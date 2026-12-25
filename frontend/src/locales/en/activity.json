@@ -1,0 +1,15 @@
+{
+  "title": "Recent activity",
+  "description": "Latest workspace updates.",
+  "more": "More activity options",
+  "viewAll": "View activity log",
+  "signed": "Document signed",
+  "signedDetail": "Confidentiality agreement · Ana Oliveira",
+  "signedTime": "18 min ago",
+  "requestSent": "Request sent",
+  "requestSentDetail": "Services agreement · Mariana Costa",
+  "requestSentTime": "42 min ago",
+  "memberAdded": "New workspace member",
+  "memberAddedDetail": "Pedro Nunes was invited by you",
+  "memberAddedTime": "yesterday"
+}

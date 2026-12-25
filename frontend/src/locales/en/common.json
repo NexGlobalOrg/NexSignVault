@@ -1,0 +1,69 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again"
+  },
+  "unavailable": "Unavailable",
+  "language": {
+    "label": "Language",
+    "portugueseBrazil": "Português (Brasil)",
+    "english": "English"
+  },
+  "theme": {
+    "label": "Theme preference",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "app": {
+    "closeMenu": "Close menu",
+    "collapseMenu": "Collapse menu",
+    "openMenu": "Open menu",
+    "openProfile": "Open profile",
+    "searchDocuments": "Search everything",
+    "searchShortcut": "Search",
+    "clearSearch": "Clear search",
+    "loadingEnvelopes": "Loading envelopes…",
+    "refreshingEnvelopes": "Refreshing envelopes…",
+    "retryingEnvelopeQuery": "Retrying envelope request…",
+    "searchingEnvelopes": "Searching envelopes…",
+    "waitingForConnection": "Waiting for a connection…",
+    "starting": "Preparing NexSignVault…",
+    "startupError": "NexSignVault could not start. Check the application configuration."
+  },
+  "footer": {
+    "brand": "NexSignVault"
+  },
+  "toast": {
+    "close": "Close notification",
+    "markedRead": "Everything marked as read.",
+    "createWorkspace": "Workspace creation is planned for a future step.",
+    "profilePreferences": "Account preferences are planned for a future step.",
+    "createDraftSuccess": "Draft created. You can continue editing it later.",
+    "workflow": "Workflow builder is planned for a future step.",
+    "bulkSend": "Bulk sending is planned for a future step.",
+    "settings": "Workspace settings are planned for a future step.",
+    "languageChangeFailed": "The language could not be changed."
+  },
+  "workspace": {
+    "current": "Current workspace",
+    "spaces": "YOUR WORKSPACES",
+    "create": "Create new workspace",
+    "scope": "Active workspace scope",
+    "loading": "Loading workspace"
+  },
+  "profile": {
+    "myProfile": "My profile",
+    "help": "Help center",
+    "signOut": "End session",
+    "loading": "Loading profile",
+    "loadError": "Profile could not be loaded",
+    "loadErrorDetail": "Check your connection and try again.",
+    "retry": "Retry"
+  },
+  "time": {
+    "now": "Now",
+    "today": "Today"
+  }
+}

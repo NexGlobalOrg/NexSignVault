@@ -1,0 +1,69 @@
+{
+  "actions": {
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "retry": "Tentar novamente"
+  },
+  "unavailable": "Indisponível",
+  "language": {
+    "label": "Idioma",
+    "portugueseBrazil": "Português (Brasil)",
+    "english": "English"
+  },
+  "theme": {
+    "label": "Preferência de tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
+  },
+  "app": {
+    "closeMenu": "Fechar menu",
+    "collapseMenu": "Recolher menu",
+    "openMenu": "Abrir menu",
+    "openProfile": "Abrir perfil",
+    "searchDocuments": "Buscar em tudo",
+    "searchShortcut": "Buscar",
+    "clearSearch": "Limpar busca",
+    "loadingEnvelopes": "Carregando envelopes…",
+    "refreshingEnvelopes": "Atualizando envelopes…",
+    "retryingEnvelopeQuery": "Tentando buscar envelopes novamente…",
+    "searchingEnvelopes": "Buscando envelopes…",
+    "waitingForConnection": "Aguardando conexão…",
+    "starting": "Preparando o NexSignVault…",
+    "startupError": "Não foi possível iniciar o NexSignVault. Verifique a configuração da aplicação."
+  },
+  "footer": {
+    "brand": "NexSignVault"
+  },
+  "toast": {
+    "close": "Fechar aviso",
+    "markedRead": "Tudo marcado como lido.",
+    "createWorkspace": "Criação de espaços: planejada para uma próxima etapa.",
+    "profilePreferences": "Preferências de conta: planejadas para uma próxima etapa.",
+    "createDraftSuccess": "Rascunho criado. Você pode continuar editando quando quiser.",
+    "workflow": "Construtor de fluxos: planejado para uma próxima etapa.",
+    "bulkSend": "Envios em massa: planejado para uma próxima etapa.",
+    "settings": "Configurações do espaço: planejado para uma próxima etapa.",
+    "languageChangeFailed": "Não foi possível alterar o idioma."
+  },
+  "workspace": {
+    "current": "Seu espaço atual",
+    "spaces": "SEUS ESPAÇOS",
+    "create": "Criar novo espaço",
+    "scope": "Escopo do espaço ativo",
+    "loading": "Carregando espaço"
+  },
+  "profile": {
+    "myProfile": "Meu perfil",
+    "help": "Central de ajuda",
+    "signOut": "Encerrar sessão",
+    "loading": "Carregando perfil",
+    "loadError": "Não foi possível carregar o perfil",
+    "loadErrorDetail": "Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente"
+  },
+  "time": {
+    "now": "Agora",
+    "today": "Hoje"
+  }
+}

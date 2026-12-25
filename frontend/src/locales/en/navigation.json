@@ -1,0 +1,24 @@
+{
+  "sections": {
+    "overview": "Overview",
+    "envelopes": "Envelopes",
+    "documents": "Documents",
+    "templates": "Templates",
+    "contacts": "Contacts"
+  },
+  "primaryNav": "Primary navigation",
+  "automationNav": "Automation",
+  "settingsNav": "Settings",
+  "workspace": "WORKSPACE",
+  "automation": "AUTOMATION",
+  "manage": "MANAGE",
+  "workflow": "Workflows",
+  "bulkSend": "Bulk send",
+  "comingSoon": "COMING SOON",
+  "unavailable": "Unavailable",
+  "settings": "Settings",
+  "helpPrompt": "Need help?",
+  "helpCenter": "Visit our help center",
+  "workspacePlan": "Professional plan",
+  "administrator": "Administrator"
+}

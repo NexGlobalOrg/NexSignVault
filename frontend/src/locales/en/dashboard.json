@@ -1,0 +1,42 @@
+{
+  "greetingMorning": "Good morning, {{name}}",
+  "greetingAfternoon": "Good afternoon, {{name}}",
+  "greetingEvening": "Good evening, {{name}}",
+  "greetingMorningGeneric": "Good morning",
+  "greetingAfternoonGeneric": "Good afternoon",
+  "greetingEveningGeneric": "Good evening",
+  "intro": "Keep track of your documents and keep everything moving.",
+  "metricsLabel": "Document summary",
+  "metrics": {
+    "pending": {
+      "label": "Needs your attention",
+      "helper": "envelopes in progress",
+      "trend": "See what is pending"
+    },
+    "completed": {
+      "label": "Completed",
+      "helper": "in this workspace",
+      "trend": "Track your documents"
+    },
+    "drafts": {
+      "label": "Drafts",
+      "helper": "ready to continue",
+      "trend": "Pick up where you left off"
+    }
+  },
+  "actionTitle": "Send your next document",
+  "actionDescription": "Request signatures and track every step.",
+  "createEnvelope": "Create envelope",
+  "recentTitle": "Recent envelopes",
+  "recentDescription": "A quick look at what is happening.",
+  "viewAll": "View all",
+  "emptyTitle": "No envelopes here yet",
+  "emptyDescription": "Create your first envelope to track a request.",
+  "attentionTitle": "Needs attention",
+  "attentionDescription": "What can move forward today.",
+  "loadingAttention": "Loading attention items…",
+  "allClearTitle": "All caught up",
+  "allClearDescription": "No requests are waiting for your attention.",
+  "inbox": "Open inbox",
+  "footer": "Made to keep documents moving."
+}
