@@ -39,6 +39,10 @@
   unless another representation is explicitly justified. Every new page must
   define initial loading, background refresh, success, empty, and error states;
   unfinished loading behavior prevents feature completion.
+- Approved product interactions require working end-to-end behavior through
+  application ports and HTTP contracts; do not hide missing functionality,
+  add empty callbacks, or report simulated success. Record unimplemented and
+  unverified behavior honestly in the feature coverage inventory.
 - Configure randomized latency only through validated mock-mode environment
   settings passed to the development/demo MSW startup. Never delay production
   HTTP adapters or unit-test handlers.

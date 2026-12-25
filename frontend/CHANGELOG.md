@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added a product-completeness skill for tracing requirements, interactions,
+  HTTP-backed journeys and evidence without hiding unfinished capabilities.
 - Persisted mock session language preferences per user in IndexedDB across
   worker restarts and authorized workspaces; storage errors return HTTP errors.
 - Replaced the startup spinner with a responsive, noninteractive shell

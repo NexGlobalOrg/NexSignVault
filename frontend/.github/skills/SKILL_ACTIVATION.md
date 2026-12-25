@@ -12,6 +12,7 @@ project-skill location supported by Copilot.
 | [quality-gate-integrity](./quality-gate-integrity/SKILL.md)           | A lint, type, test, coverage, dependency, security, contract, architecture, documentation, skill, or quality check reports a finding.     |
 | [implementation-traceability](./implementation-traceability/SKILL.md) | Starting or reviewing frontend implementation records, changelog entries, hooks, commit messages, or commit-range checks.                 |
 | [project-compliance-audit](./project-compliance-audit/SKILL.md)       | Performing a comprehensive audit of repository requirements, source, configuration, tests, CI, hooks, documentation, skills, or Graphify. |
+| [product-completeness](./product-completeness/SKILL.md)               | Implementing or auditing product capabilities, interactions, journeys, or feature coverage.                                               |
 | [visual-quality](./visual-quality/SKILL.md)                           | Auditing page composition, responsiveness, themes, typography, motion, and interaction polish.                                            |
 
 Activate every skill whose scope applies. Source-code documentation applies

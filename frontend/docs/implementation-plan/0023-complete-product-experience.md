@@ -344,6 +344,9 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Added product-completeness guidance for tracing approved
+interactions through HTTP-backed journeys and recording missing verification.
+It supplements existing architecture and mock-backend skills.
 2026-12-25: Replaced volatile mock session language storage with a validated,
 user-scoped IndexedDB adapter. Unit tests cover reopening the database,
 user isolation, workspace access and persistence failures. Actual browser
