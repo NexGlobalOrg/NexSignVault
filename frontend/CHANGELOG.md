@@ -88,6 +88,7 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Breadcrumbs use available top-bar space instead of fixed width caps.
 - The document library now uses the shared responsive page container used by
   the dashboard and other collections, restoring its shell spacing.
 - Continuing [IMP-0023 — Complete product experience](docs/implementation-plan/0023-complete-product-experience.md): implementation now includes workspace-scoped notification HTTP contracts, mock persistence and mark-read operations, and frontend application/presentation states. Focused tests pass; canonical lint remains open for notification source documentation and decomposition findings.

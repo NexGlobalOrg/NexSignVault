@@ -370,6 +370,7 @@ button:disabled {
 }
 
 .breadcrumbs svg {
+  flex: 0 0 auto;
   color: var(--nex-color-text-muted);
 }
 
@@ -387,7 +388,7 @@ button:disabled {
 }
 
 .workspace-breadcrumb {
-  flex: 0 1 10rem;
+  flex: 0 1 auto;
 }
 
 .current-breadcrumb {
@@ -2214,10 +2215,6 @@ h1 {
     gap: 4px;
   }
 
-  .breadcrumbs {
-    max-width: 16rem;
-  }
-
   .dashboard-columns {
     grid-template-columns: 1fr;
   }
@@ -2291,7 +2288,6 @@ h1 {
 
   .breadcrumbs {
     min-width: 0;
-    max-width: min(12rem, 34vw);
     gap: 6px;
     font-size: var(--nex-font-size-xs);
   }
@@ -2704,10 +2700,6 @@ h1 {
   .top-avatar {
     width: var(--nex-interactive-target-min-size);
     min-width: var(--nex-interactive-target-min-size);
-  }
-
-  .breadcrumbs {
-    max-width: 4.5rem;
   }
 
   .page-content {

@@ -344,6 +344,9 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Removed arbitrary breadcrumb width caps while preserving flex
+shrink and the compact mobile navigation layout. Stylelint and six focused
+navigation tests pass; visual verification remains pending.
 2026-12-25: Restored the shared responsive page container around the document
 library after desktop inspection showed its content touching the app shell.
 Five focused collection tests pass, including the container regression test;
