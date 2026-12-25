@@ -150,8 +150,8 @@ capability through `AppDependencies`. The mock-backend owns the seeded user and
 workspace memberships and returns a workspace-scoped response; presentation
 uses the validated identity for the dashboard greeting, sidebar, workspace
 label, and profile menu. The top-bar demo-environment label and static profile
-identity translations were removed. Workspace switching, profile management,
-sign-out, and real authentication remain incomplete.
+identity translations were removed. Workspace switching was subsequently
+added; profile management, sign-out, and real authentication remain incomplete.
 
 The document library now composes Nex UI's public `FileDropzone` with the
 existing HTTP upload port. Users can select or drop multiple PDF files, review
@@ -354,16 +354,9 @@ visual verification of the correction across viewports remains pending.
 2026-12-25: Registered a visual-quality skill for responsive, theme-aware
 interface review and documented its boundaries with architecture, motion and
 mock-backend workflows. Full product visual validation remains open.
-2026-12-25: Added the notification contract and validated notification
-schemas, workspace-scoped IndexedDB and in-memory mock persistence, MSW list
-and mark-read handlers, frontend HTTP port/adapter/application query state,
-localized popover loading/empty/error/rows, and mark-read unit coverage.
-Canonical lint identified remaining documentation/complexity findings in new
-notification source; these are limitation evidence, not suppressed or bypassed.
-2026-12-25: Started the notification HTTP slice. Canonical contract,
-workspace-persistent mock infrastructure, frontend application port, and
-accessible popover presentation remain under implementation; IMP-0023 remains
-in progress and completion of the whole product experience is not claimed.
+2026-12-25: Removed an incomplete notification HTTP slice after canonical lint
+reported unresolved findings. The notification popover currently presents an
+empty state; persistent notifications and mark-read operations remain open.
 2026-12-24: Created complete-product implementation record and branch.
 2026-12-24: Added contract-backed template and contact CRUD/list/search/filter/
 duplicate/archive slices, workspace-scoped IndexedDB mock stores, HTTP adapters,

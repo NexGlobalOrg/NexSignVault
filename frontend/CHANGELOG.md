@@ -15,11 +15,6 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   HTTP-backed session port.
 - Added contact archive/restore lifecycle presentation. Archived cards expose a
   localized restore action that updates status through the workspace HTTP port.
-- Continuing IMP-0023 with a contract-backed notifications slice: canonical
-  notification schemas and routes, workspace-scoped mock persistence and
-  HTTP operations, and an application-owned frontend port. Static notification
-  popover data is being replaced by loading, empty, error and mark-read states.
-
 - Added runtime workspace switching through the validated session membership
   list. The workspace popover now changes the shared HTTP scope and all
   workspace caches, while profile and sidebar identity continue to come from
@@ -91,9 +86,7 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Breadcrumbs use available top-bar space instead of fixed width caps.
 - The document library now uses the shared responsive page container used by
   the dashboard and other collections, restoring its shell spacing.
-- Continuing [IMP-0023 — Complete product experience](docs/implementation-plan/0023-complete-product-experience.md): implementation now includes workspace-scoped notification HTTP contracts, mock persistence and mark-read operations, and frontend application/presentation states. Focused tests pass; canonical lint remains open for notification source documentation and decomposition findings.
-
-- [IMP-0023 — Complete product experience](docs/implementation-plan/0023-complete-product-experience.md): In progress: completed the document upload dialog, envelope lifecycle contracts and workspace-scoped mock transitions, plus contract-backed template/contact CRUD and page presentation refactors. The modal contact picker now works by pointer and keyboard after the shared Nex UI layering fix; user identity now comes from the current-session HTTP contract. Workspace switching, account operations, real authentication, and full product verification remain open.
+- [IMP-0023 — Complete product experience](docs/implementation-plan/0023-complete-product-experience.md): In progress: completed the document upload dialog, envelope lifecycle contracts and workspace-scoped mock transitions, plus contract-backed template/contact CRUD and page presentation refactors. The modal contact picker now works by pointer and keyboard after the shared Nex UI layering fix; user identity and workspace switching use the session HTTP contract. The incomplete notification slice was removed after lint failures; the popover shows an empty state. Account operations, real authentication, and full product verification remain open.
 
 - [IMP-0022 — Remove document mock awareness](docs/implementation-plan/0022-remove-document-mock-awareness.md): In progress: removing mock-mode props and storage warnings from document presentation.
 
