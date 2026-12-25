@@ -48,7 +48,9 @@ behavior across presentation, application, domain, and adapter layers.
    ordinary content, primary/accent for brand and selection, and status tokens
    only for real states; Stylelint rejects literals, unknown package tokens,
    and app-specific theme-mode CSS.
-   Use public Nex UI skeleton compositions for predictable pending content;
+   Every new asynchronous content component requires a contextual Nex UI
+   skeleton unless a different representation is explicitly justified. Define
+   initial loading, refresh, success, empty and error states for every page;
    preserve cached data during refetch and keep business copy in app locales.
 7. Add focused unit/component tests for logic and interactions. Do not add or
    run E2E/browser suites. Update the component inventory,

@@ -344,6 +344,9 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Established the skeleton-loading-first requirement in frontend
+instructions, async policy and existing architecture/visual-quality skills.
+The product-wide loading audit and visual validation remain in progress.
 2026-12-25: Added contextual skeleton cards to template and contact collections,
 preserving same-query results during refresh and isolating cached results by
 workspace and filter. Twenty-three focused tests pass, including cancellation

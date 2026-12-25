@@ -31,6 +31,9 @@ responsive review, theme review, interaction polish, or visual defect audits.
    without hover, and controls should preserve native semantics.
 7. Use MotionPresence and semantic motion tokens for entrances and exits.
    Keep business completion independent from visual transitions.
+8. Require contextual skeletons for new asynchronous content unless another
+   representation is explicitly justified. Compare their geometry with loaded
+   content; check initial, refresh, success, empty and error states.
 
 ## Validation and remediation
 

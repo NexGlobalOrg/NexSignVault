@@ -5,6 +5,17 @@ TanStack Query state and public `@nex-ui/react` primitives. The application owns
 request state, translations, business outcomes, and retry policy; Nex UI owns
 generic presentation and accessibility behavior.
 
+## Skeleton loading first
+
+Every new asynchronous content component must provide a contextual skeleton
+unless a different loading representation is explicitly justified by the
+operation. Every new page defines initial loading, background refresh, success,
+empty and error states; incomplete loading behavior prevents feature
+completion. Use action-level feedback for submissions and real progress for
+measurable transfers rather than replacing them with content placeholders.
+Static checks cannot establish whether a skeleton matches rendered content:
+verify geometry, themes, motion and accessibility through manual inspection.
+
 ## Collection queries
 
 - Pass TanStack Query's `AbortSignal` through the application port to the HTTP

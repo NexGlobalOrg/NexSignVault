@@ -35,6 +35,10 @@
   search, and async-option content. Keep labels and query state in the frontend,
   preserve cached results during refetch, and never expose placeholders as
   selectable or actionable controls.
+- Every new asynchronous content component must provide a contextual skeleton
+  unless another representation is explicitly justified. Every new page must
+  define initial loading, background refresh, success, empty, and error states;
+  unfinished loading behavior prevents feature completion.
 - Configure randomized latency only through validated mock-mode environment
   settings passed to the development/demo MSW startup. Never delay production
   HTTP adapters or unit-test handlers.
