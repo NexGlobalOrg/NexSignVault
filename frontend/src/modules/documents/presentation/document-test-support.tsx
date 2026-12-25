@@ -62,6 +62,28 @@ export const documentFixture = {
 } as const;
 
 /**
+ * Waits for cancellation of an outstanding document upload.
+ *
+ * @remarks The port fixture does not access a server.
+ *
+ * @param args - File and caller-owned abort signal.
+ *
+ * @returns A promise that rejects when the signal is aborted.
+ *
+ */
+export function waitForUploadAbort(
+  ...args: Parameters<DocumentPort["upload"]>
+): ReturnType<DocumentPort["upload"]> {
+  const signal = args[1];
+  return new Promise((...callbacks) => {
+    const reject = callbacks[1];
+    signal.addEventListener("abort", () => {
+      reject(new Error("cancelled"));
+    });
+  });
+}
+
+/**
  * Creates an empty paginated document collection fixture.
  *
  * @remarks

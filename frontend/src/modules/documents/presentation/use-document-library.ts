@@ -126,6 +126,20 @@ interface UploadBatchResult {
    *
    */
   readonly failures: readonly UploadFailure[];
+  /**
+   * Files whose upload was not confirmed after cancellation.
+   *
+   * @remarks The active request may have reached the server despite abortion.
+   *
+   */
+  readonly remaining: readonly DocumentUploadFile[];
+  /**
+   * Whether the batch stopped before all files were confirmed.
+   *
+   * @remarks Cancellation is distinct from a per-file failure.
+   *
+   */
+  readonly cancelled: boolean;
 }
 
 /**
@@ -152,6 +166,24 @@ interface UploadSuccess {
    *
    */
   readonly status: "uploaded";
+}
+
+/**
+ * Identifies cancellation even when the transport rejects with a generic error.
+ *
+ * @remarks The signal may be aborted while an upload request is awaiting.
+ *
+ * @param signal - Batch cancellation signal.
+ *
+ * @param error - Error returned by the document port.
+ *
+ * @returns Whether the failure represents an interrupted upload.
+ *
+ */
+function isUploadCancelled(signal: AbortSignal, error: unknown): boolean {
+  const isAbortError =
+    error instanceof DOMException && error.name === "AbortError";
+  return signal.aborted || isAbortError;
 }
 
 /**
@@ -182,8 +214,7 @@ async function uploadDocumentFile(
     await documents.upload(selectedFile.file, signal);
     return { id: selectedFile.id, status: "uploaded" };
   } catch (error) {
-    const shouldCancelBatch =
-      error instanceof DOMException && error.name === "AbortError";
+    const shouldCancelBatch = isUploadCancelled(signal, error);
     if (shouldCancelBatch) {
       throw error;
     }
@@ -213,16 +244,27 @@ async function uploadDocumentBatch(
 ): Promise<UploadBatchResult> {
   const failures: UploadFailure[] = [];
   let uploadedCount = 0;
-  for (const selectedFile of files) {
-    const outcome = await uploadDocumentFile(selectedFile, documents, signal);
-    const hasFailed = outcome.status === "failed";
-    if (hasFailed) {
-      failures.push(outcome);
-    } else {
-      uploadedCount += 1;
+  for (const [index, selectedFile] of files.entries()) {
+    try {
+      const outcome = await uploadDocumentFile(selectedFile, documents, signal);
+      const hasFailed = outcome.status === "failed";
+      if (hasFailed) {
+        failures.push(outcome);
+      } else {
+        uploadedCount += 1;
+      }
+    } catch (error) {
+      const isCancelled = signal.aborted;
+      if (!isCancelled) throw error;
+      return {
+        uploadedCount,
+        failures,
+        remaining: files.slice(index),
+        cancelled: true,
+      };
     }
   }
-  return { uploadedCount, failures };
+  return { uploadedCount, failures, remaining: [], cancelled: false };
 }
 
 /**
@@ -247,24 +289,40 @@ function useUploadDocuments(
 ) {
   const queryClient = useQueryClient();
   const queryKey = ["documents", workspaceId] as const;
-  return useMutation({
+  const activeUpload = useRef<AbortController | null>(null);
+  const mutation = useMutation({
     mutationFn: async (files: readonly DocumentUploadFile[]) => {
       const controller = new AbortController();
+      activeUpload.current = controller;
       controllers.current.add(controller);
       try {
         return await uploadDocumentBatch(files, documents, controller.signal);
       } finally {
         controllers.current.delete(controller);
+        const isCurrentUpload = activeUpload.current === controller;
+        if (isCurrentUpload) activeUpload.current = null;
       }
     },
     onSettled: async (result) => {
       const hasUploadedDocuments =
-        result !== undefined && result.uploadedCount > 0;
+        result !== undefined && (result.uploadedCount > 0 || result.cancelled);
       if (hasUploadedDocuments) {
         await queryClient.invalidateQueries({ queryKey });
       }
     },
   });
+  /**
+   * Requests cancellation of the current upload batch.
+   *
+   * @remarks A server may already have accepted the in-flight file.
+   *
+   * @returns Nothing; the active request receives an abort signal.
+   *
+   */
+  function cancel(): void {
+    activeUpload.current?.abort();
+  }
+  return { ...mutation, cancel };
 }
 
 /**

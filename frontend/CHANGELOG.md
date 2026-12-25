@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added cancellation of active document upload batches, retaining unconfirmed
+  files and refreshing the collection after partial or uncertain outcomes.
 - Added a product-completeness skill for tracing requirements, interactions,
   HTTP-backed journeys and evidence without hiding unfinished capabilities.
 - Persisted mock session language preferences per user in IndexedDB across

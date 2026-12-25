@@ -143,7 +143,7 @@ function DocumentUploadFileList({
  *
  * @param props.onSubmit - Submits all queued files through the HTTP port.
  *
- * @param props.onCancel - Clears the queue and feedback.
+ * @param props.onCancel - Clears the queue or cancels an active upload.
  *
  * @returns Actions for the queued upload.
  *
@@ -170,7 +170,7 @@ function DocumentUploadActions({
    */
   readonly onSubmit: () => void;
   /**
-   * Clears the selection and previous batch result.
+   * Clears the selection or requests cancellation of an active batch.
    *
    * @remarks
    * Clearing does not affect already persisted documents.
@@ -184,7 +184,7 @@ function DocumentUploadActions({
       <Button disabled={disabled} onClick={onSubmit}>
         {t("secondary:documents.uploadSubmit")}
       </Button>
-      <Button disabled={disabled} onClick={onCancel} variant="ghost">
+      <Button onClick={onCancel} variant="ghost">
         {t("secondary:documents.uploadCancel")}
       </Button>
     </div>
@@ -218,10 +218,9 @@ function DocumentUploadFeedback({
 }) {
   const { t } = useNexSignVaultTranslation();
   const result = library.upload.data;
-  const hasCompletedUpload = result !== undefined && result.uploadedCount > 0;
   const failures = result?.failures ?? [];
-  const hasFailures = failures.length > 0;
-  const hasCompleteSuccess = hasCompletedUpload && !hasFailures;
+  const statusKey = getUploadStatusKey(result);
+  const hasStatus = statusKey !== null;
   const hasUnexpectedFailure = library.upload.isError;
   const isUploadPending = library.upload.isPending;
   const feedback: ReactNode[] = [
@@ -230,9 +229,9 @@ function DocumentUploadFeedback({
         {t("secondary:documents.uploadProgress")}
       </p>
     ) : null,
-    hasCompleteSuccess ? (
-      <p key="upload-success" role="status">
-        {t(UPLOAD_SUCCESS_LABEL)}
+    hasStatus ? (
+      <p key="upload-result" role="status">
+        {t(statusKey)}
       </p>
     ) : null,
     ...failures.map((failure) => (
@@ -246,6 +245,59 @@ function DocumentUploadFeedback({
     ) : null,
   ];
   return <>{feedback}</>;
+}
+
+/**
+ * Selects feedback for a completed or cancelled upload batch.
+ *
+ * @remarks Partial failures are displayed alongside their individual files.
+ *
+ * @param result - Most recent upload result, if available.
+ *
+ * @returns A localized message key or null when no summary applies.
+ *
+ */
+function getUploadStatusKey(result: Library["upload"]["data"]) {
+  const wasCancelled = result?.cancelled ?? false;
+  if (wasCancelled) return "secondary:documents.uploadCancelled";
+  const isComplete =
+    result !== undefined &&
+    result.uploadedCount > 0 &&
+    result.failures.length === 0;
+  return isComplete ? UPLOAD_SUCCESS_LABEL : null;
+}
+
+/**
+ * Retains failed and unconfirmed selections after a batch.
+ *
+ * @remarks Confirmed successful files are not included in the retry queue.
+ *
+ * @param result - Completed or cancelled batch outcome.
+ *
+ * @returns Files that still require user review.
+ *
+ */
+function getRemainingFiles(result: NonNullable<Library["upload"]["data"]>) {
+  return [
+    ...result.failures.map(({ id, file }) => ({ id, file })),
+    ...result.remaining,
+  ];
+}
+
+/**
+ * Assigns independent queue identities to selected files.
+ *
+ * @remarks Identical file metadata must not collapse separate selections.
+ *
+ * @param files - Files accepted by the dropzone.
+ *
+ * @param selectionId - Identity of the current selection event.
+ *
+ * @returns Queue entries with unique identifiers.
+ *
+ */
+function toUploadFiles(files: readonly File[], selectionId: number) {
+  return files.map((file, index) => ({ file, id: `${selectionId}-${index}` }));
 }
 
 /**
@@ -281,12 +333,7 @@ function useDocumentUploadState(library: Library) {
     library.upload.reset();
     setHasRejectedFiles(false);
     nextSelectionId.current += 1;
-    setSelectedFiles(
-      files.map((file, index) => ({
-        file,
-        id: `${nextSelectionId.current}-${index}`,
-      })),
-    );
+    setSelectedFiles(toUploadFiles(files, nextSelectionId.current));
   };
   /**
    * Removes one file from the pending queue.
@@ -316,12 +363,12 @@ function useDocumentUploadState(library: Library) {
   const submitSelectedFiles = () => {
     library.upload.mutate(selectedFiles, {
       onSuccess: (result) => {
-        setSelectedFiles(result.failures.map(({ id, file }) => ({ id, file })));
+        setSelectedFiles(getRemainingFiles(result));
       },
     });
   };
   /**
-   * Clears queued files and resets previous mutation feedback.
+   * Cancels an active request or clears a non-pending selection.
    *
    * @remarks
    * Persisted documents remain in the collection.
@@ -330,6 +377,10 @@ function useDocumentUploadState(library: Library) {
    *
    */
   const clearSelection = () => {
+    if (isUploading) {
+      library.upload.cancel();
+      return;
+    }
     library.upload.reset();
     setSelectedFiles([]);
     setHasRejectedFiles(false);

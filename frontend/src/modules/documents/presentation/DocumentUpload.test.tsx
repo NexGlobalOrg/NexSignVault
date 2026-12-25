@@ -9,6 +9,7 @@ import {
   createDocumentTestPort as createPort,
   documentFixture as DOCUMENT,
   renderDocumentTestPage as renderPage,
+  waitForUploadAbort,
 } from "@/modules/documents/presentation/document-test-support.js";
 import { frontendErrorCodes } from "@/shared/errors/client-error-codes.js";
 
@@ -56,6 +57,17 @@ const UPLOAD_LABEL = "secondary:documents.uploadSubmit";
  *
  */
 const UPLOAD_SUCCESS_LABEL = "secondary:documents.uploadSuccessDescription";
+
+/**
+ * Translation keys for cancellation controls and feedback.
+ *
+ * @remarks The translation mock exposes these keys as accessible text.
+ *
+ */
+const UPLOAD_CANCELLATION_LABELS = {
+  action: "secondary:documents.uploadCancel",
+  status: "secondary:documents.uploadCancelled",
+} as const;
 
 /**
  * Number of attempts made by the retry case.
@@ -221,4 +233,67 @@ it("retries only files that failed in a partially successful batch", async () =>
 
   const uploadedFiles = documents.upload.mock.calls.map(([file]) => file);
   expect(uploadedFiles).toEqual([firstFile, retryFile, retryFile]);
+});
+
+it("cancels an active batch and retains unconfirmed files after partial success", async () => {
+  const documents = createPort();
+  documents.list.mockResolvedValue({ items: [] });
+  documents.upload
+    .mockResolvedValueOnce(DOCUMENT)
+    .mockImplementation(waitForUploadAbort);
+  const user = userEvent.setup();
+  renderPage(documents);
+  const first = new File([PDF_BYTES], "first.pdf", {
+    type: DOCUMENT.contentType,
+  });
+  const second = new File([PDF_BYTES], "second.pdf", {
+    type: DOCUMENT.contentType,
+  });
+  const third = new File([PDF_BYTES], "third.pdf", {
+    type: DOCUMENT.contentType,
+  });
+  await user.upload(screen.getByLabelText(PICKER_LABEL), [
+    first,
+    second,
+    third,
+  ]);
+  await user.click(screen.getByRole("button", { name: UPLOAD_LABEL }));
+  await waitFor(() => {
+    expect(documents.upload).toHaveBeenCalledTimes(UPLOAD_ATTEMPTS);
+  });
+  const signal = documents.upload.mock.calls[1]?.[1];
+  await user.click(
+    screen.getByRole("button", { name: UPLOAD_CANCELLATION_LABELS.action }),
+  );
+  expect(signal?.aborted).toBe(true);
+  expect(
+    await screen.findByText(UPLOAD_CANCELLATION_LABELS.status),
+  ).toBeTruthy();
+  expect(screen.queryByText(first.name)).toBeNull();
+  expect(screen.getByText(second.name)).toBeTruthy();
+  expect(screen.getByText(third.name)).toBeTruthy();
+  expect(documents.upload).toHaveBeenCalledTimes(UPLOAD_ATTEMPTS);
+  expect(documents.list).toHaveBeenCalledTimes(UPLOAD_ATTEMPTS);
+});
+
+it("refreshes the collection after cancellation even without confirmed uploads", async () => {
+  const documents = createPort();
+  documents.list.mockResolvedValue({ items: [] });
+  documents.upload.mockImplementation(waitForUploadAbort);
+  const user = userEvent.setup();
+  renderPage(documents);
+  const file = new File([PDF_BYTES], "pending.pdf", {
+    type: DOCUMENT.contentType,
+  });
+  await user.upload(screen.getByLabelText(PICKER_LABEL), file);
+  await user.click(screen.getByRole("button", { name: UPLOAD_LABEL }));
+  await user.click(
+    screen.getByRole("button", { name: UPLOAD_CANCELLATION_LABELS.action }),
+  );
+  expect(
+    await screen.findByText(UPLOAD_CANCELLATION_LABELS.status),
+  ).toBeTruthy();
+  expect(screen.getByText(file.name)).toBeTruthy();
+  expect(screen.queryByText(UPLOAD_SUCCESS_LABEL)).toBeNull();
+  expect(documents.list).toHaveBeenCalledTimes(UPLOAD_ATTEMPTS);
 });

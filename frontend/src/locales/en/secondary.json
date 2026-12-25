@@ -45,6 +45,7 @@
     "uploadRemove": "Remove file",
     "uploadRetry": "Retry",
     "uploadProgress": "Uploading document",
+    "uploadCancelled": "Upload stopped. Check the document list before retrying unconfirmed files.",
     "uploadIdle": "Ready",
     "uploadSuccess": "Uploaded",
     "uploadSuccessTitle": "Documents uploaded",

@@ -45,6 +45,7 @@
     "uploadRemove": "Remover arquivo",
     "uploadRetry": "Tentar novamente",
     "uploadProgress": "Enviando documento",
+    "uploadCancelled": "Envio interrompido. Confira a lista de documentos antes de tentar novamente os arquivos não confirmados.",
     "uploadIdle": "Pronto",
     "uploadSuccess": "Enviado",
     "uploadSuccessTitle": "Documentos enviados",

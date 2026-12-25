@@ -59,6 +59,11 @@ language as a profile preference. The page itself did not load in the
 available fetcher; this is not evidence that the full account journey was
 reviewed.
 
+Document upload cancellation sends an abort signal to the active HTTP request.
+The queue retains unconfirmed files and refreshes the collection; a request
+already accepted by the server may still succeed. Unit tests cover cancellation
+with and without prior confirmed uploads, but not a real browser/server race.
+
 ## API inventory: current canonical operations
 
 | Operation                  | Method and path                              | Consumer and current scope                                                                                                                                         | Status      |

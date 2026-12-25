@@ -29,6 +29,11 @@ The simulated session language preference now persists per user across mock
 worker restarts and authorized workspaces. Unit tests cover store reopening
 and failure; a browser reload journey has not been verified.
 
+Document upload batches can now be cancelled while active. Confirmed uploads
+are removed from the queue, unconfirmed files remain for review, and the
+collection refreshes because an aborted request might already have reached the
+server. Browser cancellation and transport-dependent progress remain unverified.
+
 The document library now uses the shared responsive page container. A focused
 unit test verifies composition; visual verification of the correction and
 populated states across viewports remains pending.

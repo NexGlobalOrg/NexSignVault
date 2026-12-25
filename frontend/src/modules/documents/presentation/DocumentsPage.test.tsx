@@ -2,16 +2,14 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
-import {
-  DocumentRequestError,
-  type DocumentPort,
-} from "@/modules/documents/application/document-port.js";
+import { DocumentRequestError } from "@/modules/documents/application/document-port.js";
 import {
   createDocumentCollectionFixture,
   createEmptyDocumentCollection,
   createDocumentTestPort as createPort,
   documentFixture as DOCUMENT,
   renderDocumentTestPage as renderPage,
+  waitForUploadAbort,
 } from "@/modules/documents/presentation/document-test-support.js";
 import { frontendErrorCodes } from "@/shared/errors/client-error-codes.js";
 
@@ -103,29 +101,6 @@ const RENAME_LABELS = {
   save: "secondary:documents.saveName",
   invalid: "secondary:documents.invalidName",
 } as const;
-
-/**
- * Waits for cancellation of a document upload.
- *
- * @remarks
- * The promise models an outstanding request without accessing a server.
- *
- * @param args - File and caller-owned abort signal.
- *
- * @returns A promise that rejects when the signal is aborted.
- *
- */
-function waitForUploadAbort(
-  ...args: Parameters<DocumentPort["upload"]>
-): ReturnType<DocumentPort["upload"]> {
-  const signal = args[1];
-  return new Promise((...callbacks) => {
-    const reject = callbacks[1];
-    signal.addEventListener("abort", () => {
-      reject(new DOMException("cancelled", "AbortError"));
-    });
-  });
-}
 
 afterEach(() => {
   cleanup();

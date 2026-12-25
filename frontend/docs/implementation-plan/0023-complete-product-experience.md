@@ -344,6 +344,9 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Added active document upload cancellation with partial-result
+handling and workspace collection refresh. Unit tests cover cancellation
+before and after a confirmed upload; actual browser behavior remains unverified.
 2026-12-25: Added product-completeness guidance for tracing approved
 interactions through HTTP-backed journeys and recording missing verification.
 It supplements existing architecture and mock-backend skills.
