@@ -43,6 +43,9 @@ deletion and contextual asynchronous states.
 Envelope listing, filtering, sorting, pagination and lifecycle operations are
 implemented through workspace-scoped HTTP contracts and mock infrastructure.
 
+Template and contact modules provide workspace CRUD, lifecycle transitions,
+localized filters, selection and unit-tested presentation flows.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,
