@@ -36,6 +36,10 @@ realistic handlers, seed data and controller validation for the product modules.
 The application shell now owns session, workspace switching, language
 preferences, navigation, global overlays and shared responsive page CSS.
 
+The document library implementation includes server-side pagination, localized
+search, size filtering, sorting, upload, preview, rename, copy, download,
+deletion and contextual asynchronous states.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,

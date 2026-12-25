@@ -1,0 +1,419 @@
+import { Button, FileDropzone } from "@nex-ui/react";
+import { useRef, useState, type ReactNode } from "react";
+
+import { documentConstraints } from "@nexsignvault/validation/documents";
+
+import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
+import { DocumentError } from "@/modules/documents/presentation/DocumentError.js";
+import type {
+  DocumentUploadFile,
+  useDocumentLibrary,
+} from "@/modules/documents/presentation/use-document-library.js";
+
+/**
+ * Translation key for removing a selected document from the queue.
+ *
+ * @remarks
+ * The filename is appended to the localized action for accessibility.
+ *
+ */
+const REMOVE_FILE_LABEL = "secondary:documents.uploadRemove";
+
+/**
+ * Translation key for the confirmation shown after all selected files upload.
+ *
+ * @remarks
+ * Partial success is reported alongside the failed files instead.
+ *
+ */
+const UPLOAD_SUCCESS_LABEL = "secondary:documents.uploadSuccessDescription";
+
+/**
+ * Hook return type shared by the upload subcomponents.
+ *
+ * @remarks
+ * The public UI consumes only query and mutation state, not HTTP adapters.
+ *
+ */
+type Library = ReturnType<typeof useDocumentLibrary>;
+
+/**
+ * Filters files using the canonical document media type and size constraints.
+ *
+ * @remarks
+ * The server repeats validation before it persists any uploaded content.
+ *
+ * @param files - Files selected in the picker or dropped onto the surface.
+ *
+ * @returns Accepted PDF files and files that need corrective feedback.
+ *
+ */
+function validateDocumentFiles(files: readonly File[]) {
+  const accepted = files.filter(
+    (file) =>
+      file.type === documentConstraints.contentType &&
+      file.size <= documentConstraints.maximumSize,
+  );
+  const acceptedFiles = new Set(accepted);
+  return {
+    accepted,
+    rejected: files.filter((file) => !acceptedFiles.has(file)),
+  };
+}
+
+/**
+ * Displays queued file names with individually removable entries.
+ *
+ * @remarks
+ * Removing a queued file never sends a request to the document service.
+ *
+ * @param props - Queue entries and row actions.
+ *
+ * @param props.files - Files currently waiting for submission.
+ *
+ * @param props.disabled - Whether upload activity prevents queue changes.
+ *
+ * @param props.onRemove - Removes one selected file from the queue.
+ *
+ * @returns A list of queued files and remove buttons.
+ *
+ */
+function DocumentUploadFileList({
+  files,
+  disabled,
+  onRemove,
+}: {
+  /**
+   * Queued files are retained until upload or removal.
+   *
+   * @remarks
+   * Queue entries retain the browser file until upload or removal.
+   *
+   */
+  readonly files: readonly DocumentUploadFile[];
+  /**
+   * Active uploads prevent queue changes.
+   *
+   * @remarks
+   * Active uploads prevent removal from the in-flight batch.
+   *
+   */
+  readonly disabled: boolean;
+  /**
+   * Removes one pending file without submitting a request.
+   *
+   * @remarks
+   * Removing an entry affects only the pending selection.
+   *
+   */
+  readonly onRemove: (file: DocumentUploadFile) => void;
+}) {
+  const { t } = useNexSignVaultTranslation();
+  return (
+    <ul className="document-upload-selection">
+      {files.map((selectedFile) => (
+        <li className="document-upload-file" key={selectedFile.id}>
+          <span>{selectedFile.file.name}</span>
+          <Button
+            aria-label={`${t(REMOVE_FILE_LABEL)} ${selectedFile.file.name}`}
+            disabled={disabled}
+            onClick={() => {
+              onRemove(selectedFile);
+            }}
+            size="sm"
+            variant="ghost"
+          >
+            {t(REMOVE_FILE_LABEL)}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Presents submit and clear actions for the current upload queue.
+ *
+ * @remarks
+ * The queue remains editable after partial success so failed files can retry.
+ *
+ * @param props - Button states and callbacks.
+ *
+ * @param props.disabled - Whether a file batch is being processed.
+ *
+ * @param props.onSubmit - Submits all queued files through the HTTP port.
+ *
+ * @param props.onCancel - Clears the queue and feedback.
+ *
+ * @returns Actions for the queued upload.
+ *
+ */
+function DocumentUploadActions({
+  disabled,
+  onSubmit,
+  onCancel,
+}: {
+  /**
+   * Prevents duplicate submission while requests are active.
+   *
+   * @remarks
+   * The control state prevents duplicate submissions.
+   *
+   */
+  readonly disabled: boolean;
+  /**
+   * Submits the currently selected files.
+   *
+   * @remarks
+   * The parent submits through the application document port.
+   *
+   */
+  readonly onSubmit: () => void;
+  /**
+   * Clears the selection and previous batch result.
+   *
+   * @remarks
+   * Clearing does not affect already persisted documents.
+   *
+   */
+  readonly onCancel: () => void;
+}) {
+  const { t } = useNexSignVaultTranslation();
+  return (
+    <div className="document-upload-actions">
+      <Button disabled={disabled} onClick={onSubmit}>
+        {t("secondary:documents.uploadSubmit")}
+      </Button>
+      <Button disabled={disabled} onClick={onCancel} variant="ghost">
+        {t("secondary:documents.uploadCancel")}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Shows progress, batch success, and per-file failures.
+ *
+ * @remarks
+ * Successful files are refreshed independently of any failed items.
+ *
+ * @param props - Document query and upload mutation state.
+ *
+ * @param props.library - Workspace-scoped document operations.
+ *
+ * @returns Contextual upload status and failure details.
+ *
+ */
+function DocumentUploadFeedback({
+  library,
+}: {
+  /**
+   * Supplies the current workspace upload outcome.
+   *
+   * @remarks
+   * The mutation carries per-file outcomes for the current queue.
+   *
+   */
+  readonly library: Library;
+}) {
+  const { t } = useNexSignVaultTranslation();
+  const result = library.upload.data;
+  const hasCompletedUpload = result !== undefined && result.uploadedCount > 0;
+  const failures = result?.failures ?? [];
+  const hasFailures = failures.length > 0;
+  const hasCompleteSuccess = hasCompletedUpload && !hasFailures;
+  const hasUnexpectedFailure = library.upload.isError;
+  const isUploadPending = library.upload.isPending;
+  const feedback: ReactNode[] = [
+    isUploadPending ? (
+      <p key="upload-progress" role="status">
+        {t("secondary:documents.uploadProgress")}
+      </p>
+    ) : null,
+    hasCompleteSuccess ? (
+      <p key="upload-success" role="status">
+        {t(UPLOAD_SUCCESS_LABEL)}
+      </p>
+    ) : null,
+    ...failures.map((failure) => (
+      <div className="document-upload-failure" key={failure.id}>
+        <p>{failure.file.name}</p>
+        <DocumentError error={failure.error} />
+      </div>
+    )),
+    hasUnexpectedFailure ? (
+      <DocumentError error={library.upload.error} key="upload-error" />
+    ) : null,
+  ];
+  return <>{feedback}</>;
+}
+
+/**
+ * Manages selected upload files and the batch mutation lifecycle.
+ *
+ * @remarks
+ * Only unsuccessful files remain selected after the HTTP batch completes.
+ *
+ * @param library - Workspace-scoped query and mutation state.
+ *
+ * @returns Selection state and callbacks for the upload controls.
+ *
+ */
+function useDocumentUploadState(library: Library) {
+  const [selectedFiles, setSelectedFiles] = useState<
+    readonly DocumentUploadFile[]
+  >([]);
+  const [hasRejectedFiles, setHasRejectedFiles] = useState(false);
+  const isUploading = library.upload.isPending;
+  const nextSelectionId = useRef(0);
+  /**
+   * Replaces the pending queue and clears previous operation feedback.
+   *
+   * @remarks
+   * New selection replaces rather than appends to the previous batch.
+   *
+   * @param files - Files validated by the dropzone.
+   *
+   * @returns No value.
+   *
+   */
+  const handleAcceptedFiles = (files: readonly File[]) => {
+    library.upload.reset();
+    setHasRejectedFiles(false);
+    nextSelectionId.current += 1;
+    setSelectedFiles(
+      files.map((file, index) => ({
+        file,
+        id: `${nextSelectionId.current}-${index}`,
+      })),
+    );
+  };
+  /**
+   * Removes one file from the pending queue.
+   *
+   * @remarks
+   * Matching browser file metadata keeps unrelated selections unchanged.
+   *
+   * @param selectedFile - File selected for removal.
+   *
+   * @returns No value.
+   *
+   */
+  const removeSelectedFile = (selectedFile: DocumentUploadFile) => {
+    setSelectedFiles((current) =>
+      current.filter((candidate) => candidate.id !== selectedFile.id),
+    );
+  };
+  /**
+   * Submits queued files and retains only server-rejected items.
+   *
+   * @remarks
+   * The batch mutation executes HTTP requests serially.
+   *
+   * @returns No value.
+   *
+   */
+  const submitSelectedFiles = () => {
+    library.upload.mutate(selectedFiles, {
+      onSuccess: (result) => {
+        setSelectedFiles(result.failures.map(({ id, file }) => ({ id, file })));
+      },
+    });
+  };
+  /**
+   * Clears queued files and resets previous mutation feedback.
+   *
+   * @remarks
+   * Persisted documents remain in the collection.
+   *
+   * @returns No value.
+   *
+   */
+  const clearSelection = () => {
+    library.upload.reset();
+    setSelectedFiles([]);
+    setHasRejectedFiles(false);
+  };
+  return {
+    clearSelection,
+    handleAcceptedFiles,
+    hasRejectedFiles,
+    hasSelection: selectedFiles.length > 0,
+    isUploading,
+    removeSelectedFile,
+    selectedFiles,
+    setRejectedFiles: setHasRejectedFiles,
+    submitSelectedFiles,
+  };
+}
+
+/**
+ * Renders file selection, upload progress, and per-file outcomes.
+ *
+ * @remarks
+ * Selection and upload controls stay in the document presentation layer while
+ * persistence and workspace isolation remain behind the application port.
+ *
+ * @param props - Workspace document operations and upload state.
+ *
+ * @param props.library - Shared query and mutation state for this workspace.
+ *
+ * @returns A selectable PDF dropzone and its upload controls.
+ *
+ */
+export function DocumentUpload({
+  library,
+}: {
+  /**
+   * Shares the collection query and upload mutation with the list page.
+   *
+   * @remarks
+   * The same upload mutation also refreshes this workspace's collection.
+   *
+   */
+  readonly library: Library;
+}) {
+  const { t } = useNexSignVaultTranslation();
+  const uploadState = useDocumentUploadState(library);
+  const hasRejectedFiles = uploadState.hasRejectedFiles;
+  const hasSelectedFiles = uploadState.hasSelection;
+
+  return (
+    <section
+      aria-label={t("secondary:documents.uploadDialogTitle")}
+      className="document-upload"
+    >
+      <FileDropzone
+        accept="application/pdf"
+        description={t("secondary:documents.uploadDropzoneDescription")}
+        disabled={uploadState.isUploading}
+        draggingLabel={t("secondary:documents.uploadDropzoneDragging")}
+        label={t("secondary:documents.uploadDropzoneLabel")}
+        multiple
+        onFilesAccepted={uploadState.handleAcceptedFiles}
+        onFilesRejected={() => {
+          uploadState.setRejectedFiles(true);
+        }}
+        onValidate={validateDocumentFiles}
+      />
+      {hasRejectedFiles && (
+        <p role="alert">{t("secondary:documents.uploadRejected")}</p>
+      )}
+      {hasSelectedFiles && (
+        <>
+          <DocumentUploadFileList
+            disabled={uploadState.isUploading}
+            files={uploadState.selectedFiles}
+            onRemove={uploadState.removeSelectedFile}
+          />
+          <DocumentUploadActions
+            disabled={uploadState.isUploading}
+            onCancel={uploadState.clearSelection}
+            onSubmit={uploadState.submitSelectedFiles}
+          />
+        </>
+      )}
+      <DocumentUploadFeedback library={library} />
+    </section>
+  );
+}
