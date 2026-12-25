@@ -1,8 +1,9 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { ErrorCodes } from "@nexsignvault/contracts";
 
 import { createSessionController } from "@/session/application/session-controller.js";
+import type { SessionPreferenceStore } from "@/session/application/session-preference-store.js";
 
 /**
  * Stable demo workspace used to test an authorized session request.
@@ -13,16 +14,33 @@ import { createSessionController } from "@/session/application/session-controlle
  */
 const DEMO_WORKSPACE_ID = "demo-workspace";
 /**
- * Controller instance shared by read-only session behavior cases.
+ * Preference store used by read-only session behavior cases.
  *
  * @remarks
- * The operation has no mutable state between calls.
+ * These tests do not persist a preference.
  *
  */
-const controller = createSessionController();
+const emptyStore: SessionPreferenceStore = {
+  read: vi.fn().mockResolvedValue(null),
+  write: vi.fn().mockResolvedValue(undefined),
+};
+/**
+ * Read-only controller with an empty preference store.
+ *
+ * @remarks Tests that mutate preferences create their own isolated controller.
+ *
+ */
+const controller = createSessionController(emptyStore);
+/**
+ * Another authorized workspace for the same demonstration user.
+ *
+ * @remarks Preference reads must use the user identity across workspaces.
+ *
+ */
+const secondaryWorkspace = "north-consulting";
 
-it("returns validated session identity and workspace memberships", () => {
-  const result = controller.get(DEMO_WORKSPACE_ID);
+it("returns validated session identity and workspace memberships", async () => {
+  const result = await controller.get(DEMO_WORKSPACE_ID);
 
   expect(result.status).toBe(200);
   expect(result.contentType).toBe("application/json");
@@ -36,13 +54,13 @@ it("returns validated session identity and workspace memberships", () => {
       name: "Acme Studio",
     },
     workspaces: expect.arrayContaining([
-      expect.objectContaining({ id: "north-consulting" }),
+      expect.objectContaining({ id: secondaryWorkspace }),
     ]),
   });
 });
 
-it("denies session access to an unknown workspace", () => {
-  const result = controller.get("unknown-workspace");
+it("denies session access to an unknown workspace", async () => {
+  const result = await controller.get("unknown-workspace");
 
   expect(result).toEqual({
     body: expect.objectContaining({
@@ -54,22 +72,48 @@ it("denies session access to an unknown workspace", () => {
   });
 });
 
-it("denies requests with no workspace scope", () => {
-  expect(controller.get(null).status).toBe(403);
+it("denies requests with no workspace scope", async () => {
+  const result = await controller.get(null);
+  expect(result.status).toBe(403);
 });
 
-it("persists a supported session language preference and rejects unsupported values", () => {
-  const updated = controller.updatePreferences(DEMO_WORKSPACE_ID, {
+it("persists a supported session language preference and rejects unsupported values", async () => {
+  const store: SessionPreferenceStore = {
+    read: vi.fn().mockResolvedValue("pt-BR"),
+    write: vi.fn().mockResolvedValue(undefined),
+  };
+  const subject = createSessionController(store);
+  const updated = await subject.updatePreferences(DEMO_WORKSPACE_ID, {
     language: "pt-BR",
   });
   expect(updated.status).toBe(200);
   expect(updated.body).toMatchObject({
     preferences: { language: "pt-BR" },
   });
-  expect(controller.get(DEMO_WORKSPACE_ID).body).toMatchObject({
+  const otherWorkspace = await subject.get(secondaryWorkspace);
+  expect(otherWorkspace.body).toMatchObject({
     preferences: { language: "pt-BR" },
   });
-  expect(
-    controller.updatePreferences(DEMO_WORKSPACE_ID, { language: "fr" }).status,
-  ).toBe(422);
+  const invalid = await subject.updatePreferences(DEMO_WORKSPACE_ID, {
+    language: "fr",
+  });
+  expect(invalid.status).toBe(422);
+  expect(store.write).toHaveBeenCalledWith("user-alex-morgan", "pt-BR");
+});
+
+it("returns a stable error when preference persistence fails", async () => {
+  const storageError = new Error("storage unavailable");
+  const store: SessionPreferenceStore = {
+    read: vi.fn().mockRejectedValue(storageError),
+    write: vi.fn().mockRejectedValue(storageError),
+  };
+  const subject = createSessionController(store);
+  const readResult = await subject.get(DEMO_WORKSPACE_ID);
+  expect(readResult.body).toMatchObject({
+    errorCode: ErrorCodes.InternalServerError,
+  });
+  const writeResult = await subject.updatePreferences(DEMO_WORKSPACE_ID, {
+    language: "pt-BR",
+  });
+  expect(writeResult.status).toBe(500);
 });

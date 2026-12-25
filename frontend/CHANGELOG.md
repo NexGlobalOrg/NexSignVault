@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Persisted mock session language preferences per user in IndexedDB across
+  worker restarts and authorized workspaces; storage errors return HTTP errors.
 - Replaced the startup spinner with a responsive, noninteractive shell
   skeleton while translations and services initialize.
 - Bounded the template/contact query cache and isolated concurrent refreshes

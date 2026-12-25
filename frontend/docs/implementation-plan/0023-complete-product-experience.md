@@ -344,6 +344,10 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Replaced volatile mock session language storage with a validated,
+user-scoped IndexedDB adapter. Unit tests cover reopening the database,
+user isolation, workspace access and persistence failures. Actual browser
+reload and language-switch journeys remain unverified.
 2026-12-25: Replaced the startup spinner with a shell-shaped skeleton using
 Nex UI primitives and the existing responsive shell layout. Unit tests cover
 the accessible busy region and startup selection; visual review remains open.

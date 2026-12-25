@@ -25,6 +25,8 @@ const mocks = vi.hoisted(() => {
   const contactController = { kind: "contact-controller" };
   const contactHandlers = [{ kind: "contact-handler" }];
   const sessionHandlers = [{ kind: "session-handler" }];
+  const sessionStore = { kind: "session-store" };
+  const sessionController = { kind: "session-controller" };
   const initializeDemoContactFixtures = vi.fn();
   const worker = {
     readyState: 0,
@@ -56,6 +58,8 @@ const mocks = vi.hoisted(() => {
     contactController,
     contactHandlers,
     sessionHandlers,
+    sessionStore,
+    sessionController,
     initializeDemoContactFixtures,
     createTemplateController: vi.fn(() => templateController),
     createTemplateHandlers: vi.fn(() => templateHandlers),
@@ -65,6 +69,10 @@ const mocks = vi.hoisted(() => {
     createContactController: vi.fn(() => contactController),
     createContactHandlers: vi.fn(() => contactHandlers),
     createSessionHandlers: vi.fn(() => sessionHandlers),
+    createSessionController: vi.fn(() => sessionController),
+    DexieSessionPreferenceStore: vi.fn(function DexieSessionPreferenceStore() {
+      return sessionStore;
+    }),
     DexieContactStore: vi.fn(function DexieContactStore() {
       return contactStore;
     }),
@@ -124,6 +132,15 @@ vi.mock("@/contacts/adapters/http/contact-handlers.js", () => ({
 }));
 vi.mock("@/session/adapters/http/session-handlers.js", () => ({
   createSessionHandlers: mocks.createSessionHandlers,
+}));
+vi.mock(
+  "@/session/adapters/persistence/dexie-session-preference-store.js",
+  () => ({
+    DexieSessionPreferenceStore: mocks.DexieSessionPreferenceStore,
+  }),
+);
+vi.mock("@/session/application/session-controller.js", () => ({
+  createSessionController: mocks.createSessionController,
 }));
 
 vi.mock(
@@ -202,7 +219,13 @@ describe("startMockBackend", () => {
       mocks.contactController,
       latency,
     );
-    expect(mocks.createSessionHandlers).toHaveBeenCalledWith(latency);
+    expect(mocks.createSessionController).toHaveBeenCalledWith(
+      mocks.sessionStore,
+    );
+    expect(mocks.createSessionHandlers).toHaveBeenCalledWith(
+      mocks.sessionController,
+      latency,
+    );
     expect(mocks.initializeDemoContactFixtures).toHaveBeenCalledWith(
       mocks.contactStore,
       mocks.mockEnvelopeConstants.demoWorkspaceId,

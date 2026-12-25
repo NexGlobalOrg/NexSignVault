@@ -5,6 +5,7 @@ import {
   sessionPreferencesUpdateSchema,
 } from "@nexsignvault/validation";
 
+import type { SessionPreferenceStore } from "@/session/application/session-preference-store.js";
 import { getDemoCurrentSession } from "@/session/data/current-session-fixtures.js";
 
 /**
@@ -31,6 +32,13 @@ const HTTP_FORBIDDEN_STATUS = 403;
  *
  */
 const HTTP_UNPROCESSABLE_STATUS = 422;
+/**
+ * HTTP status used when preference persistence fails.
+ *
+ * @remarks Failed storage must never be reported as a successful update.
+ *
+ */
+const HTTP_INTERNAL_ERROR_STATUS = 500;
 /**
  * Localized-independent title returned for denied workspace scopes.
  *
@@ -117,6 +125,27 @@ function createInvalidPreferenceResponse(): SessionControllerResponse {
 }
 
 /**
+ * Reports an unavailable session preference store without exposing details.
+ *
+ * @remarks Storage failures are presented as stable Problem Details.
+ *
+ * @returns Stable internal-error Problem Details response.
+ *
+ */
+function createPersistenceFailureResponse(): SessionControllerResponse {
+  return {
+    body: problemDetailsSchema.parse({
+      type: PROBLEM_TYPE,
+      title: "Unable to access session preferences",
+      status: HTTP_INTERNAL_ERROR_STATUS,
+      errorCode: ErrorCodes.InternalServerError,
+    }),
+    contentType: PROBLEM_MEDIA_TYPE,
+    status: HTTP_INTERNAL_ERROR_STATUS,
+  };
+}
+
+/**
  * HTTP response returned by the mock current-session controller.
  *
  * @remarks
@@ -150,7 +179,8 @@ export interface SessionControllerResponse {
   readonly status:
     | typeof HTTP_OK_STATUS
     | typeof HTTP_FORBIDDEN_STATUS
-    | typeof HTTP_UNPROCESSABLE_STATUS;
+    | typeof HTTP_UNPROCESSABLE_STATUS
+    | typeof HTTP_INTERNAL_ERROR_STATUS;
 }
 
 /**
@@ -159,11 +189,12 @@ export interface SessionControllerResponse {
  * @remarks
  * Workspace authorization is checked before the session payload is returned.
  *
- * @returns A controller exposing the session context operation.
+ * @param store - User-scoped preference persistence.
+ *
+ * @returns A controller exposing session reads and preference updates.
  *
  */
-export function createSessionController() {
-  const preferencesByWorkspace = new Map<string, "en" | "pt-BR">();
+export function createSessionController(store: SessionPreferenceStore) {
   return {
     /**
      * Resolves the session for one workspace scope.
@@ -176,29 +207,29 @@ export function createSessionController() {
      * @returns A validated session or Problem Details response.
      *
      */
-    get(workspaceId: string | null): SessionControllerResponse {
+    async get(workspaceId: string | null): Promise<SessionControllerResponse> {
       const hasWorkspaceScope = workspaceId !== null;
       if (!hasWorkspaceScope) return createWorkspaceDeniedResponse();
       const session = getDemoCurrentSession(workspaceId);
       const hasSession = session !== undefined;
       if (!hasSession) return createWorkspaceDeniedResponse();
-      const language =
-        preferencesByWorkspace.get(workspaceId) ?? session.preferences.language;
-      const updated = {
-        ...session,
-        preferences: { language },
-      };
-
-      return {
-        body: currentSessionResponseSchema.parse(updated),
-        contentType: JSON_MEDIA_TYPE,
-        status: HTTP_OK_STATUS,
-      };
+      try {
+        const language =
+          (await store.read(session.user.id)) ?? session.preferences.language;
+        const updated = { ...session, preferences: { language } };
+        return {
+          body: currentSessionResponseSchema.parse(updated),
+          contentType: JSON_MEDIA_TYPE,
+          status: HTTP_OK_STATUS,
+        };
+      } catch {
+        return createPersistenceFailureResponse();
+      }
     },
-    updatePreferences(
+    async updatePreferences(
       workspaceId: string | null,
       body: unknown,
-    ): SessionControllerResponse {
+    ): Promise<SessionControllerResponse> {
       const hasWorkspaceScope = workspaceId !== null;
       if (!hasWorkspaceScope) return createWorkspaceDeniedResponse();
       const session = getDemoCurrentSession(workspaceId);
@@ -207,8 +238,12 @@ export function createSessionController() {
       const parsed = sessionPreferencesUpdateSchema.safeParse(body);
       const isInvalidPreference = !parsed.success;
       if (isInvalidPreference) return createInvalidPreferenceResponse();
-      preferencesByWorkspace.set(workspaceId, parsed.data.language);
-      return this.get(workspaceId);
+      try {
+        await store.write(session.user.id, parsed.data.language);
+        return await this.get(workspaceId);
+      } catch {
+        return createPersistenceFailureResponse();
+      }
     },
   };
 }

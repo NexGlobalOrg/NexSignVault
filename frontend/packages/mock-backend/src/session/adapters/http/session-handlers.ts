@@ -4,8 +4,10 @@ import { parseJson } from "@nexsignvault/validation/json";
 
 import type { MockLatencyOptions } from "@/envelopes/adapters/http/mock-request-latency.js";
 import { createMockRequestLatency } from "@/envelopes/adapters/http/mock-request-latency.js";
-import type { SessionControllerResponse } from "@/session/application/session-controller.js";
-import { createSessionController } from "@/session/application/session-controller.js";
+import type {
+  createSessionController,
+  SessionControllerResponse,
+} from "@/session/application/session-controller.js";
 
 /**
  * Workspace header used by the current-session API contract.
@@ -49,20 +51,24 @@ function toResponse(result: SessionControllerResponse) {
  * The mock handler follows the same URL, workspace scope, latency, and
  * response contract as the production API.
  *
+ * @param controller - Session operation implementation.
+ *
  * @param latency - Mock-only response latency configuration.
  *
  * @returns The session API handler.
  *
  */
-export function createSessionHandlers(latency: MockLatencyOptions) {
+export function createSessionHandlers(
+  controller: ReturnType<typeof createSessionController>,
+  latency: MockLatencyOptions,
+) {
   const wait = createMockRequestLatency(latency);
-  const controller = createSessionController();
 
   return [
     http.get(SESSION_ROUTE, async ({ request }) => {
       await wait(request);
       return toResponse(
-        controller.get(request.headers.get(workspaceHeaderName)),
+        await controller.get(request.headers.get(workspaceHeaderName)),
       );
     }),
     http.patch(SESSION_ROUTE, async ({ request }) => {
@@ -70,7 +76,7 @@ export function createSessionHandlers(latency: MockLatencyOptions) {
       const parsed = parseJson(await request.text());
       const hasValidJson = parsed.success;
       return toResponse(
-        controller.updatePreferences(
+        await controller.updatePreferences(
           request.headers.get(workspaceHeaderName),
           hasValidJson ? parsed.data : undefined,
         ),

@@ -18,6 +18,8 @@ import {
 } from "@/envelopes/data/demo-envelope-fixtures.js";
 import { mockEnvelopeConstants } from "@/envelopes/domain/constants/mock-envelope-constants.js";
 import { createSessionHandlers } from "@/session/adapters/http/session-handlers.js";
+import { DexieSessionPreferenceStore } from "@/session/adapters/persistence/dexie-session-preference-store.js";
+import { createSessionController } from "@/session/application/session-controller.js";
 import { createTemplateHandlers } from "@/templates/adapters/http/template-handlers.js";
 import { DexieTemplateStore } from "@/templates/adapters/persistence/dexie-template-store.js";
 import { createTemplateController } from "@/templates/application/template-controller.js";
@@ -53,12 +55,15 @@ export async function startMockBackend(
     mockEnvelopeConstants.demoWorkspaceId,
   );
   const contactController = createContactController(contactStore);
+  const sessionController = createSessionController(
+    new DexieSessionPreferenceStore(),
+  );
   const worker = setupWorker(
     ...createEnvelopeHandlers(controller, latency),
     ...createDocumentHandlers(documentController, latency),
     ...createTemplateHandlers(templateController, latency),
     ...createContactHandlers(contactController, latency),
-    ...createSessionHandlers(latency),
+    ...createSessionHandlers(sessionController, latency),
   );
   await worker.start();
 }

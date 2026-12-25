@@ -50,6 +50,15 @@ Evidence includes the [navigation model](../../../src/app/navigation.ts),
 [secondary pages](../../../src/modules/dashboard/presentation/pages/SecondaryPage.tsx),
 and [mock HTTP handlers](../../../packages/mock-backend/src/envelopes/adapters/http/envelope-handlers.ts).
 
+The mock current-session preference store now persists language by user in
+IndexedDB. Store reopening and isolated users have unit coverage; the complete
+account-management journey, including browser reload, is still unverified.
+The [Docusign profile language and region guide](https://support.docusign.com/s/document-item?language=en_US&bundleId=jux1643235969954&topicId=xlc1717521107193.html)
+was located through its public search excerpt as a reference for treating
+language as a profile preference. The page itself did not load in the
+available fetcher; this is not evidence that the full account journey was
+reviewed.
+
 ## API inventory: current canonical operations
 
 | Operation                  | Method and path                              | Consumer and current scope                                                                                                                                         | Status      |
