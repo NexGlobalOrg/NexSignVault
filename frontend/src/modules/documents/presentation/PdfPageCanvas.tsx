@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
+import { DocumentPreviewSkeleton } from "@/modules/documents/presentation/DocumentPreviewSkeleton.js";
 
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from "pdfjs-dist";
 
@@ -142,9 +143,7 @@ export function PdfPageCanvas({
   const isNotReady = status !== "ready";
   return (
     <>
-      {isLoading && (
-        <p role="status">{t("secondary:documents.previewLoading")}</p>
-      )}
+      {isLoading && <DocumentPreviewSkeleton />}
       {isError && <p role="alert">{t("secondary:documents.previewError")}</p>}
       <canvas
         aria-hidden={isNotReady}
@@ -152,6 +151,7 @@ export function PdfPageCanvas({
           page: pageNumber,
         })}
         className="document-preview-canvas"
+        hidden={isNotReady}
         ref={canvasRef}
         role="img"
       />

@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- PDF preview retrieval and rendering use a document-shaped skeleton until
+  the page is available.
 - Established skeleton-loading-first requirements for new asynchronous
   content and complete page-state definitions in frontend guidance.
 - Workspace template and contact collections use contextual skeleton cards

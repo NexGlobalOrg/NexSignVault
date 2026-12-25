@@ -57,6 +57,15 @@ const PREVIEW_ACTION = `secondary:documents.previewAccessible ${documentFixture.
 const PREVIEW_ERROR = "secondary:documents.previewError";
 
 /**
+ * Accessible label identifying the pending PDF preview.
+ *
+ * @remarks
+ * The isolated translation hook returns this key unchanged.
+ *
+ */
+const PREVIEW_LOADING = "secondary:documents.previewLoading";
+
+/**
  * Isolated PDF.js collaborators used without a browser PDF engine.
  *
  * @remarks
@@ -165,6 +174,9 @@ it("loads original bytes, bounds the canvas, navigates pages and releases the do
   const canvas = await screen.findByRole("img", {
     name: "secondary:documents.previewPageImage",
   });
+  expect(
+    screen.queryByRole("region", { name: PREVIEW_LOADING }),
+  ).not.toBeInTheDocument();
   await waitFor(() => {
     expect(canvas).toHaveAttribute("height", String(MAX_CANVAS_SIDE));
   });
@@ -196,6 +208,9 @@ it("reports content retrieval and size mismatch failures without starting the pa
   render(<DocumentPreview documents={documents} item={documentFixture} />);
   await user.click(screen.getByRole("button", { name: PREVIEW_ACTION }));
   expect(await screen.findByRole("alert")).toHaveTextContent(PREVIEW_ERROR);
+  expect(
+    screen.queryByRole("region", { name: PREVIEW_LOADING }),
+  ).not.toBeInTheDocument();
   expect(pdf.getDocument).not.toHaveBeenCalled();
   expect(log).toHaveBeenCalledOnce();
 });
@@ -222,6 +237,10 @@ it("aborts pending content retrieval when the preview closes", async () => {
   const user = userEvent.setup();
   render(<DocumentPreview documents={documents} item={documentFixture} />);
   await user.click(screen.getByRole("button", { name: PREVIEW_ACTION }));
+  expect(screen.getByRole("region", { name: PREVIEW_LOADING })).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
   const signal = documents.download.mock.calls[0]?.[1];
   await user.click(screen.getByRole("button", { name: PREVIEW_ACTION }));
   expect(signal?.aborted).toBe(true);
@@ -247,11 +266,18 @@ it("cancels the active page render when the preview closes", async () => {
     cancel: pdf.cancel,
   });
   const user = userEvent.setup();
-  render(<DocumentPreview documents={documents} item={documentFixture} />);
+  const view = render(
+    <DocumentPreview documents={documents} item={documentFixture} />,
+  );
   await user.click(screen.getByRole("button", { name: PREVIEW_ACTION }));
   await waitFor(() => {
     expect(pdf.renderPage).toHaveBeenCalledOnce();
   });
+  expect(screen.getByRole("region", { name: PREVIEW_LOADING })).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
+  expect(view.container.querySelector("canvas")).toHaveAttribute("hidden");
   await user.click(screen.getByRole("button", { name: PREVIEW_ACTION }));
   expect(pdf.cancel).toHaveBeenCalledOnce();
   expect(pdf.destroy).toHaveBeenCalledOnce();

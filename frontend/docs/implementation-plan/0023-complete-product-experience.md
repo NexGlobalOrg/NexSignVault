@@ -344,6 +344,9 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Added a document-shaped skeleton during PDF content retrieval and
+page rendering. Seven focused preview tests pass; visual fidelity, layout
+stability and transitions remain unverified.
 2026-12-25: Established the skeleton-loading-first requirement in frontend
 instructions, async policy and existing architecture/visual-quality skills.
 The product-wide loading audit and visual validation remain in progress.

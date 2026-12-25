@@ -31,7 +31,9 @@ browser geometry or visual transition quality.
 The document library now uses a localized Nex UI `SkeletonList` during initial
 collection loading. Tests cover its busy region, noninteractive placeholders,
 replacement with results and preservation of cached rows during refresh.
-Document preview and upload state visuals remain to be audited manually.
+PDF content retrieval and page rendering also use a document-shaped skeleton,
+with the canvas hidden until ready; focused unit tests cover pending, success,
+error and cancellation. Preview and upload visuals remain to be audited manually.
 
 Template and contact collections use a workspace-owned card composition built
 from Nex UI primitives. Their scoped query state distinguishes an empty

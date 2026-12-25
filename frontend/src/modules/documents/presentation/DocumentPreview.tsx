@@ -6,6 +6,7 @@ import type { DocumentMetadata } from "@nexsignvault/validation/documents";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
 import type { DocumentPort } from "@/modules/documents/application/document-port.js";
+import { DocumentPreviewSkeleton } from "@/modules/documents/presentation/DocumentPreviewSkeleton.js";
 import { PdfPageCanvas } from "@/modules/documents/presentation/PdfPageCanvas.js";
 
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
@@ -179,8 +180,7 @@ function PreviewContent({ item, documents }: PreviewProps) {
     return <p role="alert">{t("secondary:documents.previewError")}</p>;
   const pdf = preview.document;
   const isLoading = pdf === null;
-  if (isLoading)
-    return <p role="status">{t("secondary:documents.previewLoading")}</p>;
+  if (isLoading) return <DocumentPreviewSkeleton />;
   return (
     <>
       <p>{t("secondary:documents.previewAccessibility")}</p>
