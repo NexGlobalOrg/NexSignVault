@@ -16,6 +16,7 @@ owns one implementation or review concern; applicable skills may be combined.
 | [quality-gate-integrity](./quality-gate-integrity/SKILL.md)           | Root-cause remediation for concrete quality-gate findings.                         | Broad repository audits.                                       |
 | [implementation-traceability](./implementation-traceability/SKILL.md) | Frontend implementation records, changelog links, commit trailers, and validation. | Product behavior or remote GitHub settings.                    |
 | [project-compliance-audit](./project-compliance-audit/SKILL.md)       | Evidence-based repository-wide requirement audits and in-scope corrections.        | Replacing specialized implementation workflows.                |
+| [visual-quality](./visual-quality/SKILL.md)                          | Page composition, responsiveness, themes, typography, motion, and interaction polish. | Replacing frontend architecture or component contracts.     |
 
 Every `SKILL.md` must have valid frontmatter, the required workflow sections,
 and no more than 200 physical lines. `pnpm skills:check` validates skill

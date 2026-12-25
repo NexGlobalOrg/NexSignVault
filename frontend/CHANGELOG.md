@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added a visual-quality skill covering responsive page composition, theme
+  review, accessible interaction states and manual visual verification.
 - Added session preference persistence for application language. The profile
   menu updates language through `PATCH /v1/session` and the mock backend
   returns the updated session context; frontend shell state remains on the

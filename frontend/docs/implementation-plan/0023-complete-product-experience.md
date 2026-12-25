@@ -344,6 +344,9 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Registered a visual-quality skill for responsive, theme-aware
+interface review and documented its boundaries with architecture, motion and
+mock-backend workflows. Full product visual validation remains open.
 2026-12-25: Added the notification contract and validated notification
 schemas, workspace-scoped IndexedDB and in-memory mock persistence, MSW list
 and mark-read handlers, frontend HTTP port/adapter/application query state,
