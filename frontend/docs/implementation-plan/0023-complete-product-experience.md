@@ -30,6 +30,9 @@ Nex UI artifacts are part of the implementation snapshot and quality baseline.
 Runtime Zod schemas and workspace package validation support the HTTP boundaries
 for documents, envelopes, templates, contacts and session preferences.
 
+The mock backend package owns IndexedDB persistence, workspace isolation,
+realistic handlers, seed data and controller validation for the product modules.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,
