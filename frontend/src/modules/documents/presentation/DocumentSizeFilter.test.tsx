@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, screen } from "@testing-library/react";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -57,6 +57,24 @@ const SIZE_FILTER_LABEL = /secondary:documents\.sizeFilter/;
  *
  */
 const NO_MATCHES = "secondary:documents.noMatches";
+
+/**
+ * Accessible label of the pending document collection region.
+ *
+ * @remarks
+ * The isolated translation hook returns the key without localization.
+ *
+ */
+const DOCUMENT_LOADING_LABEL = "secondary:documents.loading";
+
+/**
+ * List requests after the initial fetch and one invalidation.
+ *
+ * @remarks
+ * The second request remains pending while the cached row is checked.
+ *
+ */
+const REFRESHED_LIST_CALLS = 2;
 
 /**
  * Identifier for the second document in collection fixtures.
@@ -139,6 +157,37 @@ it("keeps the document header and collection inside the shared page container", 
   expect(page?.contains(await screen.findByText(documentFixture.name))).toBe(
     true,
   );
+});
+
+it("shows a noninteractive list skeleton until the initial results arrive", async () => {
+  const documents = createDocumentTestPort();
+  mockServerCollection(documents, [documentFixture]);
+  renderDocumentTestPage(documents);
+  const loadingRegion = screen.getByRole("region", {
+    name: DOCUMENT_LOADING_LABEL,
+  });
+  expect(loadingRegion).toHaveAttribute("aria-busy", "true");
+  expect(loadingRegion.querySelector("button, a, input")).toBeNull();
+  expect(await screen.findByText(documentFixture.name)).toBeInTheDocument();
+  expect(loadingRegion).not.toBeInTheDocument();
+});
+
+it("keeps loaded documents visible during a background refresh", async () => {
+  const documents = createDocumentTestPort();
+  mockServerCollection(documents, [documentFixture]);
+  const view = renderDocumentTestPage(documents);
+  expect(await screen.findByText(documentFixture.name)).toBeInTheDocument();
+  documents.list.mockImplementation(() => new Promise(() => undefined));
+  act(() => {
+    void view.client.invalidateQueries();
+  });
+  await waitFor(() => {
+    expect(documents.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
+  });
+  expect(screen.getByText(documentFixture.name)).toBeInTheDocument();
+  expect(
+    screen.queryByRole("region", { name: DOCUMENT_LOADING_LABEL }),
+  ).not.toBeInTheDocument();
 });
 
 it("combines the size range with search and clears it on workspace change", async () => {

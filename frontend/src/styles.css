@@ -1425,6 +1425,12 @@ h1 {
   margin-block: 16px;
 }
 
+.document-list-skeleton > div {
+  min-height: 67px;
+  padding-inline: 15px;
+  border-bottom: 1px solid var(--nex-color-border-subtle);
+}
+
 .document-upload-selection {
   display: grid;
   min-width: 0;

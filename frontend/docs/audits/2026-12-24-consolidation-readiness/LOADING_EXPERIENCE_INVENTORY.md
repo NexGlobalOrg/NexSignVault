@@ -28,6 +28,11 @@ Actual fast, slow, failed, concurrent, repeated, and interrupted request
 combinations have not all been manually verified. Unit tests do not establish
 browser geometry or visual transition quality.
 
+The document library now uses a localized Nex UI `SkeletonList` during initial
+collection loading. Tests cover its busy region, noninteractive placeholders,
+replacement with results and preservation of cached rows during refresh.
+Document preview and upload state visuals remain to be audited manually.
+
 The local Nex UI 0.9.3 skeleton, table and multi-select statuses are outside
 their busy regions, and standalone loading messages do not mark themselves
 busy. Unit tests verify this structure; actual announcement timing with assistive

@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Started the cross-product skeleton-loading-first audit. Initial document
+  collection loading now uses a contextual, accessible list skeleton.
 - Added a visual-quality skill covering responsive page composition, theme
   review, accessible interaction states and manual visual verification.
 - Added session preference persistence for application language. The profile

@@ -1,4 +1,4 @@
-import { Button, LoadingState, PageHeader } from "@nex-ui/react";
+import { Button, LoadingState, PageHeader, SkeletonList } from "@nex-ui/react";
 import { useEffect, useState } from "react";
 
 import type { ListDocumentsQuery } from "@nexsignvault/validation/documents";
@@ -245,7 +245,6 @@ function DocumentFeedback({
   const isDownloadError = library.download.isError;
   const isRenameError = library.rename.isError;
   const isRemoveError = library.remove.isError;
-  const isLoading = library.list.isLoading;
   const isListError = library.list.isError;
   return (
     <>
@@ -263,7 +262,6 @@ function DocumentFeedback({
         isUploadError={isUploadError}
         library={library}
       />
-      {isLoading && <LoadingState label={t("secondary:documents.loading")} />}
       {isListError && (
         <div>
           <DocumentError error={library.list.error} />
@@ -372,6 +370,27 @@ function hasDocumentFilter(
 }
 
 /**
+ * Reserves the document list while its first response is unavailable.
+ *
+ * @remarks
+ * Placeholder rows are decorative and the region announces its loading state.
+ *
+ * @returns Noninteractive rows with a localized busy announcement.
+ *
+ */
+function DocumentCollectionSkeleton() {
+  const { t } = useNexSignVaultTranslation();
+  return (
+    <SkeletonList
+      className="document-list-skeleton"
+      label={t("secondary:documents.loading")}
+      rows={4}
+      trailing
+    />
+  );
+}
+
+/**
  * Filters and renders the loaded document collection.
  *
  * @remarks
@@ -420,6 +439,7 @@ function DocumentCollection({
   const { t } = useNexSignVaultTranslation();
   const collection = library.list.data;
   const isCollectionLoaded = collection !== undefined;
+  const isInitialLoading = library.list.isLoading;
   const hasFilter = hasDocumentFilter(searchText, sizeRange);
   return (
     <>
@@ -435,6 +455,7 @@ function DocumentCollection({
         sortOrder={sortOrder}
       />
       <DocumentFeedback library={library} />
+      {isInitialLoading && <DocumentCollectionSkeleton />}
       {isCollectionLoaded && (
         <DocumentResults
           items={collection.items}

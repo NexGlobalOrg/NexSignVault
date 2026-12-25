@@ -344,6 +344,10 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Started the skeleton-loading-first audit across NexSignVault and
+Nex UI. Initial document collection loading now uses a localized, noninteractive
+list skeleton; focused tests cover replacement by results and preservation of
+loaded documents during refresh. Visual verification remains open.
 2026-12-25: Corrected skill catalog formatting identified by the canonical
 format gate. `VITEST_MAX_WORKERS=2 make quality` subsequently passed, including
 architecture, coverage, formatting and build; frontend branch coverage was
