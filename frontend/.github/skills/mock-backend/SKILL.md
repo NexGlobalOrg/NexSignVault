@@ -1,0 +1,59 @@
+---
+name: mock-backend
+description: Implement and validate NexSignVault's independent mock API, persistence, fixtures, and production isolation.
+---
+
+# Mock backend
+
+## When to activate
+
+Use this workflow when changing `frontend/packages/mock-backend`, demo fixtures,
+browser-worker startup, mock persistence, mock API contracts, or the boundary
+between the web app and mock services.
+
+## Implementation workflow
+
+1. Read `frontend/packages/mock-backend/AGENTS.md`,
+   `docs/architecture/ARCHITECTURAL_CONTRACTS.md`, the compliance matrix, and
+   the owning code and tests.
+2. Keep handlers and transport concerns in adapters, business operations in
+   application use cases, and state access behind application-owned ports.
+   Compose these pieces in the mock package entry point, not in web features.
+3. Reuse public `@nexsignvault/contracts` and `@nexsignvault/validation` exports for API
+   shapes. Validate untrusted requests and generated responses at the boundary;
+   never copy shared schemas into the mock package.
+4. Keep deterministic in-memory persistence for tests and workspace-scoped
+   browser persistence in versioned IndexedDB. Migrate legacy local-storage
+   state only after the IndexedDB transaction commits; retain the old value on
+   parse, validation, storage, or transaction failure.
+5. Start `@nexsignvault/mock-backend/browser` only for mock API mode in development
+   or explicit demo builds. Keep fixtures and MSW out of the production
+   application bundle.
+   Apply configured randomized latency only at the shared MSW handler boundary,
+   validate inclusive delay bounds in frontend mock configuration, honor request
+   cancellation, and disable latency in the deterministic test entry point.
+6. Add focused tests for request validation, stable errors, list/query
+   behavior, persistence, and state isolation when the changed behavior
+   affects those concerns.
+
+## Validation and remediation
+
+- Run these pnpm commands from `frontend/`.
+- Run `pnpm --filter @nexsignvault/mock-backend typecheck` and
+  `pnpm --filter @nexsignvault/mock-backend test`.
+- Run `pnpm --filter @nexsignvault/web build` and
+  `pnpm --filter @nexsignvault/web build:demo`.
+- Inspect production assets for mock package, worker, and fixture markers;
+  confirm the demo output includes the worker. Do not add or run E2E/browser
+  suites; report runtime behavior that unit tests cannot verify.
+- Run `pnpm lint:architecture`, `pnpm lint:dead-code`, and `pnpm quality`.
+- Resolve findings at their source. Do not hide mock dependencies or weaken
+  production/demo boundaries to satisfy a checker.
+
+## Boundaries
+
+This skill owns the mock service and its runtime isolation. Use
+[frontend-architecture](../frontend-architecture/SKILL.md) for application
+ports and web feature composition, and
+[quality-gate-integrity](../quality-gate-integrity/SKILL.md) for check
+remediation.

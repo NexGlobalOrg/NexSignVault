@@ -1,0 +1,1830 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { globSync, readFileSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+import process from "node:process";
+import { pathToFileURL } from "node:url";
+
+import ts from "typescript";
+import { parse as parseYaml } from "yaml";
+
+/**
+ * Defines frontend ownership, record schema, lifecycle, and workspace paths.
+ *
+ * @remarks
+ * Keeping repository-specific values together makes the validator's scope
+ * explicit and prevents records from escaping the sole JavaScript workspace.
+ *
+ */
+const policy = {
+  workspaceRoot: process.cwd(),
+  repositoryRoot: resolve(process.cwd(), ".."),
+  workspacePrefix: "frontend/",
+  recordDirectory: "docs/implementation-plan",
+  repository: "nexsignvault/frontend",
+  changelog: "CHANGELOG.md",
+  statuses: new Set([
+    "PLANNED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED",
+    "CANCELLED",
+    "SUPERSEDED",
+  ]),
+  templateFilename: "TEMPLATE.md",
+  unreleasedHeading: "## [Unreleased]",
+  changelogNameOnlyFlag: "--name-only",
+  types: new Set([
+    "feature",
+    "fix",
+    "refactor",
+    "performance",
+    "architecture",
+    "dependency",
+    "tooling",
+    "documentation",
+    "governance",
+    "release",
+  ]),
+  categories: new Set([
+    "Added",
+    "Changed",
+    "Deprecated",
+    "Removed",
+    "Fixed",
+    "Security",
+  ]),
+  requiredSectionCount: 38,
+  zeroSha: "0000000000000000000000000000000000000000",
+  markdownExtension: ".md",
+};
+
+/**
+ * Validates records, metadata, lifecycle fields, and changelog links.
+ *
+ * @remarks
+ * The supplied map is the complete snapshot under test. Staged hooks pass
+ * index blobs rather than worktree files, so unstaged edits cannot satisfy
+ * commit requirements.
+ *
+ * @param inputFiles - Frontend-relative paths mapped to exact file contents.
+ *
+ * @returns Actionable governance findings.
+ *
+ */
+export function validateImplementationDocuments(inputFiles) {
+  const files =
+    inputFiles instanceof Map
+      ? inputFiles
+      : new Map(Object.entries(inputFiles));
+  const findings = [];
+  const records = readRecords(files, findings);
+  validateRelatedRecords(records, findings);
+  const changelog = files.get(policy.changelog);
+  if (typeof changelog !== "string") {
+    findings.push(`${policy.changelog} is missing from the frontend snapshot.`);
+    return findings;
+  }
+  validateChangelog(changelog, records, files, findings);
+  return findings;
+}
+
+/**
+ * Parses every record file and reports duplicate local identifiers.
+ *
+ * @remarks
+ * README and template files are reference material, not implementation records.
+ *
+ * @param files - Selected documentation snapshot.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns Parsed records indexed by identifier.
+ *
+ */
+function readRecords(files, findings) {
+  const records = new Map();
+  for (const [filePath, contents] of files) {
+    if (!isImplementationRecordPath(filePath)) continue;
+    const record = parseRecord(filePath, contents, findings);
+    if (!record) continue;
+    addRecord(records, record, filePath, findings);
+  }
+  return records;
+}
+
+/**
+ * Determines whether a snapshot path is a numbered implementation record.
+ *
+ * @remarks
+ * The index and template are guidance documents and are deliberately excluded.
+ *
+ * @param filePath - Frontend-relative path to inspect.
+ *
+ * @returns Whether the path should be parsed as a record.
+ *
+ */
+function isImplementationRecordPath(filePath) {
+  const filename = filePath.split("/").at(-1);
+  return (
+    filePath.startsWith(`${policy.recordDirectory}/`) &&
+    filename !== "README.md" &&
+    filename !== policy.templateFilename &&
+    filePath.endsWith(policy.markdownExtension)
+  );
+}
+
+/**
+ * Adds a parsed record unless its repository-local identifier is already used.
+ *
+ * @remarks
+ * The first record remains the source used by later cross-document checks.
+ *
+ * @param records - Records indexed by identifier.
+ *
+ * @param record - Parsed record to include.
+ *
+ * @param filePath - Source path used in diagnostics.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends duplicate-identifier findings or records the entry.
+ *
+ */
+function addRecord(records, record, filePath, findings) {
+  if (records.has(record.metadata.id)) {
+    findings.push(
+      `${filePath}: duplicate implementation identifier ${record.metadata.id}.`,
+    );
+    return;
+  }
+  records.set(record.metadata.id, record);
+}
+
+/**
+ * Parses frontmatter and delegates independent record checks.
+ *
+ * @remarks
+ * YAML errors are returned as findings so the caller can report all other
+ * files in the same validation run.
+ *
+ * @param filePath - Frontend-relative Markdown record path.
+ *
+ * @param contents - Complete record document.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns Parsed record or undefined when frontmatter is unusable.
+ *
+ */
+function parseRecord(filePath, contents, findings) {
+  const frontmatter = contents.match(
+    /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/,
+  );
+  if (!frontmatter) {
+    findings.push(`${filePath}: YAML frontmatter is required.`);
+    return undefined;
+  }
+  let metadata;
+  try {
+    metadata = parseYaml(frontmatter[1]);
+  } catch (error) {
+    findings.push(`${filePath}: invalid YAML frontmatter: ${error.message}`);
+    return undefined;
+  }
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    findings.push(`${filePath}: frontmatter must be a mapping.`);
+    return undefined;
+  }
+  validateRecordFilename(filePath, metadata, findings);
+  validateRecordMetadata(filePath, metadata, findings);
+  validateRecordSections(filePath, metadata, frontmatter[2], findings);
+  return { path: filePath, metadata, body: frontmatter[2] };
+}
+
+/**
+ * Verifies the identifier prefix and descriptive kebab-case filename.
+ *
+ * @remarks
+ * Identifier and filename checks are separate from title semantics; reviewers
+ * ensure that the slug accurately describes the implementation.
+ *
+ * @param filePath - Record file path.
+ *
+ * @param metadata - Parsed YAML frontmatter.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends naming violations.
+ *
+ */
+function validateRecordFilename(filePath, metadata, findings) {
+  const filename = filePath.split("/").at(-1) ?? "";
+  const prefix = filename.slice(0, 4);
+  const slug = filename.slice(5, -policy.markdownExtension.length);
+  const identifier = typeof metadata.id === "string" ? metadata.id : "";
+  const validIdentifier = /^IMP-\d{4}$/.test(identifier);
+  if (!/^\d{4}-[a-z0-9-]+\.md$/.test(filename) || !isKebabSlug(slug)) {
+    findings.push(
+      `${filePath}: use the ####-descriptive-kebab-case-title.md filename form.`,
+    );
+  }
+  if (!validIdentifier) {
+    findings.push(`${filePath}: id must use the IMP-#### format.`);
+  } else if (prefix !== identifier.slice(4)) {
+    findings.push(`${filePath}: filename prefix must match ${identifier}.`);
+  }
+}
+
+/**
+ * Validates required frontmatter values and lifecycle date invariants.
+ *
+ * @remarks
+ * Completion dates are accepted only for completed records and must not
+ * precede the record's creation date.
+ *
+ * @param filePath - Record file path used in diagnostics.
+ *
+ * @param metadata - Parsed YAML frontmatter.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends invalid field findings.
+ *
+ */
+function validateRecordMetadata(filePath, metadata, findings) {
+  if (typeof metadata.title !== "string" || !metadata.title.trim()) {
+    findings.push(`${filePath}: title must be a nonempty string.`);
+  }
+  if (metadata.repository !== policy.repository) {
+    findings.push(`${filePath}: repository must be ${policy.repository}.`);
+  }
+  if (!isKebabSlug(metadata.area)) {
+    findings.push(`${filePath}: area must be a lowercase architectural slug.`);
+  }
+  if (!policy.types.has(metadata.type))
+    findings.push(`${filePath}: unsupported implementation type.`);
+  if (!policy.statuses.has(metadata.status))
+    findings.push(`${filePath}: unsupported lifecycle status.`);
+  validateRecordDates(filePath, metadata, findings);
+  validateRecordLists(filePath, metadata, findings);
+  if (typeof metadata.breaking_change !== "boolean") {
+    findings.push(`${filePath}: breaking_change must be boolean.`);
+  }
+}
+
+/**
+ * Checks creation, update, and completion dates as actual calendar dates.
+ *
+ * @remarks
+ * A completed record must have a completion date; active records keep it null.
+ *
+ * @param filePath - Record file path used in diagnostics.
+ *
+ * @param metadata - Parsed YAML frontmatter.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends date inconsistencies.
+ *
+ */
+function validateRecordDates(filePath, metadata, findings) {
+  const created = toCalendarDate(metadata.created);
+  const updated = toCalendarDate(metadata.updated);
+  const completed =
+    metadata.completed === null ? null : toCalendarDate(metadata.completed);
+  if (!created)
+    findings.push(`${filePath}: created must be a real YYYY-MM-DD date.`);
+  if (!updated)
+    findings.push(`${filePath}: updated must be a real YYYY-MM-DD date.`);
+  if (metadata.completed !== null && !completed) {
+    findings.push(
+      `${filePath}: completed must be null or a real YYYY-MM-DD date.`,
+    );
+  }
+  validateDateOrdering(filePath, created, updated, completed, findings);
+  validateCompletionStatus(filePath, metadata.status, completed, findings);
+}
+
+/**
+ * Reports dates that contradict the record's chronological lifecycle.
+ *
+ * @remarks
+ * Dates are compared only after calendar parsing has established their validity.
+ *
+ * @param filePath - Record path used in diagnostics.
+ *
+ * @param created - Parsed creation date, if valid.
+ *
+ * @param updated - Parsed update date, if valid.
+ *
+ * @param completed - Parsed completion date, if valid.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends chronological inconsistencies.
+ *
+ */
+function validateDateOrdering(filePath, created, updated, completed, findings) {
+  if (created && updated && updated < created) {
+    findings.push(`${filePath}: updated cannot precede created.`);
+  }
+  if (created && completed && completed < created) {
+    findings.push(`${filePath}: completed cannot precede created.`);
+  }
+}
+
+/**
+ * Ensures completion dates agree with the record's lifecycle status.
+ *
+ * @remarks
+ * Only COMPLETED records may carry a completion date.
+ *
+ * @param filePath - Record path used in diagnostics.
+ *
+ * @param status - Parsed lifecycle status.
+ *
+ * @param completed - Parsed completion date, if valid.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends lifecycle inconsistencies.
+ *
+ */
+function validateCompletionStatus(filePath, status, completed, findings) {
+  if (status === "COMPLETED" && !completed) {
+    findings.push(`${filePath}: completed records require a completion date.`);
+  }
+  if (status !== "COMPLETED" && completed) {
+    findings.push(
+      `${filePath}: completion date is only valid for COMPLETED records.`,
+    );
+  }
+}
+
+/**
+ * Requires list-valued metadata fields with string entries.
+ *
+ * @remarks
+ * Empty lists represent references or package versions that do not apply.
+ *
+ * @param filePath - Record file path used in diagnostics.
+ *
+ * @param metadata - Parsed YAML frontmatter.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends invalid list findings.
+ *
+ */
+function validateRecordLists(filePath, metadata, findings) {
+  const fields = [
+    "related_implementations",
+    "related_issues",
+    "related_pull_requests",
+    "related_decisions",
+    "affected_versions",
+  ];
+  for (const field of fields) {
+    if (
+      !Array.isArray(metadata[field]) ||
+      metadata[field].some((item) => typeof item !== "string")
+    ) {
+      findings.push(`${filePath}: ${field} must be an array of strings.`);
+    }
+  }
+}
+
+/**
+ * Checks the record heading, required numbered sections, and completed placeholders.
+ *
+ * @remarks
+ * The template is excluded from record validation; completed historical records
+ * cannot retain template markers.
+ *
+ * @param filePath - Record file path used in diagnostics.
+ *
+ * @param metadata - Parsed YAML frontmatter.
+ *
+ * @param body - Markdown content after frontmatter.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends structural findings.
+ *
+ */
+function validateRecordSections(filePath, metadata, body, findings) {
+  const lines = body.split(/\r?\n/);
+  if (!lines.includes(`# ${metadata.id} — ${metadata.title}`)) {
+    findings.push(
+      `${filePath}: first-level heading must match the identifier and title.`,
+    );
+  }
+  for (let section = 1; section <= policy.requiredSectionCount; section += 1) {
+    const prefix = `## ${section}. `;
+    if (
+      !lines.some(
+        (line) => line.startsWith(prefix) && line.length > prefix.length,
+      )
+    ) {
+      findings.push(
+        `${filePath}: missing required section beginning "${prefix}".`,
+      );
+    }
+  }
+  if (metadata.status === "COMPLETED" && containsTemplateMarker(body)) {
+    findings.push(
+      `${filePath}: completed records cannot retain template placeholders.`,
+    );
+  }
+}
+
+/**
+ * Detects unresolved template tokens without imposing arbitrary text lengths.
+ *
+ * @remarks
+ * Only explicit placeholder syntax is rejected; semantic completeness remains
+ * a review responsibility.
+ *
+ * @param text - Markdown or metadata value to inspect.
+ *
+ * @returns Whether explicit template markers remain.
+ *
+ */
+function containsTemplateMarker(text) {
+  return /<[^>]+>|\b(?:TODO|TBD)\b/i.test(text);
+}
+
+/**
+ * Validates local and qualified cross-repository implementation references.
+ *
+ * @remarks
+ * Remote repository records cannot be fetched during local static validation;
+ * qualified references are syntax-checked, while local references must exist.
+ *
+ * @param records - Parsed records indexed by identifier.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends unresolved or malformed references.
+ *
+ */
+function validateRelatedRecords(records, findings) {
+  for (const record of records.values()) {
+    const relatedItems = Array.isArray(record.metadata.related_implementations)
+      ? record.metadata.related_implementations
+      : [];
+    for (const related of relatedItems) {
+      if (related.includes(":")) {
+        validateQualifiedReference(record, related, records, findings);
+      } else if (!records.has(related)) {
+        findings.push(
+          `${record.path}: related implementation ${related} does not exist.`,
+        );
+      }
+    }
+  }
+}
+
+/**
+ * Validates a repository-qualified implementation reference and local ownership.
+ *
+ * @remarks
+ * A qualified NexSignVault reference is still checked against the local record
+ * set; Nex UI references are syntax-checked only.
+ *
+ * @param owner - Record containing the reference.
+ *
+ * @param value - Qualified repository and implementation identifier.
+ *
+ * @param records - Local implementation records.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends malformed or unresolved findings.
+ *
+ */
+function validateQualifiedReference(owner, value, records, findings) {
+  const [repository, identifier, extra] = value.split(":");
+  if (
+    extra !== undefined ||
+    (repository !== "nex-ui" && repository !== policy.repository) ||
+    !/^IMP-\d{4}$/.test(identifier ?? "")
+  ) {
+    findings.push(
+      `${owner.path}: invalid related implementation reference ${value}.`,
+    );
+    return;
+  }
+  if (repository === policy.repository && !records.has(identifier)) {
+    findings.push(
+      `${owner.path}: related implementation ${value} does not exist.`,
+    );
+  }
+}
+
+/**
+ * Parses categorized Unreleased entries and validates record parity.
+ *
+ * @remarks
+ * Wrapped Markdown descriptions are joined before semantic placeholder checks.
+ *
+ * @param changelog - Changelog Markdown.
+ *
+ * @param records - Parsed implementation records.
+ *
+ * @param files - The complete snapshot used to resolve links.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends changelog and link findings.
+ *
+ */
+function validateChangelog(changelog, records, files, findings) {
+  const section = findUnreleasedSection(changelog, findings);
+  if (!section) return;
+  const entries = parseChangelogEntries(section, findings);
+  const counts = countEntryIdentifiers(entries);
+  for (const entry of entries) {
+    validateChangelogEntry(entry, records, files, findings);
+  }
+  validateChangelogCoverage(records, counts, findings);
+}
+
+/**
+ * Extracts lines belonging to the single Unreleased section.
+ *
+ * @remarks
+ * Release sections are preserved and excluded from active implementation
+ * validation.
+ *
+ * @param changelog - Complete changelog Markdown.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns Unreleased lines, or undefined when the section is absent.
+ *
+ */
+function findUnreleasedSection(changelog, findings) {
+  const lines = changelog.split(/\r?\n/);
+  const start = lines.findIndex((line) => line === policy.unreleasedHeading);
+  if (start < 0) {
+    findings.push(
+      `${policy.changelog} must contain a ## [Unreleased] section.`,
+    );
+    return undefined;
+  }
+  const end = lines.findIndex(
+    (line, index) => index > start && line.startsWith("## "),
+  );
+  return lines.slice(start + 1, end < 0 ? lines.length : end);
+}
+
+/**
+ * Parses implementation entries and tracks their Keep a Changelog category.
+ *
+ * @remarks
+ * Entry summaries may continue on indented lines to support readable Markdown.
+ *
+ * @param lines - Lines inside the Unreleased section.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns Parsed implementation entries.
+ *
+ */
+function parseChangelogEntries(lines, findings) {
+  const entries = [];
+  let category;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line.startsWith("### ")) {
+      category = line.slice(4);
+      validateChangelogCategory(category, findings);
+      continue;
+    }
+    const parsed = parseChangelogEntry(line, category, findings);
+    if (!parsed) continue;
+    const continuation = collectContinuation(lines, index, parsed.summary);
+    index = continuation.lastIndex;
+    entries.push({ ...parsed, summary: continuation.summary });
+  }
+  return entries;
+}
+
+/**
+ * Validates that a changelog heading uses an allowed release category.
+ *
+ * @remarks
+ * Unknown categories are reported without preventing subsequent entries from
+ * being checked.
+ *
+ * @param category - Category heading without its Markdown prefix.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends unsupported-category findings.
+ *
+ */
+function validateChangelogCategory(category, findings) {
+  if (!policy.categories.has(category)) {
+    findings.push(`${policy.changelog}: unsupported category ${category}.`);
+  }
+}
+
+/**
+ * Parses a linked implementation entry or reports a malformed candidate.
+ *
+ * @remarks
+ * Ordinary changelog bullets are ignored because only record-linked entries
+ * participate in implementation traceability.
+ *
+ * @param line - Changelog line to inspect.
+ *
+ * @param category - Current Keep a Changelog category.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns Parsed entry fields, or undefined for non-entries.
+ *
+ */
+function parseChangelogEntry(line, category, findings) {
+  const parsed = line.match(
+    /^- \[(IMP-\d{4}) — ([^\]]+)\]\(([^)]+)\):\s*(.*)$/,
+  );
+  if (parsed) {
+    return {
+      id: parsed[1],
+      title: parsed[2],
+      link: parsed[3],
+      category,
+      summary: parsed[4].trim(),
+    };
+  }
+  if (/^- \[IMP-\d{4}\b/.test(line)) {
+    findings.push(
+      `${policy.changelog}: malformed implementation entry: ${line}`,
+    );
+  }
+  return undefined;
+}
+
+/**
+ * Joins indented continuation lines into the current entry summary.
+ *
+ * @remarks
+ * The returned line index lets the parser resume at the next independent item.
+ *
+ * @param lines - Unreleased section lines.
+ *
+ * @param startIndex - Index of the entry's primary line.
+ *
+ * @param primarySummary - Summary text parsed from the primary line.
+ *
+ * @returns Last consumed line and normalized continuation text.
+ *
+ */
+function collectContinuation(lines, startIndex, primarySummary) {
+  const description = [primarySummary];
+  let lastIndex = startIndex;
+  while (
+    lastIndex + 1 < lines.length &&
+    /^\s{2,}\S/.test(lines[lastIndex + 1])
+  ) {
+    description.push(lines[lastIndex + 1].trim());
+    lastIndex += 1;
+  }
+  return { lastIndex, summary: description.join(" ") };
+}
+
+/**
+ * Counts identifiers to detect repeated changelog entries.
+ *
+ * @remarks
+ * Coverage is validated separately so malformed links do not hide duplicates.
+ *
+ * @param entries - Parsed implementation entries.
+ *
+ * @returns Entry counts keyed by identifier.
+ *
+ */
+function countEntryIdentifiers(entries) {
+  const counts = new Map();
+  for (const entry of entries) {
+    counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * Checks one changelog entry against its record and relative path.
+ *
+ * @remarks
+ * Entry text remains concise; a human reviewer confirms that its claim matches
+ * the actual implementation.
+ *
+ * @param entry - Parsed changelog entry.
+ *
+ * @param records - Implementation records indexed by ID.
+ *
+ * @param files - Complete selected snapshot.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends entry-level findings.
+ *
+ */
+function validateChangelogEntry(entry, records, files, findings) {
+  const record = records.get(entry.id);
+  if (!record) {
+    findings.push(
+      `${policy.changelog}: ${entry.id} has no implementation record.`,
+    );
+    return;
+  }
+  if (entry.title !== record.metadata.title) {
+    findings.push(
+      `${policy.changelog}: ${entry.id} title does not match its record.`,
+    );
+  }
+  if (!entry.category)
+    findings.push(`${policy.changelog}: ${entry.id} must be categorized.`);
+  if (!entry.summary || /^(?:todo|tbd|planned change)$/i.test(entry.summary)) {
+    findings.push(
+      `${policy.changelog}: ${entry.id} requires a meaningful summary.`,
+    );
+  }
+  if (
+    record.metadata.status === "PLANNED" &&
+    !/\bplanned\b/i.test(entry.summary)
+  ) {
+    findings.push(
+      `${policy.changelog}: planned record ${entry.id} must be identified as planned.`,
+    );
+  }
+  validateChangelogLink(entry, record, files, findings);
+}
+
+/**
+ * Resolves a changelog link within the frontend and checks record identity.
+ *
+ * @remarks
+ * Absolute links and parent traversal are rejected before filesystem lookup.
+ *
+ * @param entry - Parsed changelog entry.
+ *
+ * @param record - Record expected at the link destination.
+ *
+ * @param files - Complete selected file map.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends link violations.
+ *
+ */
+function validateChangelogLink(entry, record, files, findings) {
+  if (
+    entry.link.startsWith("/") ||
+    entry.link.includes("\\") ||
+    entry.link.split("/").includes("..")
+  ) {
+    findings.push(
+      `${policy.changelog}: ${entry.id} link must stay within the frontend.`,
+    );
+    return;
+  }
+  const linkedPath = resolve(policy.workspaceRoot, entry.link);
+  const workspacePath = relative(policy.workspaceRoot, linkedPath)
+    .split(sep)
+    .join("/");
+  if (!files.has(workspacePath)) {
+    findings.push(
+      `${policy.changelog}: ${entry.id} link does not resolve to ${workspacePath}.`,
+    );
+  } else if (workspacePath !== record.path) {
+    findings.push(
+      `${policy.changelog}: ${entry.id} link targets another record.`,
+    );
+  }
+}
+
+/**
+ * Ensures every active record has one changelog entry and no ID is duplicated.
+ *
+ * @remarks
+ * Cancelled and superseded work remains historically documented without
+ * claiming it as an active release change.
+ *
+ * @param records - Implementation records indexed by ID.
+ *
+ * @param counts - Unreleased entry counts.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends parity findings.
+ *
+ */
+function validateChangelogCoverage(records, counts, findings) {
+  for (const record of records.values()) {
+    if (["CANCELLED", "SUPERSEDED"].includes(record.metadata.status)) continue;
+    if (counts.get(record.metadata.id) !== 1) {
+      findings.push(
+        `${policy.changelog}: ${record.metadata.id} requires exactly one Unreleased entry.`,
+      );
+    }
+  }
+  for (const [id, count] of counts) {
+    if (count > 1)
+      findings.push(
+        `${policy.changelog}: ${id} appears more than once in Unreleased.`,
+      );
+  }
+}
+
+/**
+ * Validates commit body content, implementation trailers, and record staging.
+ *
+ * @remarks
+ * Trailers must be parsed with Git's `interpret-trailers` command before calling
+ * this function.
+ *
+ * @param options - Commit data and the exact staged record snapshot.
+ *
+ * @param options.message - Full commit message including body.
+ *
+ * @param options.trailers - Canonical trailer lines parsed by Git.
+ *
+ * @param options.stagedPaths - Changed paths in this commit.
+ *
+ * @param options.records - Valid implementation records in the snapshot.
+ *
+ * @returns Actionable commit-traceability findings.
+ *
+ */
+export function validateCommitTraceability({
+  message,
+  trailers,
+  stagedPaths,
+  records,
+}) {
+  const findings = [];
+  const lines = message.trimEnd().split(/\r?\n/);
+  const body = lines
+    .slice(1)
+    .filter((line) => !trailers.includes(line))
+    .join("\n")
+    .trim();
+  if (!body || /^(?:todo|tbd|describe the change)\.?$/i.test(body)) {
+    findings.push("Commit message requires a meaningful body.");
+  }
+  const identifiers = trailers
+    .filter((line) => line.startsWith("Implementation:"))
+    .map((line) => line.slice("Implementation:".length).trim());
+  if (identifiers.length !== 1) {
+    findings.push(
+      "Commit message requires exactly one Implementation: IMP-#### trailer.",
+    );
+    return findings;
+  }
+  validateImplementationTrailer(identifiers[0], records, stagedPaths, findings);
+  validateRelatedTrailers(trailers, findings);
+  if (!lines[0]?.trim()) findings.push("Commit subject cannot be empty.");
+  return findings;
+}
+
+/**
+ * Checks one implementation trailer against its record and staged update.
+ *
+ * @remarks
+ * The implementation record must change in the same commit, allowing each
+ * atomic step to leave durable progress evidence.
+ *
+ * @param identifier - Identifier named in the commit trailer.
+ *
+ * @param records - Records present in the staged tree.
+ *
+ * @param stagedPaths - Changed paths in the staged commit.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends trailer violations.
+ *
+ */
+function validateImplementationTrailer(
+  identifier,
+  records,
+  stagedPaths,
+  findings,
+) {
+  if (!/^IMP-\d{4}$/.test(identifier)) {
+    findings.push("Implementation trailer must use the IMP-#### format.");
+    return;
+  }
+  const record = records.get(identifier);
+  if (!record) {
+    findings.push(
+      `Commit references ${identifier}, but its record is absent from the staged snapshot.`,
+    );
+    return;
+  }
+  if (!stagedPaths.has(record.path)) {
+    findings.push(
+      `${identifier}: its implementation record must be updated in this commit.`,
+    );
+  }
+}
+
+/**
+ * Checks cross-repository implementation trailer syntax.
+ *
+ * @remarks
+ * A qualified target is syntax-checked locally; remote existence is verified
+ * through the related repository's own governance workflow.
+ *
+ * @param trailers - Canonical trailer lines parsed by Git.
+ *
+ * @param findings - Shared validation diagnostics.
+ *
+ * @returns No value; appends malformed related-reference findings.
+ *
+ */
+function validateRelatedTrailers(trailers, findings) {
+  for (const line of trailers) {
+    if (!line.startsWith("Related-Implementation:")) continue;
+    const value = line.slice("Related-Implementation:".length).trim();
+    if (!/^(?:nex-ui|nexsignvault\/frontend):IMP-\d{4}$/.test(value)) {
+      findings.push(`Invalid Related-Implementation trailer: ${line}`);
+    }
+  }
+}
+
+/**
+ * Parses stage-zero index entries and returns frontend-relative blob IDs.
+ *
+ * @remarks
+ * Repository paths outside `frontend/` are excluded from this workspace's
+ * staged document view.
+ *
+ * @param output - NUL-separated `git ls-files --stage --full-name` output.
+ *
+ * @returns Frontend-relative paths and Git object identifiers.
+ *
+ */
+export function parseIndexEntries(output) {
+  const entries = [];
+  for (const item of output.split("\0").filter(Boolean)) {
+    const match = item.match(/^\d+ ([0-9a-f]+) ([0-3])\t([\s\S]+)$/);
+    if (!match || match[2] !== "0") continue;
+    if (!match[3].startsWith(policy.workspacePrefix)) continue;
+    entries.push({
+      path: match[3].slice(policy.workspacePrefix.length),
+      objectId: match[1],
+    });
+  }
+  return entries;
+}
+
+/**
+ * Reads record and changelog blobs from the Git index, not from disk.
+ *
+ * @remarks
+ * This snapshot includes staged versions of partially staged files and omits
+ * unstaged or untracked content.
+ *
+ * @returns Staged governance files and their changed frontend-relative paths.
+ *
+ */
+function readStagedDocuments() {
+  const index = execFileSync(
+    "git",
+    ["ls-files", "--stage", "--full-name", "-z"],
+    {
+      cwd: policy.repositoryRoot,
+      encoding: "utf8",
+    },
+  );
+  const files = new Map();
+  for (const entry of parseIndexEntries(index)) {
+    if (
+      entry.path !== policy.changelog &&
+      !entry.path.startsWith(`${policy.recordDirectory}/`)
+    )
+      continue;
+    files.set(
+      entry.path,
+      execFileSync("git", ["cat-file", "blob", entry.objectId], {
+        cwd: policy.repositoryRoot,
+        encoding: "utf8",
+      }),
+    );
+  }
+  const changed = execFileSync(
+    "git",
+    ["diff", "--cached", policy.changelogNameOnlyFlag, "-z"],
+    {
+      cwd: policy.repositoryRoot,
+      encoding: "utf8",
+    },
+  );
+  const stagedPaths = new Set(
+    changed
+      .split("\0")
+      .filter((path) => path.startsWith(policy.workspacePrefix))
+      .map((path) => path.slice(policy.workspacePrefix.length)),
+  );
+  return { files, stagedPaths };
+}
+
+/**
+ * Reads current worktree governance documents including untracked records.
+ *
+ * @remarks
+ * A static glob includes newly created files while TypeScript's system reader
+ * keeps filesystem access consistent with existing frontend governance tools.
+ *
+ * @returns Frontend-relative changelog and record content.
+ *
+ * @throws {Error} When a required file cannot be read.
+ *
+ */
+function readWorktreeDocuments() {
+  const changelogPath = join(policy.workspaceRoot, policy.changelog);
+  const changelog = ts.sys.readFile(changelogPath);
+  if (changelog === undefined)
+    throw new Error(`Could not read ${policy.changelog}.`);
+  const files = new Map([[policy.changelog, changelog]]);
+  const pattern = `${policy.recordDirectory}/**/*.md`;
+  for (const path of globSync(pattern, { cwd: policy.workspaceRoot })) {
+    const content = ts.sys.readFile(resolve(policy.workspaceRoot, path));
+    if (content === undefined)
+      throw new Error(`Could not read implementation file ${path}.`);
+    files.set(path, content);
+  }
+  return files;
+}
+
+/**
+ * Reads only governance documents committed in the specified tree.
+ *
+ * @remarks
+ * Commit-range validation must not use a later unstaged worktree version to
+ * satisfy a historical commit's record reference.
+ *
+ * @param commit - Commit SHA whose tree is authoritative.
+ *
+ * @returns Frontend-relative changelog and implementation record content.
+ *
+ */
+function readTreeDocuments(commit) {
+  const output = execFileSync(
+    "git",
+    ["ls-tree", "-r", policy.changelogNameOnlyFlag, "-z", commit],
+    {
+      cwd: policy.repositoryRoot,
+      encoding: "utf8",
+    },
+  );
+  const paths = output
+    .split("\0")
+    .filter(
+      (path) =>
+        path === `${policy.workspacePrefix}${policy.changelog}` ||
+        path.startsWith(`${policy.workspacePrefix}${policy.recordDirectory}/`),
+    );
+  const files = new Map();
+  for (const path of paths) {
+    files.set(
+      path.slice(policy.workspacePrefix.length),
+      execFileSync("git", ["show", `${commit}:${path}`], {
+        cwd: policy.repositoryRoot,
+        encoding: "utf8",
+      }),
+    );
+  }
+  return files;
+}
+
+/**
+ * Parses commit-message footer lines with Git's canonical trailer parser.
+ *
+ * @remarks
+ * Git handles continuation lines and trailer-block syntax; substring scanning
+ * is not used to identify implementation references.
+ *
+ * @param message - Complete commit message.
+ *
+ * @returns Parsed trailer lines.
+ *
+ */
+function parseTrailers(message) {
+  return execFileSync("git", ["interpret-trailers", "--parse"], {
+    cwd: policy.repositoryRoot,
+    input: message,
+    encoding: "utf8",
+  })
+    .split(/\r?\n/)
+    .filter(Boolean);
+}
+
+/**
+ * Validates all commits in a base-to-head range using the committed head tree.
+ *
+ * @remarks
+ * The function runs Commitlint for each commit and checks that its record was
+ * changed in that same commit.
+ *
+ * @param base - Base SHA, or an all-zero SHA for an initial repository history.
+ *
+ * @param head - Head SHA for the range.
+ *
+ * @returns Findings from document and commit validation.
+ *
+ */
+export async function validateCommitRange(base, head) {
+  const range = /^0+$/.test(base) ? head : `${base}..${head}`;
+  const commits = execFileSync("git", ["rev-list", "--reverse", range], {
+    cwd: policy.repositoryRoot,
+    encoding: "utf8",
+  })
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean);
+  const changedPaths = new Map(
+    commits.map((commit) => [commit, readCommitPaths(commit)]),
+  );
+  const includesFrontendChanges = hasFrontendChangesInRange(changedPaths);
+  const files = includesFrontendChanges ? readTreeDocuments(head) : new Map();
+  const findings = includesFrontendChanges
+    ? validateImplementationDocuments(files)
+    : [];
+  const records = includesFrontendChanges ? readRecords(files, []) : new Map();
+
+  for (const commit of commits) {
+    const message = execFileSync("git", ["show", "-s", "--format=%B", commit], {
+      cwd: policy.repositoryRoot,
+      encoding: "utf8",
+    });
+    execFileSync("pnpm", ["exec", "commitlint"], {
+      cwd: policy.workspaceRoot,
+      input: message,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    const changed = changedPaths.get(commit);
+    if (changed.size === 0) continue;
+
+    findings.push(
+      ...validateCommitTraceability({
+        message,
+        trailers: parseTrailers(message),
+        stagedPaths: changed,
+        records,
+      }).map((finding) => `${commit.slice(0, 12)}: ${finding}`),
+    );
+  }
+  return findings;
+}
+
+/**
+ * Determines whether an outgoing commit range contains frontend-owned files.
+ *
+ * @remarks
+ * Root-only repository changes still require Conventional Commit validation,
+ * but do not require frontend implementation records or changelog updates.
+ *
+ * @param changedPathsByCommit - Frontend-relative paths grouped by commit.
+ *
+ * @returns Whether at least one outgoing commit changes the frontend.
+ *
+ */
+export function hasFrontendChangesInRange(changedPathsByCommit) {
+  return [...changedPathsByCommit.values()].some((paths) => paths.size > 0);
+}
+
+/**
+ * Returns frontend-relative paths changed by one commit.
+ *
+ * @remarks
+ * Git returns repository-root paths, so the monorepo prefix is removed before
+ * comparison with workspace-owned records.
+ *
+ * @param commit - Commit SHA to inspect.
+ *
+ * @returns Set of changed frontend-relative paths.
+ *
+ */
+function readCommitPaths(commit) {
+  const changed = execFileSync(
+    "git",
+    [
+      "diff-tree",
+      "--root",
+      "--no-commit-id",
+      policy.changelogNameOnlyFlag,
+      "-r",
+      commit,
+    ],
+    { cwd: policy.repositoryRoot, encoding: "utf8" },
+  );
+  return new Set(
+    changed
+      .split(/\r?\n/)
+      .filter((path) => path.startsWith(policy.workspacePrefix))
+      .map((path) => path.slice(policy.workspacePrefix.length)),
+  );
+}
+
+/**
+ * Parses the ref updates sent to a pre-push hook.
+ *
+ * @remarks
+ * Malformed lines are ignored because Git's documented input has exactly four
+ * whitespace-separated fields per update.
+ *
+ * @param input - Newline-delimited local and remote ref/SHA tuples.
+ *
+ * @returns Parsed ref updates.
+ *
+ */
+export function parsePushRefUpdates(input) {
+  return input
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => line.trim().split(/\s+/))
+    .filter((parts) => parts.length === 4)
+    .map(([localRef, localSha, remoteRef, remoteSha]) => ({
+      localRef,
+      localSha,
+      remoteRef,
+      remoteSha,
+    }));
+}
+
+/**
+ * Validates the outgoing commit range for each push ref update.
+ *
+ * @remarks
+ * New remote branches use their remote-tracking branch or origin/main as a
+ * base when available; otherwise the local history is treated as the bootstrap.
+ *
+ * @param input - Git pre-push stdin.
+ *
+ * @param remoteName - Remote name passed by Git to the hook.
+ *
+ * @returns Findings for every outgoing commit range.
+ *
+ */
+export async function validatePushUpdates(input, remoteName) {
+  const findings = [];
+  for (const update of parsePushRefUpdates(input)) {
+    if (/^0+$/.test(update.localSha)) continue;
+    const base = await resolvePushBase(update, remoteName);
+    findings.push(...(await validateCommitRange(base, update.localSha)));
+  }
+  return findings;
+}
+
+/**
+ * Resolves a push base from the remote SHA or available tracking refs.
+ *
+ * @remarks
+ * A missing ref is distinguished from Git failures; unexpected Git errors stop
+ * validation rather than selecting a success-shaped empty range.
+ *
+ * @param update - One parsed local-to-remote ref update.
+ *
+ * @param remoteName - Remote name passed by Git.
+ *
+ * @returns Base SHA or the all-zero SHA for the initial history.
+ *
+ */
+async function resolvePushBase(update, remoteName) {
+  if (!/^0+$/.test(update.remoteSha)) return update.remoteSha;
+  const remoteBranch = update.remoteRef.replace(/^refs\/heads\//, "");
+  const trackingRef = `refs/remotes/${remoteName}/${remoteBranch}`;
+  const tracking = runGit(["show-ref", "--verify", "--quiet", trackingRef]);
+  if (tracking.status === 0)
+    return runGit(["rev-parse", trackingRef]).stdout.trim();
+  if (tracking.status !== 1)
+    throw gitFailure(tracking, `Could not inspect ${trackingRef}`);
+  const mainRef = "refs/remotes/origin/main";
+  const main = runGit(["show-ref", "--verify", "--quiet", mainRef]);
+  if (main.status === 0) {
+    const mainSha = runGit(["rev-parse", mainRef]).stdout.trim();
+    const common = runGit(["merge-base", update.localSha, mainSha]);
+    if (common.status === 0) return common.stdout.trim();
+    if (common.status !== 1)
+      throw gitFailure(common, "Could not find push base");
+  } else if (main.status !== 1) {
+    throw gitFailure(main, `Could not inspect ${mainRef}`);
+  }
+  return policy.zeroSha;
+}
+
+/**
+ * Runs a Git query while preserving its status and diagnostic output.
+ *
+ * @remarks
+ * This wrapper allows callers to distinguish an absent ref from an execution
+ * failure without swallowing errors.
+ *
+ * @param args - Git arguments passed without shell evaluation.
+ *
+ * @returns Process status and captured output.
+ *
+ */
+function runGit(args) {
+  return spawnSync("git", args, {
+    cwd: policy.repositoryRoot,
+    encoding: "utf8",
+  });
+}
+
+/**
+ * Creates a descriptive error for an unexpected Git query failure.
+ *
+ * @remarks
+ * The original stderr is retained so hook failures remain diagnosable.
+ *
+ * @param result - Failed subprocess result.
+ *
+ * @param context - Operation being performed.
+ *
+ * @returns Error describing the failed Git operation.
+ *
+ */
+function gitFailure(result, context) {
+  return new Error(`${context}: ${result.stderr || `exit ${result.status}`}`);
+}
+
+/**
+ * Creates a planned record and matching categorized changelog entry.
+ *
+ * @remarks
+ * The caller supplies the title and summary; the generator does not invent
+ * project motivation, implementation details, or validation results.
+ *
+ * @param options - User-supplied record title, area, type, category, and summary.
+ *
+ * @returns Resolves after creating the record and updating the changelog.
+ *
+ * @throws {Error} When required options are invalid or a file would be overwritten.
+ *
+ */
+async function createRecord(options) {
+  validateDraftOptions(options);
+  const paths = globSync(`${policy.recordDirectory}/*.md`, {
+    cwd: policy.workspaceRoot,
+  });
+  const identifier = nextIdentifier(paths);
+  const template = readWorkspaceFile(
+    join(policy.recordDirectory, policy.templateFilename),
+  );
+  const changelog = readWorkspaceFile(policy.changelog);
+  const draft = createDraft(identifier, options, template);
+  const updated = insertChangelogEntry(
+    changelog,
+    options.category,
+    draft.entry,
+  );
+  const recordFile = resolve(policy.workspaceRoot, draft.path);
+  if (ts.sys.fileExists(recordFile))
+    throw new Error(`Refusing to overwrite ${draft.path}.`);
+  ts.sys.writeFile(recordFile, draft.content);
+  if (ts.sys.readFile(recordFile) !== draft.content) {
+    throw new Error(`Could not verify implementation record ${draft.path}.`);
+  }
+  const changelogPath = join(policy.workspaceRoot, policy.changelog);
+  ts.sys.writeFile(changelogPath, updated);
+  if (ts.sys.readFile(changelogPath) !== updated) {
+    throw new Error(`Could not verify ${policy.changelog}.`);
+  }
+  process.stdout.write(`${identifier}: ${draft.path}\n`);
+}
+
+/**
+ * Validates the user-controlled fields required for a new record.
+ *
+ * @remarks
+ * The title and summary remain prose; only the area and enumerated fields use
+ * structural constraints.
+ *
+ * @param options - Values parsed from the command line.
+ *
+ * @returns No value when valid.
+ *
+ * @throws {Error} When a required value or supported category is invalid.
+ *
+ */
+function validateDraftOptions(options) {
+  const { title, area, type, category, summary } = options;
+  if (
+    ![title, area, type, category, summary].every(
+      (value) => typeof value === "string" && value.trim(),
+    )
+  ) {
+    throw new Error(
+      "Usage: implementation:new --title TITLE --area AREA --type TYPE --category CATEGORY --summary SUMMARY",
+    );
+  }
+  if (!isKebabSlug(area))
+    throw new Error(
+      "Implementation area must be a lowercase architectural slug.",
+    );
+  if (!policy.types.has(type))
+    throw new Error(`Unsupported implementation type: ${type}`);
+  if (!policy.categories.has(category))
+    throw new Error(`Unsupported changelog category: ${category}`);
+  if (!toSlug(title))
+    throw new Error("Title must include at least one ASCII letter or digit.");
+}
+
+/**
+ * Allocates one higher than the largest valid record filename prefix.
+ *
+ * @remarks
+ * Existing record numbers are never renumbered or reused.
+ *
+ * @param paths - Markdown paths returned by the canonical records glob.
+ *
+ * @returns Next repository-local identifier.
+ *
+ */
+function nextIdentifier(paths) {
+  const numbers = paths
+    .map((path) => path.split("/").at(-1)?.slice(0, 4) ?? "")
+    .filter((prefix) => /^\d{4}$/.test(prefix))
+    .map(Number);
+  const next = Math.max(0, ...numbers) + 1;
+  return `IMP-${String(next).padStart(4, "0")}`;
+}
+
+/**
+ * Builds a record document and its relative changelog entry from the template.
+ *
+ * @remarks
+ * Template placeholders remain only in the planned document sections; no
+ * completion or test result is generated.
+ *
+ * @param identifier - Allocated record ID.
+ *
+ * @param options - Validated record metadata and user-authored summary.
+ *
+ * @param template - Canonical template Markdown.
+ *
+ * @returns Record path, populated document, and categorized changelog entry.
+ *
+ */
+function createDraft(identifier, options, template) {
+  const title = options.title.trim();
+  const filename = `${identifier.slice(4)}-${toSlug(title)}.md`;
+  const path = `${policy.recordDirectory}/${filename}`;
+  const content = template
+    .replaceAll("IMP-0000", identifier)
+    .replaceAll("<descriptive title>", title)
+    .replaceAll("<architectural area>", options.area)
+    .replaceAll(
+      "<feature|fix|refactor|performance|documentation|dependency|tooling|governance>",
+      options.type,
+    )
+    .replaceAll("YYYY-MM-DD", new Date().toISOString().slice(0, 10));
+  const entry = `- [${identifier} — ${title}](${path}): Planned: ${options.summary.trim()}`;
+  return { path, content, entry };
+}
+
+/**
+ * Inserts one planning entry under its Keep a Changelog category.
+ *
+ * @remarks
+ * The existing changelog is preserved and only the active Unreleased section
+ * is modified.
+ *
+ * @param changelog - Existing frontend changelog.
+ *
+ * @param category - Standard changelog category.
+ *
+ * @param entry - Record-linked planning entry.
+ *
+ * @returns Updated changelog.
+ *
+ * @throws {Error} When the Unreleased section is absent.
+ *
+ */
+function insertChangelogEntry(changelog, category, entry) {
+  const lines = changelog.split(/\r?\n/);
+  const insertion = findCategoryInsertionPoint(lines, category);
+  if (insertion.categoryIndex < 0) {
+    lines.splice(insertion.index, 0, "", `### ${category}`, "", entry);
+  } else {
+    lines.splice(insertion.index, 0, "", entry);
+  }
+  return `${lines.join("\n").replace(/\n+$/, "")}\n`;
+}
+
+/**
+ * Finds where a new implementation entry belongs within Unreleased.
+ *
+ * @remarks
+ * Existing categories receive entries after their heading; absent categories
+ * are inserted at the beginning of the Unreleased section.
+ *
+ * @param lines - Changelog lines.
+ *
+ * @param category - Destination release category.
+ *
+ * @returns Insertion index and matching category index, if present.
+ *
+ * @throws {Error} When the Unreleased section is absent.
+ *
+ */
+function findCategoryInsertionPoint(lines, category) {
+  const start = lines.indexOf(policy.unreleasedHeading);
+  if (start < 0)
+    throw new Error(
+      `${policy.changelog} must contain ${policy.unreleasedHeading}.`,
+    );
+  const end = lines.findIndex(
+    (line, index) => index > start && line.startsWith("## "),
+  );
+  const sectionEnd = end < 0 ? lines.length : end;
+  const categoryIndex = lines.findIndex(
+    (line, index) =>
+      index > start && index < sectionEnd && line === `### ${category}`,
+  );
+  return {
+    index: categoryIndex < 0 ? start + 1 : categoryIndex + 1,
+    categoryIndex,
+  };
+}
+
+/**
+ * Reads a required frontend file through TypeScript's filesystem abstraction.
+ *
+ * @remarks
+ * This helper reports missing files explicitly and prevents silent fallbacks.
+ *
+ * @param filePath - Workspace-relative path to read.
+ *
+ * @returns Complete file content.
+ *
+ * @throws {Error} When the required file cannot be read.
+ *
+ */
+function readWorkspaceFile(filePath) {
+  const content = ts.sys.readFile(resolve(policy.workspaceRoot, filePath));
+  if (content === undefined)
+    throw new Error(`Could not read required file ${filePath}.`);
+  return content;
+}
+
+/**
+ * Parses named command options without evaluating shell expressions.
+ *
+ * @remarks
+ * Each `--key` must be followed by exactly one value.
+ *
+ * @param args - Command arguments after the subcommand.
+ *
+ * @returns Options keyed by their lowercase flag names.
+ *
+ * @throws {Error} When an option is malformed.
+ *
+ */
+function parseOptions(args) {
+  const options = {};
+  for (let index = 0; index < args.length; index += 2) {
+    if (!args[index]?.startsWith("--") || !args[index + 1]) {
+      throw new Error(`Expected a value after ${args[index] ?? "option"}.`);
+    }
+    options[args[index].slice(2)] = args[index + 1];
+  }
+  return options;
+}
+
+/**
+ * Normalizes a YAML date into an ISO calendar date.
+ *
+ * @remarks
+ * Round-tripping prevents values such as February 31 from being accepted.
+ *
+ * @param value - Parsed YAML date value.
+ *
+ * @returns ISO date string, or undefined for invalid input.
+ *
+ */
+function toCalendarDate(value) {
+  const text = value instanceof Date ? value.toISOString().slice(0, 10) : value;
+  if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text))
+    return undefined;
+  const date = new Date(`${text}T00:00:00.000Z`);
+  if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== text)
+    return undefined;
+  return text;
+}
+
+/**
+ * Checks a lowercase kebab-case architectural slug without nested quantifiers.
+ *
+ * @remarks
+ * The function rejects empty, repeated, leading, and trailing separators.
+ *
+ * @param value - Candidate area or filename slug.
+ *
+ * @returns Whether the value is a valid kebab-case slug.
+ *
+ */
+function isKebabSlug(value) {
+  return (
+    typeof value === "string" &&
+    /^[a-z0-9-]+$/.test(value) &&
+    !value.startsWith("-") &&
+    !value.endsWith("-") &&
+    !value.includes("--")
+  );
+}
+
+/**
+ * Converts a user-authored title into a filesystem-safe descriptive slug.
+ *
+ * @remarks
+ * The generated filename contains only lowercase ASCII letters, digits, and
+ * single hyphen separators.
+ *
+ * @param title - Implementation title.
+ *
+ * @returns Kebab-case title slug.
+ *
+ */
+function toSlug(title) {
+  return title
+    .normalize("NFKD")
+    .replaceAll(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
+}
+
+/**
+ * Prints findings and sets a failing process status when validation fails.
+ *
+ * @remarks
+ * All diagnostics go to stderr so CI logs preserve a clear distinction between
+ * success and actionable failures.
+ *
+ * @param findings - Governance diagnostics.
+ *
+ * @returns No value.
+ *
+ */
+function report(findings) {
+  if (findings.length) {
+    for (const finding of findings) process.stderr.write(`- ${finding}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  process.stdout.write("Implementation traceability checks passed.\n");
+}
+
+/**
+ * Runs one governance command requested by pnpm, Husky, or GitHub Actions.
+ *
+ * @remarks
+ * Static validation reads the worktree; staged and commit checks read Git
+ * objects so unstaged files cannot be mistaken for committed content.
+ *
+ * @param arguments_ - Command-line arguments, defaulting to the process arguments.
+ *
+ * @returns Resolves when the command succeeds.
+ *
+ * @throws {Error} When required arguments, files, Git operations, or validation fail.
+ *
+ */
+export async function main(arguments_ = process.argv.slice(2)) {
+  const [command, ...rawArguments] = arguments_;
+  const args = rawArguments[0] === "--" ? rawArguments.slice(1) : rawArguments;
+  switch (command) {
+    case "validate":
+      return validateCommand(args);
+    case "commit":
+      return validateCommitMessageFile(args);
+    case "range":
+      return validateRangeCommand(args);
+    case "push-range":
+      return validatePushRangeCommand(args);
+    case "new":
+      return createRecord(parseOptions(args));
+    default:
+      throw new Error(
+        "Commands: validate [--staged], commit <message-file>, range <base> <head>, push-range <remote>, new --title ...",
+      );
+  }
+}
+
+/**
+ * Runs worktree or staged-snapshot validation.
+ *
+ * @remarks
+ * Staged mode requires an actual frontend change to prevent empty commits from
+ * passing as traceable work.
+ *
+ * @param args - Validation command arguments.
+ *
+ * @returns No value; reports findings and sets the process exit status.
+ *
+ */
+function validateCommand(args) {
+  const staged = args.includes("--staged");
+  const snapshot = staged
+    ? readStagedDocuments()
+    : { files: readWorktreeDocuments() };
+  const findings = validateImplementationDocuments(snapshot.files);
+  if (staged && snapshot.stagedPaths.size === 0)
+    findings.push("No frontend changes are staged.");
+  report(findings);
+}
+
+/**
+ * Validates a commit range using its base and head object identifiers.
+ *
+ * @remarks
+ * The range validator reads commit snapshots from Git without changing the index.
+ *
+ * @param args - Base and head commit identifiers.
+ *
+ * @returns Resolves after reporting traceability findings.
+ *
+ * @throws {Error} When either commit identifier is missing.
+ *
+ */
+async function validateRangeCommand(args) {
+  const [base, head] = args;
+  if (!base || !head)
+    throw new Error(
+      "Usage: implementation:validate range <base-sha> <head-sha>",
+    );
+  report(await validateCommitRange(base, head));
+}
+
+/**
+ * Validates branch updates read from Git's pre-push protocol.
+ *
+ * @remarks
+ * The remote name is required to compare local commits against the matching
+ * remote-tracking history.
+ *
+ * @param args - Push-range command arguments.
+ *
+ * @returns Resolves after reporting traceability findings.
+ *
+ * @throws {Error} When a remote name is missing.
+ *
+ */
+async function validatePushRangeCommand(args) {
+  const remoteName = args[0];
+  if (!remoteName)
+    throw new Error("Usage: implementation:validate push-range <remote-name>");
+  report(await validatePushUpdates(readFileSync(0, "utf8"), remoteName));
+}
+
+/**
+ * Validates the commit message file against staged governance documents.
+ *
+ * @remarks
+ * The message path is resolved from the caller's current directory; the hook
+ * passes an absolute path after changing into the frontend workspace.
+ *
+ * @param args - Hook arguments containing the message-file path.
+ *
+ * @returns No value; reports validation findings.
+ *
+ * @throws {Error} When the message file or Git index cannot be read.
+ *
+ */
+async function validateCommitMessageFile(args) {
+  const messagePath = args.find((argument) => !argument.startsWith("--"));
+  if (!messagePath)
+    throw new Error("Usage: implementation:commit <message-file>");
+  const message = ts.sys.readFile(resolve(process.cwd(), messagePath));
+  if (message === undefined)
+    throw new Error(`Could not read commit message ${messagePath}.`);
+  const snapshot = readStagedDocuments();
+  const findings = validateImplementationDocuments(snapshot.files);
+  findings.push(
+    ...validateCommitTraceability({
+      message,
+      trailers: parseTrailers(message),
+      stagedPaths: snapshot.stagedPaths,
+      records: readRecords(snapshot.files, []),
+    }),
+  );
+  return report(findings);
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
+  main().catch((error) => {
+    process.stderr.write(`${error.message}\n`);
+    process.exitCode = 1;
+  });
+}

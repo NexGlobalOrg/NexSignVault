@@ -24,6 +24,9 @@ affected_versions: []
 Complete the NexSignVault product modules through contract-first HTTP adapters,
 realistic mock infrastructure and reusable Nex UI components.
 
+The frontend workspace tooling, package scripts, lint configuration and local
+Nex UI artifacts are part of the implementation snapshot and quality baseline.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,

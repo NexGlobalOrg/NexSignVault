@@ -1,0 +1,74 @@
+---
+name: quality-gate-integrity
+description: Diagnose and fix NexSignVault quality findings without suppressing or weakening validation.
+---
+
+# Quality-gate integrity
+
+## When to activate
+
+Use this workflow whenever ESLint, TypeScript, tests, coverage, dependency
+analysis, duplication detection, security checks, contracts, documentation, or
+architecture validation reports a finding.
+
+## Implementation workflow
+
+1. Re-run the exact failing command and capture the full diagnostic.
+2. Read the finding's source, callers, owning package, tests, configuration,
+   and applicable root-to-target `AGENTS.md` chain.
+3. Determine whether the cause is an implementation defect, stale code, a
+   missing test, incorrect tool configuration, or a genuine incompatibility.
+4. Fix the root cause while preserving behavior and package boundaries. Do not
+   hide a finding with comments, ignore patterns, excluded files, skipped
+   tests, synthetic references, lowered thresholds, optional commands, or
+   disabled rules.
+   Never use `.gitignore` to hide source, tests, or quality-gate artifacts.
+5. Permit only JSDoc/TSDoc source comments. Enforce this with the NexSignVault ESLint
+   rule and the independent source-token integrity check, including files
+   excluded from ESLint; strings and templates are not comments.
+6. Add a focused regression test when behavior or an enforcement mechanism
+   changes. For custom ESLint rules, cover valid and invalid cases with
+   RuleTester.
+7. Update applicable `AGENTS.md` files, skills, canonical documentation, and
+   Graphify whenever policy or dependency relationships change. When
+   instruction boundaries change, update `agents.config.json`, its governance
+   tests, and `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md`.
+8. For record, changelog, hook, Commitlint, or CI range findings, follow
+   [implementation traceability](../implementation-traceability/SKILL.md) and
+   verify the precise worktree, index, or commit snapshot required by the gate.
+
+## Validation and remediation
+
+- Run pnpm commands from `frontend/`, the only pnpm workspace.
+- Run the smallest relevant test or check, then rerun the original failing
+  command.
+- Use `pnpm lint:architecture`, `pnpm lint:duplicates`, and
+  `pnpm lint:dead-code` for their respective boundaries; do not treat one as a
+  substitute for another.
+- Run `pnpm agents:check` and `pnpm skills:check`. `pnpm quality` is the
+  canonical unit-test-only quality gate and must enforce the configured
+  coverage thresholds; do not treat browser suites as a prerequisite.
+- The quality-integrity gate checks root ownership from physical filesystem
+  entries, including ignored and hidden paths; do not rely on Git-visible files
+  alone when diagnosing workspace-boundary findings.
+- When ignore rules change, verify representative paths with
+  `git check-ignore -v --no-index` and inspect tracked ignored files.
+- For Knip findings, trace actual imports and package entry points. Configure a
+  real source entry point when analysis cannot see a supported public export;
+  never add `ignore*` options or suppression files.
+- For dependency-cruiser, ESLint, or TypeScript configuration problems, consult
+  the installed tool's documentation and preserve all existing requirements.
+- If a legitimate incompatibility cannot be resolved without changing
+  centralized policy, report evidence and request explicit approval. Do not
+  manufacture compliance.
+
+## Boundaries
+
+This skill owns remediation of a concrete quality finding. Use
+[project-compliance-audit](../project-compliance-audit/SKILL.md) for a
+repository-wide requirements audit, and
+[source-code-documentation](../source-code-documentation/SKILL.md) whenever
+source declarations or architectural contracts change.
+
+Canonical policy:
+`docs/engineering/ZERO_VALIDATION_SUPPRESSION.md`.

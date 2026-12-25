@@ -1,0 +1,10 @@
+node_modules
+**/node_modules
+**/dist
+**/coverage
+# pnpm generates this lockfile; preserve its canonical serialization.
+pnpm-lock.yaml
+public/mockServiceWorker.js
+packages/contracts/src/generated/error-codes.generated.ts
+packages/contracts/src/generated/envelopes.generated.ts
+graphify-out
