@@ -27,6 +27,9 @@ realistic mock infrastructure and reusable Nex UI components.
 The frontend workspace tooling, package scripts, lint configuration and local
 Nex UI artifacts are part of the implementation snapshot and quality baseline.
 
+Runtime Zod schemas and workspace package validation support the HTTP boundaries
+for documents, envelopes, templates, contacts and session preferences.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,

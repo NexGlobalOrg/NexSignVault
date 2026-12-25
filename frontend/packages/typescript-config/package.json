@@ -1,0 +1,11 @@
+{
+  "name": "@nexsignvault/typescript-config",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./base.json": "./base.json",
+    "./browser.json": "./browser.json",
+    "./node.json": "./node.json"
+  }
+}

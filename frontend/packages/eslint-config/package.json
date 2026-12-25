@@ -1,0 +1,38 @@
+{
+  "name": "@nexsignvault/eslint-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#configurations/*": "./src/configurations/*.js",
+    "#configuration-scope": "./src/configuration-scope.js"
+  },
+  "exports": {
+    ".": "./index.js"
+  },
+  "dependencies": {
+    "@eslint/js": "9.39.5",
+    "@nexsignvault/eslint-plugin-nexsignvault": "workspace:*",
+    "@typescript-eslint/parser": "8.77.0",
+    "@typescript-eslint/utils": "8.77.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-import-resolver-node": "0.3.9",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import-x": "4.20.4",
+    "eslint-plugin-jsdoc": "65.3.16",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-promise": "7.3.0",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-regexp": "3.3.3",
+    "eslint-plugin-security": "4.2.1",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "eslint-plugin-unicorn": "65.0.0",
+    "globals": "17.15.1",
+    "typescript-eslint": "8.77.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3"
+  }
+}
