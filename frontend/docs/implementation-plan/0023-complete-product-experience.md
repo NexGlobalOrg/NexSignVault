@@ -49,6 +49,9 @@ localized filters, selection and unit-tested presentation flows.
 Dashboard metrics and recent activity use workspace-scoped envelope data,
 while global search uses a dedicated HTTP contract and presentation controls.
 
+Public assets, visual evidence, workspace tests and Graphify reports are
+included in the implementation snapshot for validation and review.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,
