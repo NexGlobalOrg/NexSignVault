@@ -344,6 +344,10 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Restored the shared responsive page container around the document
+library after desktop inspection showed its content touching the app shell.
+Five focused collection tests pass, including the container regression test;
+visual verification of the correction across viewports remains pending.
 2026-12-25: Registered a visual-quality skill for responsive, theme-aware
 interface review and documented its boundaries with architecture, motion and
 mock-backend workflows. Full product visual validation remains open.

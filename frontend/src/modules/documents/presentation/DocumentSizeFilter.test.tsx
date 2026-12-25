@@ -127,6 +127,20 @@ it("includes exact size boundaries in the lower adjacent range", () => {
   expect(matchesDocumentSize(MEDIUM_LIMIT + 1, "")).toBe(true);
 });
 
+it("keeps the document header and collection inside the shared page container", async () => {
+  const documents = createDocumentTestPort();
+  mockServerCollection(documents, [documentFixture]);
+  renderDocumentTestPage(documents);
+  const heading = screen.getByRole("heading", {
+    name: "secondary:documents.title",
+  });
+  const page = heading.closest(".page-content");
+  expect(page).not.toBeNull();
+  expect(page?.contains(await screen.findByText(documentFixture.name))).toBe(
+    true,
+  );
+});
+
 it("combines the size range with search and clears it on workspace change", async () => {
   const documents = createDocumentTestPort();
   const small = { ...documentFixture, name: "small.pdf", size: 100 };

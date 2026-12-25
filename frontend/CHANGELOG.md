@@ -88,6 +88,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The document library now uses the shared responsive page container used by
+  the dashboard and other collections, restoring its shell spacing.
 - Continuing [IMP-0023 — Complete product experience](docs/implementation-plan/0023-complete-product-experience.md): implementation now includes workspace-scoped notification HTTP contracts, mock persistence and mark-read operations, and frontend application/presentation states. Focused tests pass; canonical lint remains open for notification source documentation and decomposition findings.
 
 - [IMP-0023 — Complete product experience](docs/implementation-plan/0023-complete-product-experience.md): In progress: completed the document upload dialog, envelope lifecycle contracts and workspace-scoped mock transitions, plus contract-backed template/contact CRUD and page presentation refactors. The modal contact picker now works by pointer and keyboard after the shared Nex UI layering fix; user identity now comes from the current-session HTTP contract. Workspace switching, account operations, real authentication, and full product verification remain open.

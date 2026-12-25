@@ -605,7 +605,7 @@ export function DocumentsPage(props: DocumentsPageProps) {
   const library = useDocumentLibrary(props.workspaceId, props.documents, query);
   const { t } = useNexSignVaultTranslation();
   return (
-    <>
+    <div className="page-content">
       <PageHeader
         title={t("secondary:documents.title")}
         eyebrow={t("secondary:documents.eyebrow")}
@@ -638,6 +638,6 @@ export function DocumentsPage(props: DocumentsPageProps) {
         sizeRange={controls.sizeRange}
         sortOrder={controls.sortOrder}
       />
-    </>
+    </div>
   );
 }

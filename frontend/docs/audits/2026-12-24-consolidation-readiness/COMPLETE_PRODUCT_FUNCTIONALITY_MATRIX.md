@@ -24,3 +24,7 @@ Mock and persistence implementation remains infrastructure-only. Presentation
 must depend on public ports and HTTP adapters. Unit tests are the only
 authorized automated test strategy; visual and accessibility conclusions
 require manual browser review.
+
+The document library now uses the shared responsive page container. A focused
+unit test verifies composition; visual verification of the correction and
+populated states across viewports remains pending.
