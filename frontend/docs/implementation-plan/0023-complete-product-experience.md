@@ -33,6 +33,9 @@ for documents, envelopes, templates, contacts and session preferences.
 The mock backend package owns IndexedDB persistence, workspace isolation,
 realistic handlers, seed data and controller validation for the product modules.
 
+The application shell now owns session, workspace switching, language
+preferences, navigation, global overlays and shared responsive page CSS.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,
