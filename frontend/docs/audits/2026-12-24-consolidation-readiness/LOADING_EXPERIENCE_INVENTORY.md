@@ -8,8 +8,8 @@ generic primitives without starting these requests. See the
 
 The source review traced the application's `useQuery`, `useMutation`,
 bootstrap initialization, and request adapters to their presentation
-boundaries. The translation engine also exposes an asynchronous language
-change helper, but the inspected application has no UI call site for it.
+boundaries. The profile menu also persists a language change through the
+session port before applying it to the translation engine.
 Nex UI's loading props are consumer-controlled rather than network operations.
 
 | Repository / operation                               | Pending source and presentation                                                                                                                              | Scope, transition, accessibility, and errors                                                                                                                                                               | Evidence and limitations                                                                                                                                                                                             |
@@ -20,7 +20,7 @@ Nex UI's loading props are consumer-controlled rather than network operations.
 | NexSignVault / paused or failed collection and retry | Query pause, error code, and fetching state.                                                                                                                 | Connection message or localized alert appear only on envelope-dependent sections; retry becomes busy while fetching.                                                                                       | `src/app/components/EnvelopeQueryStatus.tsx` and unit tests; a local HTTP fixture demonstrated error-to-empty recovery. Other network conditions remain unverified.                                                  |
 | NexSignVault / global search                         | Input debounce and a workspace-keyed TanStack query; command-search result state is contextual.                                                              | Latest unsettled input hides previous envelope results; request signals are forwarded; failure offers retry.                                                                                               | Unit tests, a 320px manual sample, and local HTTP failure-to-empty recovery cover selected paths. Other races and dimensions remain unverified manually.                                                             |
 | NexSignVault / create draft                          | React Hook Form submission awaits the create mutation and query invalidation.                                                                                | Duplicate submission and dismissal are blocked during validation or the request; errors remain in the form, and success navigates and announces a toast.                                                   | Unit tests and manual samples cover blocked requests and isolated mock success, including pending status, restored focus, and the resulting row. HTTP server success remains unverified.                             |
-| NexSignVault / envelope detail and workspace menu    | Detail uses the selected display model; workspace identity comes from application configuration.                                                             | No detail fetch or runtime workspace-switching request was found in the inspected implementation.                                                                                                          | `src/modules/envelopes/presentation/components/EnvelopeDetailModal.tsx`, `src/app/hooks/use-envelope-state.ts`; do not infer working runtime workspace switching from the menu.                                      |
+| NexSignVault / envelope detail and workspace menu    | Detail uses the selected display model; session data supplies workspace memberships and identity.                                                            | Workspace switching updates the active scope; initial session loading still shows textual profile and workspace fallbacks.                                                                                 | `src/modules/envelopes/presentation/components/EnvelopeDetailModal.tsx`, `src/app/components/AppMenuPopovers.tsx`; shell loading still needs contextual review.                                                      |
 | Nex UI / reusable loading surfaces                   | Consumer-supplied state drives skeletons, table busy state, buttons, spinners, progress, and motion preferences.                                             | The package does not own application requests; skeleton geometry is decorative and structured regions supply accessible labels.                                                                            | `src/components/feedback/`, `src/components/data-display/`, and `src/motion/motion.css`; manual theme, responsive, and motion matrices remain open.                                                                  |
 
 The mock service applies latency at its boundary, not in presentation code.
@@ -41,6 +41,10 @@ successful result from an unavailable result, retains same-query data during
 refresh, and cancels superseded list requests. Unit tests cover busy semantics,
 filter and workspace changes, delayed responses, success and failures. Card
 geometry and transitions still require manual theme and viewport inspection.
+Their query cache retains at most 20 scopes. A later request supersedes an
+earlier one, including manually triggered refreshes; a refresh started by an
+obsolete scope cannot alter the active scope. Unit tests cover these races and
+cache eviction.
 
 The local Nex UI 0.9.3 skeleton, table and multi-select statuses are outside
 their busy regions, and standalone loading messages do not mark themselves

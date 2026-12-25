@@ -7,6 +7,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Bounded the template/contact query cache and isolated concurrent refreshes
+  so obsolete requests cannot overwrite newer results or loading states.
 - PDF preview retrieval and rendering use a document-shaped skeleton until
   the page is available.
 - Established skeleton-loading-first requirements for new asynchronous

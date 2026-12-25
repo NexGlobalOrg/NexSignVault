@@ -344,6 +344,11 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Bounded the scoped collection cache and prevented older manual
+refreshes from updating newer query states. Focused tests cover concurrent
+requests and eviction. Full NexSignVault and Nex UI quality gates pass.
+Bootstrap and shell loading, policy enforcement and visual verification
+remain open.
 2026-12-25: Added a document-shaped skeleton during PDF content retrieval and
 page rendering. Seven focused preview tests pass; visual fidelity, layout
 stability and transitions remain unverified.
