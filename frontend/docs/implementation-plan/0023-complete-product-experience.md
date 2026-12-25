@@ -344,6 +344,8 @@ support for send/cancel without a corresponding existing route requirement.
 
 ## 36. Implementation Progress
 
+2026-12-25: Corrected skill catalog formatting identified by the canonical
+format gate. The complete quality pipeline is being rerun.
 2026-12-25: Removed arbitrary breadcrumb width caps while preserving flex
 shrink and the compact mobile navigation layout. Stylelint and six focused
 navigation tests pass; visual verification remains pending.

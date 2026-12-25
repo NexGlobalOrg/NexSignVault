@@ -83,6 +83,8 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Corrected formatting in the visual-quality skill catalog and activation
+  matrix.
 - Breadcrumbs use available top-bar space instead of fixed width caps.
 - The document library now uses the shared responsive page container used by
   the dashboard and other collections, restoring its shell spacing.
