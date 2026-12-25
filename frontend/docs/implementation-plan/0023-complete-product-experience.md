@@ -40,6 +40,9 @@ The document library implementation includes server-side pagination, localized
 search, size filtering, sorting, upload, preview, rename, copy, download,
 deletion and contextual asynchronous states.
 
+Envelope listing, filtering, sorting, pagination and lifecycle operations are
+implemented through workspace-scoped HTTP contracts and mock infrastructure.
+
 ## 2. Background and Context
 
 The repository has partial implementations for documents, envelopes,
