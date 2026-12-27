@@ -126,6 +126,14 @@ const unregisteredRootPolicyEntryName = ".unregistered-policy";
  */
 const flowgraphDirectoryName = ".flowgraph";
 /**
+ * Required root ignore pattern for local FlowGraph runtime state.
+ *
+ * @remarks
+ * Runtime state must stay ignored and must not be committed to the repository.
+ *
+ */
+const flowgraphStateIgnorePattern = "/.flowgraph/state/";
+/**
  * Runs a callback with an isolated filesystem representation of the repository
  * root and frontend workspace.
  *
@@ -1510,6 +1518,7 @@ describe("repository hygiene policy", () => {
     "*.key",
     "*.pem",
     ".DS_Store",
+    flowgraphStateIgnorePattern,
     "**/graphify-out/cache/",
     "**/graphify-out/.graphify_build_state.json",
     "**/graphify-out/.graphify_partition_cache.json",
@@ -1532,13 +1541,15 @@ describe("repository hygiene policy", () => {
     ).toEqual([]);
   });
 
-  it("accepts the FlowGraph runtime state exclusion", () => {
-    expect(
-      inspectRepositoryHygiene({
-        gitIgnore: `${validIgnore}\n/.flowgraph/state/`,
-        trackedPaths: [],
-      }),
-    ).toEqual([]);
+  it("requires the FlowGraph runtime state exclusion", () => {
+    const findings = inspectRepositoryHygiene({
+      gitIgnore: validIgnore.replace(`${flowgraphStateIgnorePattern}\n`, ""),
+      trackedPaths: [],
+    });
+
+    expect(findings.map((finding) => finding.message)).toContain(
+      `Root .gitignore must retain required hygiene pattern: ${flowgraphStateIgnorePattern}`,
+    );
   });
 
   it("reports missing required and broad forbidden ignore rules", () => {

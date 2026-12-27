@@ -25,10 +25,10 @@ as the implementation node.
 | Workflow             | Purpose                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------- |
 | `feature-delivery`   | Full lifecycle: preparation, implementation, quality, parallel reviews, delivery, merge, post-merge. |
-| `bug-fix`            | Composed wrapper for the shared delivery lifecycle (reproduction-first preparation).                 |
-| `refactoring`        | Composed wrapper for behavior-preserving delivery.                                                   |
-| `documentation`      | Composed wrapper for documentation-only delivery.                                                    |
-| `dependency-update`  | Composed wrapper for dependency and vendor consumption updates.                                      |
+| `bug-fix`            | Composed wrapper that runs the shared delivery lifecycle for bug fixes.                              |
+| `refactoring`        | Composed wrapper that runs the shared delivery lifecycle for refactoring.                            |
+| `documentation`      | Composed wrapper that runs the shared delivery lifecycle for documentation changes.                  |
+| `dependency-update`  | Composed wrapper that runs the shared delivery lifecycle for dependency updates.                     |
 | `code-review`        | Read-only independent review of the current pull request or branch diff.                             |
 | `repository-audit`   | Read-only quality, architecture, and security audit with evidence.                                   |
 | `quality-validation` | Canonical quality gates only; also called by `feature-delivery`.                                     |

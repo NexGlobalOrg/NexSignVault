@@ -403,6 +403,7 @@ const requiredRepositoryIgnorePatterns = [
   "*.key",
   "*.pem",
   ".DS_Store",
+  "/.flowgraph/state/",
   "**/graphify-out/cache/",
   "**/graphify-out/.graphify_build_state.json",
   "**/graphify-out/.graphify_partition_cache.json",

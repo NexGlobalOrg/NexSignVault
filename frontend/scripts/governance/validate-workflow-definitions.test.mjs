@@ -72,6 +72,20 @@ describe("FlowGraph workflow validation", () => {
     expect(await inspectWorkflowDefinitions()).toEqual([]);
   });
 
+  it("resolves default paths independently of the working directory", async () => {
+    const originalDirectory = process.cwd();
+    const directory = mkdtempSync(
+      join(tmpdir(), "nexsignvault-flowgraph-cwd-"),
+    );
+    try {
+      process.chdir(directory);
+      expect(await inspectWorkflowDefinitions()).toEqual([]);
+    } finally {
+      process.chdir(originalDirectory);
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
   it("accepts a valid workflow fixture", async () => {
     const findings = await validateFixtures({
       "valid-workflow.yaml": validWorkflow,

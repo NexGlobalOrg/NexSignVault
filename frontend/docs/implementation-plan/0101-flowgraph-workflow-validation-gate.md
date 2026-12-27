@@ -77,9 +77,10 @@ dependency; `pnpm quality` passes; `QUALITY_GATES.md`, `WORKFLOW_AUTOMATION.md`,
 ## 9. Existing Implementation Analysis
 
 `pnpm lint` runs `lint:governance`, ESLint, Stylelint, agents/skills checks,
-design checks, architecture, duplicates, and dead-code checks. `scripts/governance/validate-workflow-policy.mjs` (the
-GitHub Actions policy check) follows the governance validator pattern with a
-colocated test. FlowGraph 2.0.1's `dist/cli.js` accepts `--project DIR list
+design checks, architecture, duplicates, and dead-code checks.
+`scripts/governance/validate-quality-integrity.mjs` includes the GitHub Actions
+workflow policy checks with a colocated test, following the governance validator
+pattern. FlowGraph 2.0.1's `dist/cli.js` accepts `--project DIR list
 --json` and `flowgraph validate WORKFLOW_ID`, exiting nonzero on invalid definitions and
 reporting `yaml_parse`, `unrecognized_keys`, `invalid_target`,
 `invalid_workflow_reference`, and `recursive_workflow` diagnostics.
@@ -175,8 +176,9 @@ None.
 
 ## 26. Error Handling
 
-Missing binary, non-JSON output, empty workflow discovery, and invalid
-workflows all produce actionable findings and a nonzero exit.
+Missing binary, timeout, oversized or non-JSON output, empty workflow
+discovery, and invalid workflows all produce actionable findings and a nonzero
+exit.
 
 ## 27. Edge Cases
 
@@ -192,14 +194,15 @@ message.
 
 ## 29. Actual Unit Test Results
 
-`scripts/governance/validate-workflow-definitions.test.mjs` passed 14 tests:
-the repository workflows are valid, a valid fixture passes, malformed YAML,
-unknown schema keys, unresolved route targets, invalid workflow references, and
-recursive calls each fail with the FlowGraph validator's own message, and
-missing binaries, failing processes, non-JSON output, empty discovery,
-oversized verdict lists, missing error details, and both reporting outcomes are
-covered. `pnpm quality` ran the 106 web test files with 667 tests, and the
-four workspace package suites passed as well.
+`scripts/governance/validate-workflow-definitions.test.mjs` passed 15 tests:
+the repository workflows are valid, default paths resolve independently of the
+working directory, a valid fixture passes, malformed YAML, unknown schema keys,
+unresolved route targets, invalid workflow references, and recursive calls each
+fail with the FlowGraph validator's own message, and missing binaries, failing
+processes, non-JSON output, empty discovery, oversized verdict lists, missing
+error details, and both reporting outcomes are covered. `pnpm quality` ran the
+106 web test files with 668 tests, and the four workspace package suites passed
+as well.
 
 ## 30. Quality Gate Results
 
@@ -208,7 +211,7 @@ wrapper (`FlowGraph workflow definitions passed structural validation`), along
 with implementation governance, quality integrity, ESLint, Stylelint, agents
 and skills, design governance, architecture, duplicates, and dead code;
 no-suppression checks, formatting, typecheck, unit tests and coverage (92.99%
-statements, 85.3% branches, 94.68% functions, 93.53% lines), the production
+statements, 85.3% branches, 94.68% functions, 93.54% lines), the production
 build, and mock-isolation verification passed.
 
 The wrapper also passed with an empty `HOME`, no OpenCode environment
@@ -239,11 +242,11 @@ adapter and is verified locally.
 
 ## 35. Implementation Deviations
 
-The implementing session had no Git mutation authorization, so the planned
-single-record commit was consolidated with IMP-0100: the lint gate validates
-the workflows that IMP-0100 adds. Git delivery runs through the repository
-`feature-delivery` workflow as one Conventional Commit and one pull request
-whose final paragraph carries the `Implementation: IMP-0100` and
+The initial implementation session had no Git mutation authorization, so the
+planned single-record commit was consolidated with IMP-0100: the lint gate
+validates the workflows that IMP-0100 adds. Git delivery runs through the
+repository `feature-delivery` workflow in Conventional Commits and one pull
+request whose final paragraph carries the `Implementation: IMP-0100` and
 `Implementation: IMP-0101` trailers.
 
 ## 36. Implementation Progress
@@ -252,7 +255,11 @@ whose final paragraph carries the `Implementation: IMP-0100` and
 an exact development dependency (package-provided skills denied), the
 governance wrapper and its fixture tests were created, `pnpm lint` and
 `lint:incremental` run the gate, and docs, `AGENTS.md`, and the
-quality-gate skill were updated; `pnpm quality` passed.
+quality-gate skill were updated. Review follow-up made default paths resolve
+from the script location, bounded CLI execution time and output, combined the
+changelog headings, corrected the existing-implementation reference and record
+numbering, and added the cwd-independence test; `pnpm quality` passed with 668
+web tests.
 
 ## 37. Related Resources
 
@@ -262,8 +269,8 @@ quality-gate skill were updated; `pnpm quality` passed.
 ## 38. Final Outcome
 
 `make lint`, `pnpm lint`, and `pnpm quality` now fail on invalid `.flowgraph`
-definitions using FlowGraph's official standalone validator, with fourteen
-fixture tests and reproducible, offline-capable local and CI behaviour.
+definitions using FlowGraph's official standalone validator, with fifteen
+validator tests and reproducible, offline-capable local and CI behaviour.
 
 ## 39. Validation Plan
 
@@ -277,9 +284,15 @@ fixture tests and reproducible, offline-capable local and CI behaviour.
 
 ## 40. Mandatory Implementation Workflow
 
-1. Read applicable AGENTS.md files and skills. 2. Create and validate this
-   record and the changelog entry. 3. Implement the wrapper and wire lint. 4. Add
-   focused unit tests. 5. Apply relevant skills. 6. Run lint. 7. Run tests via
-   `pnpm quality`. 8. Type checking runs in `pnpm quality`. 9. Run `pnpm quality`.
-2. Correct findings at the root cause. 11. Record actual results. 12. Create
-   the atomic commit when Git mutation is authorized.
+1. Read applicable AGENTS.md files and skills.
+2. Create and validate this record and its changelog entry.
+3. Implement the wrapper and wire it into lint.
+4. Add focused unit tests.
+5. Apply relevant skills.
+6. Run lint and governance validations.
+7. Run tests through `pnpm quality`.
+8. Run type checking through `pnpm quality`.
+9. Run coverage and build verification through `pnpm quality`.
+10. Correct findings at the root cause.
+11. Record actual results in this record and the changelog.
+12. Create atomic Conventional Commits when Git delivery is authorized.

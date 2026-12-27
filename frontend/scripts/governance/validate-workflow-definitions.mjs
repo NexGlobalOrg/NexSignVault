@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import process from "node:process";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 import { HARD_LIMITS } from "@alvarolorentedev/opencode-flowgraph/core";
@@ -17,6 +17,16 @@ import { HARD_LIMITS } from "@alvarolorentedev/opencode-flowgraph/core";
 const execFileAsync = promisify(execFile);
 
 /**
+ * Directory containing this governance script.
+ *
+ * @remarks
+ * Default paths resolve from the script location rather than `process.cwd()` so
+ * the validator behaves identically from the frontend workspace or root.
+ *
+ */
+const scriptDirectory = dirname(fileURLToPath(import.meta.url));
+
+/**
  * Repository root that owns the project-local FlowGraph definitions.
  *
  * @remarks
@@ -24,7 +34,7 @@ const execFileAsync = promisify(execFile);
  * definitions live in the monorepo-root `.flowgraph/` directory.
  *
  */
-const defaultProjectDirectory = resolve(process.cwd(), "..");
+const defaultProjectDirectory = resolve(scriptDirectory, "../../..");
 
 /**
  * FlowGraph CLI binary installed by the pinned frontend development dependency.
@@ -34,7 +44,29 @@ const defaultProjectDirectory = resolve(process.cwd(), "..");
  * configuration.
  *
  */
-const defaultBinaryPath = resolve(process.cwd(), "node_modules/.bin/flowgraph");
+const defaultBinaryPath = resolve(
+  scriptDirectory,
+  "../../node_modules/.bin/flowgraph",
+);
+
+/**
+ * Maximum wall-clock time allowed for one FlowGraph CLI validation run.
+ *
+ * @remarks
+ * A hung child process is reported as a validation failure instead of blocking
+ * the quality gate indefinitely.
+ *
+ */
+const validationTimeoutMilliseconds = 30_000;
+
+/**
+ * Maximum stdout buffer accepted from the FlowGraph CLI validation run.
+ *
+ * @remarks
+ * Workflow verdict payloads are small; an oversized payload fails visibly.
+ *
+ */
+const validationOutputLimitBytes = 1024 * 1024;
 
 /**
  * Reports whether a parsed CLI payload exposes a workflow verdict list.
@@ -132,7 +164,11 @@ export async function inspectWorkflowDefinitions({
     const result = await execFileAsync(
       binaryPath,
       ["--project", projectDirectory, "list", "--json"],
-      { cwd: process.cwd() },
+      {
+        cwd: process.cwd(),
+        timeout: validationTimeoutMilliseconds,
+        maxBuffer: validationOutputLimitBytes,
+      },
     );
     stdout = result.stdout;
   } catch (error) {

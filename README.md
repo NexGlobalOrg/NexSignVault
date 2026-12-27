@@ -198,6 +198,7 @@ future external service using MSW and Dexie.
 
 ```text
 .
+├── .flowgraph/                 # Project-local OpenCode FlowGraph workflow definitions
 ├── contracts/                  # Canonical OpenAPI specification and error catalog
 ├── frontend/
 │   ├── docs/                   # Architecture, UX, engineering, audits, screenshots

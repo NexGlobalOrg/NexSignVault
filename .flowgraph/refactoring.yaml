@@ -1,6 +1,6 @@
 version: 1
 name: refactoring
-description: "Refactoring delivery with behavior preservation, then the shared NexSignVault feature-delivery lifecycle."
+description: "Composed wrapper that runs the shared NexSignVault feature-delivery lifecycle for refactoring."
 
 entry: delivery
 

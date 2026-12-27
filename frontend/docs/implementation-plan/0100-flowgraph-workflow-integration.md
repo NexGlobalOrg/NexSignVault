@@ -132,7 +132,8 @@ Workflow files use only supported schema fields (`version`, `name`,
 
 ## 17. Affected Files and Modules
 
-`.flowgraph/*.yaml`, `.gitignore`, `AGENTS.md`,
+`.flowgraph/*.yaml`, `.gitignore`, `AGENTS.md`, `README.md`,
+`frontend/docs/architecture/ARCHITECTURE_COMPLIANCE.md`,
 `frontend/docs/engineering/REPOSITORY_HYGIENE.md`,
 `frontend/docs/engineering/WORKFLOW_AUTOMATION.md`,
 `frontend/scripts/governance/validate-quality-integrity.mjs`,
@@ -193,7 +194,7 @@ documents and link validators cover the new documentation.
 
 ## 29. Actual Unit Test Results
 
-Final `pnpm quality` ran 106 web test files and 667 web tests (including the
+Final `pnpm quality` ran 106 web test files and 668 web tests (including the
 FlowGraph workflow validation suite added by IMP-0101), plus the workspace
 package suites. The quality-integrity tests cover the `.flowgraph/` root entry,
 the `frontend/.flowgraph/` duplication rejection, and the runtime-state ignore
@@ -206,7 +207,7 @@ constants in the validator and its test.
 lint (governance, ESLint, Stylelint, FlowGraph workflow validation,
 agents/skills, design, architecture, duplicates, dead code), typecheck,
 formatting, unit tests and coverage (92.99% statements, 85.3% branches, 94.68%
-functions, 93.53% lines), contract generation, production build, and mock
+functions, 93.54% lines), contract generation, production build, and mock
 isolation all passed with thresholds unchanged.
 
 FlowGraph native validation for the NexSignVault project location reported 9
@@ -235,11 +236,11 @@ concurrent runs in one checkout; run one write workflow per checkout.
 
 ## 35. Implementation Deviations
 
-The implementing session had no Git mutation authorization, so the planned
-single-record commit was consolidated with IMP-0101: the lint validation gate
-depends on the workflows added here. Git delivery runs through the repository
-`feature-delivery` workflow as one Conventional Commit and one pull request
-whose final paragraph carries the `Implementation: IMP-0100` and
+The initial implementation session had no Git mutation authorization, so the
+planned single-record commit was consolidated with IMP-0101: the lint
+validation gate depends on the workflows added here. Git delivery runs through
+the repository `feature-delivery` workflow in Conventional Commits and one
+pull request whose final paragraph carries the `Implementation: IMP-0100` and
 `Implementation: IMP-0101` trailers.
 
 ## 36. Implementation Progress
@@ -247,8 +248,12 @@ whose final paragraph carries the `Implementation: IMP-0100` and
 2026-12-27: Plan created and validated; nine workflows, the root allowlist
 and duplicate-tooling rule with tests, the ignore rule, the hygiene and
 workflow-automation documentation, and the `AGENTS.md` update were added;
-FlowGraph native validation confirmed all workflows and resolved agents;
-final `make quality` passed with 667 web tests and 92.99% statement coverage.
+FlowGraph native validation confirmed all workflows and resolved agents.
+Review follow-up made the `.flowgraph/state/` ignore rule a required hygiene
+pattern with a negative test, aligned wrapper descriptions with the shared
+lifecycle, and recorded `.flowgraph/` in the root architecture and README
+inventories. Final `make quality` passed with 668 web tests and 92.99%
+statement coverage.
 
 ## 37. Related Resources
 
@@ -277,10 +282,15 @@ pnpm commands are unchanged and `pnpm quality` passes.
 
 ## 40. Mandatory Implementation Workflow
 
-1. Read applicable AGENTS.md files and skills. 2. Create and validate this
-   record and its changelog entry. 3. Implement workflows, validator, and docs.
-2. Add focused validator tests. 5. Execute applicable skills. 6. Run lint and
-   governance validations. 7. Run affected tests through `pnpm quality`. 8. Type
-   checking runs in `pnpm quality`. 9. Build and contract checks run in `pnpm
-quality`. 10. Correct findings at the root cause. 11. Record actual results.
-3. Create the atomic commit when Git mutation is authorized.
+1. Read applicable AGENTS.md files and skills.
+2. Create and validate this record and its changelog entry.
+3. Implement the workflows, validator, and documentation.
+4. Add focused unit tests.
+5. Execute applicable skills.
+6. Run lint and governance validations.
+7. Run affected tests through `pnpm quality`.
+8. Run type checking through `pnpm quality`.
+9. Run build and contract checks through `pnpm quality`.
+10. Correct findings at the root cause.
+11. Record actual results in this record and the changelog.
+12. Create atomic Conventional Commits when Git delivery is authorized.
