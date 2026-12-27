@@ -68,7 +68,7 @@ From the repository root, the equivalent commands are `make install` and
 ## Nex UI distribution status
 
 The frontend consumes Nex UI through its public package exports and follows
-the [package release consumption skill](.github/skills/package-release-consumption/SKILL.md).
+the [package release consumption skill](../.github/skills/repository-release-validation/SKILL.md).
 The current `@nex-ui/react` dependency and `frontend/vendor/` archive baseline
 are legacy migration-blocked exceptions while official GitHub Packages
 publication and IMP-0052 migration are pending; the frozen baseline identifies
@@ -83,10 +83,10 @@ persisted envelope records within the selected workspace and offers the
 application's real navigable pages; it does not index demonstration-only
 document, template, or contact rows.
 
-Frontend documentation and implementation workflows are scoped to `docs/` and
-`.github/` in this workspace. Frontend-specific Copilot custom agents and
-skills remain under `.github/`; repository-wide GitHub automation is at the
-monorepo root.
+Frontend documentation and implementation workflows are scoped to `docs/` in
+this workspace. All GitHub-specific configuration, including workflows,
+instructions, custom agents, and skills, lives in the repository-root
+`.github/` directory.
 
 ## Prototype scope
 

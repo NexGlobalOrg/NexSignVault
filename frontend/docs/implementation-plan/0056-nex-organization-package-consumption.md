@@ -277,7 +277,7 @@ None; stopped at target organization/package blocker.
 - [Nex UI package migration record](../../../../nex-ui/docs/implementation-plan/0063-nex-organization-package-migration.md)
 - [IMP-0052 published dependency migration](0052-published-github-packages-nex-ui-dependency.md)
 - [IMP-0054 package release consumption governance](0054-package-release-consumption-governance.md)
-- [Package release consumption skill](../../.github/skills/package-release-consumption/SKILL.md)
+- [Package release consumption skill](../../../.github/skills/repository-release-validation/SKILL.md)
 - [CHANGELOG](../../CHANGELOG.md)
 
 ## 38. Final Outcome

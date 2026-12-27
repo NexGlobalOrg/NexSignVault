@@ -188,7 +188,7 @@ targets, mobile reflow, and business logic.
 ## 17. Affected Files and Modules
 
 - `src/styles.css`
-- `docs/ux/GUIDELINES.md`, `.github/skills/visual-quality/SKILL.md`
+- `docs/ux/GUIDELINES.md`, `.github/skills/frontend-accessibility/SKILL.md`
 - possible focused tests for layout class/structure
 - `vendor/gabrielalmeidaflores-nex-ui-0.12.0.tgz`, `pnpm-lock.yaml`
 - record/changelog
@@ -311,7 +311,7 @@ headless session.
 - [Nex UI density record](../../../../nex-ui/docs/implementation-plan/0032-density-whitespace-balance.md)
 - [NexSignVault typography record](./0038-typography-hierarchy.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

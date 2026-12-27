@@ -27,11 +27,14 @@ rules.
   its own branch, commits, PR, review, CI, merge, and post-merge governance.
 - `frontend/` is the only current JavaScript/TypeScript workspace and owns its
   manifests, lockfile, dependencies, ESLint and TypeScript configuration,
-  application code, docs, agents, and skills.
+  application code, packages, and frontend documentation.
+- Root `.github/` owns repository-wide GitHub configuration, including CI
+  workflows, Copilot instructions, custom agent profiles, and skills.
 - Root `contracts/` contains canonical language-independent API sources.
   Generated TypeScript belongs in `frontend/packages/contracts/`.
-- Keep NexSignVault docs and skills under `frontend/`. Do not create a
-  `backend/` directory until backend work is requested.
+- Keep NexSignVault documentation under `frontend/`; repository-owned agents
+  and skills live under root `.github/`. Do not create a `backend/` directory
+  until backend work is requested.
 - Use the root `Makefile` for install, development, lint, typecheck, test,
   build, quality, and contract commands. It delegates to `frontend/` and
   installs with the frozen lockfile; direct pnpm commands run from
@@ -59,7 +62,7 @@ rules.
   and cross-feature dependencies. Consume Nex UI only as a published, explicitly
   versioned `@gabrielalmeidaflores/nex-ui` dependency from GitHub Packages and
   follow
-  [package release consumption](frontend/.github/skills/package-release-consumption/SKILL.md);
+  [package release consumption](.github/skills/repository-release-validation/SKILL.md);
   do not reintroduce vendored tarballs, commit credentials, or require a sibling
   Nex UI checkout.
 - Keep user-facing behavior accessible, localized, and aligned with existing
@@ -108,7 +111,7 @@ rules.
 - Update relevant skills, documentation, tests, and Graphify when their
   responsibilities or source relationships change.
 - Choose applicable workflows through
-  `frontend/.github/skills/SKILL_ACTIVATION.md`.
+  `.github/skills/SKILL_ACTIVATION.md`.
 - Run repository-wide checks through `make repository-check` when changes are
   limited to shared instructions or tooling; use the root `Makefile` for
   technology-independent orchestration.

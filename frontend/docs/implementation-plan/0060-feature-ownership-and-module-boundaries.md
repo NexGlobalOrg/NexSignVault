@@ -276,7 +276,7 @@ None at planning time.
 ## 37. Related Resources
 
 - [Architectural contracts](../architecture/ARCHITECTURAL_CONTRACTS.md)
-- [Frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md)
+- [Frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md)
 - [Custom ESLint rules](../engineering/CUSTOM_ESLINT_RULES.md)
 - [CHANGELOG](../../CHANGELOG.md)
 

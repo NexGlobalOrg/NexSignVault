@@ -16,31 +16,35 @@ physical filesystem validator in
 checks every direct entry, including hidden, ignored, untracked, and generated
 paths; it does not infer a clean root from Git's file list.
 
-| Root entry           | Repository-wide responsibility                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `.git/`              | Git-managed repository metadata; accepted as a directory or worktree file.                                     |
-| `.github/`           | GitHub-required workflows and repository automation.                                                           |
-| `.husky/`            | Git hooks that route validation for the entire monorepo.                                                       |
-| `.gitignore`         | Shared ignore rules for all applications and global generated data.                                            |
-| `.serena/`           | Monorepo project configuration for TypeScript and Go analysis.                                                 |
-| `.vscode/`           | Shared editor settings, extension recommendations, tasks, and debugging.                                       |
-| `AGENTS.md`          | Repository-wide engineering and authorization instructions.                                                    |
-| `CONTRIBUTING.md`    | Contribution policy shared by all applications.                                                                |
-| `Makefile`           | Delegates developer commands to their owning application.                                                      |
-| `README.md`          | Product purpose, monorepo boundaries, and root command index.                                                  |
-| `SECURITY.md`        | GitHub-supported vulnerability reporting policy.                                                               |
-| `agents.config.json` | Registry of justified instruction boundaries.                                                                  |
-| `contracts/`         | Canonical language-independent API sources.                                                                    |
-| `frontend/`          | Self-contained React application and sole JavaScript workspace.                                                |
-| `graphify-out/`      | Shared code graph and repository-wide impact visualization.                                                    |
-| `.flowgraph/`        | Project-local OpenCode FlowGraph workflow definitions; runtime state lives in the ignored `.flowgraph/state/`. |
+| Root entry           | Repository-wide responsibility                                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `.git/`              | Git-managed repository metadata; accepted as a directory or worktree file.                                       |
+| `.github/`           | Repository-root GitHub configuration: workflows, instructions, custom agents, skills, templates, and automation. |
+| `.husky/`            | Git hooks that route validation for the entire monorepo.                                                         |
+| `.gitignore`         | Shared ignore rules for all applications and global generated data.                                              |
+| `.serena/`           | Monorepo project configuration for TypeScript and Go analysis.                                                   |
+| `.vscode/`           | Shared editor settings, extension recommendations, tasks, and debugging.                                         |
+| `AGENTS.md`          | Repository-wide engineering and authorization instructions.                                                      |
+| `CONTRIBUTING.md`    | Contribution policy shared by all applications.                                                                  |
+| `Makefile`           | Delegates developer commands to their owning application.                                                        |
+| `README.md`          | Product purpose, monorepo boundaries, and root command index.                                                    |
+| `SECURITY.md`        | GitHub-supported vulnerability reporting policy.                                                                 |
+| `agents.config.json` | Registry of justified instruction boundaries.                                                                    |
+| `contracts/`         | Canonical language-independent API sources.                                                                      |
+| `frontend/`          | Self-contained React application and sole JavaScript workspace.                                                  |
+| `graphify-out/`      | Shared code graph and repository-wide impact visualization.                                                      |
+| `.flowgraph/`        | Project-local OpenCode FlowGraph workflow definitions; runtime state lives in the ignored `.flowgraph/state/`.   |
 
 `backend/` is optional and is accepted only when it contains `go.mod` and at
 least one Go source file. Do not create an empty backend. Frontend-specific
-`docs/`, `.github/` customizations, manifests, lockfiles, configs, scripts, dependencies, and
-build/test outputs belong under `frontend/`. Any new root exception requires
-an explicit architectural reason, a validator allowlist update, and matching
-documentation and tests.
+`docs/`, manifests, lockfiles, configs, scripts, dependencies, and build/test
+outputs belong under `frontend/`. All GitHub-specific configuration, including
+workflows, project instructions, custom agents, skills, templates, and
+Dependabot, lives in repository-root `.github/`. Nested `.github` directories
+outside dependency, generated, and fixture subtrees are rejected by the
+quality-integrity validator. Any new root exception requires an explicit
+architectural reason, a validator allowlist update, and matching documentation
+and tests.
 
 ## Artifact ownership and retention
 

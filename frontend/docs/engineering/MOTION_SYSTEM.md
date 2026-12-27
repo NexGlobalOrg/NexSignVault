@@ -1,4 +1,4 @@
-# Frontend motion system
+# Motion system
 
 NexSignVault consumes motion tokens and primitives from the unpublished local
 `@nex-ui/react` package. The package owns generic presence and preference

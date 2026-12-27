@@ -37,7 +37,10 @@ to regenerate, build, and test the API contracts.
 
 `pnpm quality:no-suppressions` also validates the explicit physical root
 allowlist. It enumerates filesystem entries directly, so ignored or hidden
-root-level dependencies and build outputs cannot evade the policy.
+root-level dependencies and build outputs cannot evade the policy. It also
+rejects nested `.github` directories outside dependency, generated, and
+fixture subtrees; GitHub configuration belongs only to the repository-root
+`.github/` boundary.
 
 `pnpm test` runs the workspace's Vitest unit tests.
 `pnpm test:coverage` runs every package unit suite and the web application's

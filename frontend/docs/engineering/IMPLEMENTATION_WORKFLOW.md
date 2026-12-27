@@ -10,8 +10,8 @@ recorded in the implementation record and changelog.
 
 1. Read every applicable `AGENTS.md` from the repository root to the changed
    path and activate applicable skills from
-   [the skill catalog](../../.github/skills/README.md) and
-   [activation matrix](../../.github/skills/SKILL_ACTIVATION.md).
+   [the skill catalog](../../../.github/skills/README.md) and
+   [activation matrix](../../../.github/skills/SKILL_ACTIVATION.md).
 2. Create the next numbered frontend implementation record from
    [the template](../implementation-plan/TEMPLATE.md) and one linked
    `frontend/CHANGELOG.md` `[Unreleased]` entry before substantive edits. Write

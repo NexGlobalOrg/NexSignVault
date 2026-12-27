@@ -161,7 +161,7 @@ var(--nex-space-1)`, `gap: var(--nex-space-2)`; `.profile-copy` has
 ## 10. Impact Analysis
 
 Affected: `src/styles.css`, new regression test (e.g.,
-`scripts/design/component-padding-contract.test.mjs`), `.github/skills/visual-quality/SKILL.md`,
+`scripts/design/component-padding-contract.test.mjs`), `.github/skills/frontend-accessibility/SKILL.md`,
 `docs/ux/GUIDELINES.md`, vendor artifact/lockfile, record and changelog. No
 TypeScript component/port/API changes expected.
 
@@ -225,7 +225,7 @@ Planned; record verified outcomes after implementation.
 
 - `src/styles.css`
 - `scripts/design/component-padding-contract.test.mjs` (new focused regression test)
-- `.github/skills/visual-quality/SKILL.md`, `docs/ux/GUIDELINES.md`
+- `.github/skills/frontend-accessibility/SKILL.md`, `docs/ux/GUIDELINES.md`
 - `vendor/gabrielalmeidaflores-nex-ui-0.12.0.tgz`, `pnpm-lock.yaml`
 - record and `CHANGELOG.md`
 
@@ -330,7 +330,7 @@ None at planning time.
 ## 37. Related Resources
 
 - [Nex UI padding record](../../../../nex-ui/docs/implementation-plan/0036-component-internal-padding-contract.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 - [UX guidelines](../ux/GUIDELINES.md)
 
 ## 38. Final Outcome

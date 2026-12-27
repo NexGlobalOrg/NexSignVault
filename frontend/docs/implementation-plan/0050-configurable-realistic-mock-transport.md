@@ -395,8 +395,8 @@ None at planning time.
 - [Architectural contracts](../architecture/ARCHITECTURAL_CONTRACTS.md)
 - [Async feedback](../engineering/ASYNC_FEEDBACK.md)
 - [Quality gates](../engineering/QUALITY_GATES.md)
-- [Mock backend skill](../../.github/skills/mock-backend/SKILL.md)
-- [Frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md)
+- [Mock backend skill](../../../.github/skills/frontend-mock-backend/SKILL.md)
+- [Frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md)
 - [Implementation traceability](../engineering/IMPLEMENTATION_TRACEABILITY.md)
 
 ## 38. Final Outcome

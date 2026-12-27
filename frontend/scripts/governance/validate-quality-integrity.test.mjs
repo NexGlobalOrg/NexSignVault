@@ -24,6 +24,7 @@ import {
   listTestingStrategyInventory,
   listRootDirectoryEntries,
   inspectWorkspaceBoundary,
+  inspectNestedGithubDirectories,
   visitYaml,
 } from "#scripts/governance/validate-quality-integrity.mjs";
 
@@ -1086,6 +1087,10 @@ describe("quality integrity checks", () => {
       createDirectory: () => mkdirSync(`frontend/${flowgraphDirectoryName}`),
     },
     {
+      toolingDirectory: ".github",
+      createDirectory: () => mkdirSync("frontend/.github"),
+    },
+    {
       toolingDirectory: ".serena",
       createDirectory: () => mkdirSync("frontend/.serena"),
     },
@@ -1622,6 +1627,41 @@ describe("workflow actions policy", () => {
         expect(job["timeout-minutes"]).toBeTypeOf("number");
         expect(job["runs-on"]).toBe("ubuntu-latest");
       }
+    }
+  });
+});
+
+describe("nested .github directory policy", () => {
+  it("ignores the root .github and dependency or generated subtrees", () => {
+    const findings = withRepositoryRoot((rootDirectory) => {
+      mkdirSync("frontend/node_modules/dependency/.github", {
+        recursive: true,
+      });
+      mkdirSync("frontend/dist/.github", { recursive: true });
+      mkdirSync("frontend/testdata/.github", { recursive: true });
+      return inspectNestedGithubDirectories(rootDirectory);
+    });
+
+    expect(findings).toEqual([]);
+  });
+
+  it("reports nested .github directories below subdirectories", () => {
+    const findings = withRepositoryRoot((rootDirectory) => {
+      mkdirSync("frontend/.github/agents", { recursive: true });
+      mkdirSync("frontend/packages/example/.github", { recursive: true });
+      mkdirSync("frontend/src/.github", { recursive: true });
+      return inspectNestedGithubDirectories(rootDirectory);
+    });
+
+    expect(findings.map((finding) => finding.fileName)).toEqual([
+      "frontend/.github/",
+      "frontend/packages/example/.github/",
+      "frontend/src/.github/",
+    ]);
+    for (const finding of findings) {
+      expect(finding.message).toContain(
+        "Nested .github directories are not allowed outside the repository root",
+      );
     }
   });
 });

@@ -164,7 +164,7 @@ None beyond target owner clarification from `NexGlobal` to user-created `NexGlob
 
 ## 37. Related Resources
 
-[IMP-0063 branding record](0063-professional-branding-and-readme-redesign.md), [package release consumption skill](../../.github/skills/package-release-consumption/SKILL.md), [quality gates](../engineering/QUALITY_GATES.md).
+[IMP-0063 branding record](0063-professional-branding-and-readme-redesign.md), [package release consumption skill](../../../.github/skills/repository-release-validation/SKILL.md), [quality gates](../engineering/QUALITY_GATES.md).
 
 ## 38. Final Outcome
 

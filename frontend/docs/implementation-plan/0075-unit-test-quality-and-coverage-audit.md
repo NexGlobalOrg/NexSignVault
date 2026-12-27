@@ -166,7 +166,7 @@ Pending implementation.
 
 ## 37. Related Resources
 
-.github/skills/product-completeness/SKILL.md, .github/skills/quality-gate-integrity/SKILL.md, testing docs/AGENTS, package.json scripts, vitest configs, coverage reports.
+.github/skills/frontend-development/SKILL.md, .github/skills/frontend-quality-validation/SKILL.md, testing docs/AGENTS, package.json scripts, vitest configs, coverage reports.
 
 ## 38. Final Outcome
 

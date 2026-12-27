@@ -19,7 +19,7 @@
   untrusted request bodies and generated responses at the boundary.
 - Add package tests for success, stable error codes, persistence, and state
   behavior; keep the service worker out of production output.
-- Follow `.github/skills/mock-backend/SKILL.md` for mock API, persistence,
+- Follow `.github/skills/frontend-mock-backend/SKILL.md` for mock API, persistence,
   fixtures, and runtime-isolation changes.
 
 - Validate and serialize absolute timestamps as UTC RFC 3339 with `Z` through

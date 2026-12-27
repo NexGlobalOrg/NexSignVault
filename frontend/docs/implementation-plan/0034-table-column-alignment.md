@@ -202,7 +202,7 @@ Planned; record verified outcomes after implementation.
 - `src/modules/envelopes/presentation/components/EnvelopeTable.tsx`
 - `src/styles.css`
 - related table component tests
-- `docs/ux/GUIDELINES.md`, `.github/skills/visual-quality/SKILL.md`, `frontend/AGENTS.md`
+- `docs/ux/GUIDELINES.md`, `.github/skills/frontend-accessibility/SKILL.md`, `frontend/AGENTS.md`
 - `vendor/gabrielalmeidaflores-nex-ui-0.12.0.tgz`, `package.json`, `pnpm-lock.yaml`
 - implementation record/changelog
 
@@ -324,7 +324,7 @@ None at planning time.
 
 - [Nex UI table alignment record](../../../../nex-ui/docs/implementation-plan/0025-table-column-alignment.md)
 - [Frontend UX guidelines](../ux/GUIDELINES.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 - [Quality gates](../engineering/QUALITY_GATES.md)
 
 ## 38. Final Outcome

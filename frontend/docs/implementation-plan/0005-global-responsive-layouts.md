@@ -263,7 +263,7 @@ from 320px to 1920px. The matching Nex UI implementation is `nex-ui:IMP-0004`.
 ## 37. Related Resources
 
 See [asynchronous feedback](../engineering/ASYNC_FEEDBACK.md), the
-[frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md),
+[frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md),
 and [Nex UI IMP-0004](../../../../nex-ui/docs/implementation-plan/0004-responsive-page-header-and-controls.md).
 
 ## 38. Final Outcome

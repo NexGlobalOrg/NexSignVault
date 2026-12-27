@@ -45,15 +45,11 @@
   "specializedBoundaries": [
     {
       "path": ".github",
-      "reason": "CI workflows enforce mandatory checks and must fail explicitly on validation errors."
+      "reason": "Repository-root GitHub configuration owns CI workflows, Copilot project instructions, custom-agent profiles, and skill workflows."
     },
     {
       "path": ".husky",
       "reason": "Repository-root Git hooks route monorepo-wide and frontend-specific validation by affected paths."
-    },
-    {
-      "path": "frontend/.github",
-      "reason": "Copilot project instructions, agent profiles, and skill workflows are discovered from this frontend workspace boundary."
     },
     {
       "path": "frontend/scripts",
@@ -62,10 +58,10 @@
   ],
   "agentProfiles": [
     {
-      "name": "frontend-architect",
-      "path": "frontend/.github/agents/frontend-architect.agent.md",
+      "name": "frontend-architecture",
+      "path": ".github/agents/frontend-architecture.agent.md",
       "mode": "implementation",
-      "ownerSkill": "frontend/.github/skills/frontend-architecture/SKILL.md",
+      "ownerSkill": ".github/skills/frontend-architecture/SKILL.md",
       "capabilities": [
         "Feature boundaries",
         "Dependency direction",
@@ -73,10 +69,10 @@
       ]
     },
     {
-      "name": "mock-backend-engineer",
-      "path": "frontend/.github/agents/mock-backend-engineer.agent.md",
+      "name": "frontend-mock-backend",
+      "path": ".github/agents/frontend-mock-backend.agent.md",
       "mode": "implementation",
-      "ownerSkill": "frontend/.github/skills/mock-backend/SKILL.md",
+      "ownerSkill": ".github/skills/frontend-mock-backend/SKILL.md",
       "capabilities": [
         "Mock API behavior",
         "Demo data isolation",
@@ -84,10 +80,10 @@
       ]
     },
     {
-      "name": "motion-specialist",
-      "path": "frontend/.github/agents/motion-specialist.agent.md",
+      "name": "frontend-motion-system",
+      "path": ".github/agents/frontend-motion-system.agent.md",
       "mode": "implementation",
-      "ownerSkill": "frontend/.github/skills/motion-system/SKILL.md",
+      "ownerSkill": ".github/skills/frontend-motion-system/SKILL.md",
       "capabilities": [
         "Motion token usage",
         "Reduced-motion behavior",
@@ -95,10 +91,10 @@
       ]
     },
     {
-      "name": "source-documentation",
-      "path": "frontend/.github/agents/source-documentation.agent.md",
+      "name": "frontend-source-documentation",
+      "path": ".github/agents/frontend-source-documentation.agent.md",
       "mode": "implementation",
-      "ownerSkill": "frontend/.github/skills/source-code-documentation/SKILL.md",
+      "ownerSkill": ".github/skills/frontend-source-documentation/SKILL.md",
       "capabilities": [
         "Source declaration documentation",
         "OpenAPI descriptions",
@@ -106,10 +102,10 @@
       ]
     },
     {
-      "name": "quality-gate-engineer",
-      "path": "frontend/.github/agents/quality-gate-engineer.agent.md",
+      "name": "frontend-quality-validation",
+      "path": ".github/agents/frontend-quality-validation.agent.md",
       "mode": "implementation",
-      "ownerSkill": "frontend/.github/skills/quality-gate-integrity/SKILL.md",
+      "ownerSkill": ".github/skills/frontend-quality-validation/SKILL.md",
       "capabilities": [
         "Root-cause quality remediation",
         "Architecture checks",
@@ -118,10 +114,10 @@
       ]
     },
     {
-      "name": "compliance-auditor",
-      "path": "frontend/.github/agents/compliance-auditor.agent.md",
+      "name": "repository-compliance",
+      "path": ".github/agents/repository-compliance.agent.md",
       "mode": "read-only",
-      "ownerSkill": "frontend/.github/skills/project-compliance-audit/SKILL.md",
+      "ownerSkill": ".github/skills/repository-compliance/SKILL.md",
       "capabilities": [
         "Evidence-based requirement audit",
         "Policy gap reporting",

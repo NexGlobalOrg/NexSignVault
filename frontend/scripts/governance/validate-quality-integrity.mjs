@@ -464,6 +464,35 @@ const forbiddenTrackedArtifactPatterns = [
  */
 const flowgraphDirectoryName = ".flowgraph";
 /**
+ * Nested directory names whose subtrees may legitimately contain `.github`.
+ *
+ * @remarks
+ * Dependency, generated-output, and test-fixture directories are excluded from
+ * the nested GitHub configuration boundary check.
+ *
+ */
+const nestedGithubExcludedDirectories = new Set([
+  ".git",
+  "node_modules",
+  "vendor",
+  ".cache",
+  ".tools",
+  "build",
+  "cache",
+  "coverage",
+  "dist",
+  "generated",
+  graphifyOutputDirectoryName,
+  ".next",
+  ".turbo",
+  ".vite",
+  "temp",
+  "tmp",
+  "fixtures",
+  "__fixtures__",
+  "testdata",
+]);
+/**
  * Allowed root entries and their required filesystem kinds.
  *
  * @remarks
@@ -3931,6 +3960,7 @@ function inspectWorkspaceBoundary(
  */
 function inspectFrontendGlobalTooling(rootDirectory) {
   const repositoryToolingDirectories = new Set([
+    ".github",
     flowgraphDirectoryName,
     ".husky",
     ".serena",
@@ -3946,6 +3976,44 @@ function inspectFrontendGlobalTooling(rootDirectory) {
         message: `Repository-wide tooling ${entry.name}/ must live at the monorepo root, not under frontend/.`,
       })),
   );
+}
+
+/**
+ * Finds `.github` directories nested below the repository root.
+ *
+ * @remarks
+ * GitHub-specific configuration belongs to the repository-root `.github`
+ * boundary. Dependency, generated-output, and test-fixture subtrees are
+ * skipped; an empty nested directory is still reported.
+ *
+ * @param rootDirectory - Absolute or relative path to the repository root.
+ *
+ * @returns Findings for nested `.github` directories.
+ *
+ */
+function inspectNestedGithubDirectories(rootDirectory = repositoryRoot) {
+  const resolvedRoot = resolve(rootDirectory);
+  const nested = globSync("**/.github", {
+    cwd: resolvedRoot,
+    withFileTypes: true,
+    exclude: (entry) =>
+      entry.isDirectory() && nestedGithubExcludedDirectories.has(entry.name),
+  })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) =>
+      relative(
+        resolvedRoot,
+        resolve(entry.parentPath ?? entry.path, entry.name),
+      ).replaceAll("\\", "/"),
+    )
+    .filter((directory) => directory !== ".github")
+    .sort();
+
+  return nested.map((directory) => ({
+    fileName: `${directory}/`,
+    line: 1,
+    message: `Nested .github directories are not allowed outside the repository root: ${directory}/.`,
+  }));
 }
 
 /**
@@ -4507,6 +4575,7 @@ function runCheck() {
     : [
         ...inspectRepositoryPolicy(files, testingInventory.paths),
         ...inspectWorkspaceBoundary(fileNames, rootEntries, repositoryRoot),
+        ...inspectNestedGithubDirectories(repositoryRoot),
         ...inspectRepositoryHygiene({
           gitIgnore: rootGitIgnore,
           trackedPaths,
@@ -4571,5 +4640,6 @@ export {
   inspectTypeScriptConfig,
   listRootDirectoryEntries,
   inspectWorkspaceBoundary,
+  inspectNestedGithubDirectories,
   visitYaml,
 };

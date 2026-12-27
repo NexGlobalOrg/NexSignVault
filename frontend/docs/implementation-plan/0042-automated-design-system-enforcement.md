@@ -370,7 +370,7 @@ None at planning time.
 
 ## 37. Related Resources
 
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 - [UX guidelines](../ux/GUIDELINES.md#objective-enforcement-and-human-review)
 - [Custom ESLint rules](../engineering/CUSTOM_ESLINT_RULES.md)
 - [Quality gates](../engineering/QUALITY_GATES.md)

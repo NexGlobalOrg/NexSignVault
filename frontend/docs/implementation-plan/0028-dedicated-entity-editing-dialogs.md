@@ -189,8 +189,8 @@ Replace this section with verified outcomes as work proceeds.
 - `src/locales/en/secondary.json`, `src/locales/pt-BR/secondary.json`.
 - `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`,
   `docs/ux/ANTI_PATTERNS.md`, `.github/skills/frontend-architecture/SKILL.md`,
-  `.github/skills/visual-quality/SKILL.md`,
-  `.github/skills/product-completeness/SKILL.md`.
+  `.github/skills/frontend-accessibility/SKILL.md`,
+  `.github/skills/frontend-development/SKILL.md`.
 - Implementation record and `CHANGELOG.md`.
 
 ## 18. Public API and Contract Changes
@@ -300,8 +300,8 @@ None at planning time.
 - [Dialog composition standard](../../../../nex-ui/docs/implementation-plan/0020-dialog-composition-standard.md)
 - [Entity listing action menus](./0027-entity-listing-action-menus.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 - [Contact module instructions](../../src/modules/contacts/AGENTS.md)
 - [Template module instructions](../../src/modules/templates/AGENTS.md)
 - [Document module instructions](../../src/modules/documents/AGENTS.md)

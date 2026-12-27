@@ -137,7 +137,7 @@ section message as well as the whole commit.
 `.github/PULL_REQUEST_TEMPLATE.md`,
 `frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md`,
 `frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md`,
-`frontend/.github/skills/implementation-traceability/SKILL.md`, `AGENTS.md`,
+`frontend/.github/skills/repository-governance/SKILL.md`, `AGENTS.md`,
 `frontend/AGENTS.md`, `frontend/CHANGELOG.md`, this record.
 
 ## 18. Public API and Contract Changes

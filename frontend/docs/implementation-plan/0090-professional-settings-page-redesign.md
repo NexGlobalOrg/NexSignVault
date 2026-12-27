@@ -90,7 +90,7 @@ Replace ThemeSwitcher in appearance with labelled Select row bound to theme cont
 
 ## 17. Affected Files and Modules
 
-`src/modules/settings/presentation/SettingsPage.tsx`, `settings-sections.tsx`, `SettingsAppearanceSection.tsx`, `SettingsLanguageSection.tsx`, `SettingsLanguageRegionSection.tsx`, `SettingsTimeZoneSection.tsx`, settings tests, `src/locales/en/settings.json`, `src/locales/pt-BR/settings.json`, `src/styles.css`, `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`, `.github/skills/visual-quality/SKILL.md`, `scripts/documentation/validate-design-governance.mjs`, `scripts/documentation/validate-design-governance.test.mjs`, possibly `scripts/design/component-padding-contract.test.mjs`, plan/changelog.
+`src/modules/settings/presentation/SettingsPage.tsx`, `settings-sections.tsx`, `SettingsAppearanceSection.tsx`, `SettingsLanguageSection.tsx`, `SettingsLanguageRegionSection.tsx`, `SettingsTimeZoneSection.tsx`, settings tests, `src/locales/en/settings.json`, `src/locales/pt-BR/settings.json`, `src/styles.css`, `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`, `.github/skills/frontend-accessibility/SKILL.md`, `scripts/documentation/validate-design-governance.mjs`, `scripts/documentation/validate-design-governance.test.mjs`, possibly `scripts/design/component-padding-contract.test.mjs`, plan/changelog.
 
 ## 18. Public API and Contract Changes
 
@@ -170,7 +170,7 @@ None yet; record deviations during implementation.
 
 ## 37. Related Resources
 
-`docs/ux/README.md`, `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`, `docs/ux/ANTI_PATTERNS.md`, `.github/skills/visual-quality/SKILL.md`, `.github/skills/frontend-architecture/SKILL.md`, `docs/engineering/UTC_AND_TIMEZONE.md`, IMP-0084, IMP-0085.
+`docs/ux/README.md`, `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`, `docs/ux/ANTI_PATTERNS.md`, `.github/skills/frontend-accessibility/SKILL.md`, `.github/skills/frontend-architecture/SKILL.md`, `docs/engineering/UTC_AND_TIMEZONE.md`, IMP-0084, IMP-0085.
 
 ## 38. Final Outcome
 

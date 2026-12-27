@@ -35,7 +35,7 @@ the canonical requirements from silent removal.
 NexSignVault owns product UX composition under `frontend/docs/ux/`, indexed by
 `docs/ux/README.md`. `GUIDELINES.md` holds decision criteria, `PAGE_ARCHETYPES.md`
 holds reusable page structures, and `ANTI_PATTERNS.md` holds concrete defect
-examples. `frontend/.github/skills/visual-quality/SKILL.md` operationalizes
+examples. `frontend/.github/skills/frontend-accessibility/SKILL.md` operationalizes
 these documents, and `frontend/AGENTS.md` points agents to them.
 
 Existing automated gates enforce native-control ownership, external UI import
@@ -118,7 +118,7 @@ expectations explicit and discoverable.
 
 Inspected `docs/ux/README.md`, `docs/ux/GUIDELINES.md`,
 `docs/ux/PAGE_ARCHETYPES.md`, `docs/ux/ANTI_PATTERNS.md`,
-`.github/skills/visual-quality/SKILL.md`, `frontend/AGENTS.md`,
+`.github/skills/frontend-accessibility/SKILL.md`, `frontend/AGENTS.md`,
 `docs/engineering/QUALITY_GATES.md`, `docs/engineering/ASYNC_FEEDBACK.md`,
 `scripts/governance/validate-agent-instructions.mjs`, `scripts/governance/validate-skill-structure.mjs`, and
 `packages/eslint-plugin-nexsignvault`. The UX authority exists and is linked,
@@ -130,7 +130,7 @@ sub-token typography values; fixing them is page redesign and out of scope.
 
 ## 10. Impact Analysis
 
-Affected: `frontend/docs/ux/*`, `.github/skills/visual-quality/SKILL.md`,
+Affected: `frontend/docs/ux/*`, `.github/skills/frontend-accessibility/SKILL.md`,
 `frontend/AGENTS.md`, `frontend/CHANGELOG.md`, `frontend/package.json`, a new
 `scripts/documentation/validate-design-governance.mjs` plus its unit tests, and
 `docs/engineering/QUALITY_GATES.md`. No application source, contracts, mock
@@ -188,7 +188,7 @@ Replace this section with verified outcomes as work proceeds.
 - `docs/ux/PAGE_ARCHETYPES.md` — container and density guidance linking to the
   requirements.
 - `docs/ux/README.md` — authority index and completion gate update.
-- `.github/skills/visual-quality/SKILL.md` — pattern inspection and self-review.
+- `.github/skills/frontend-accessibility/SKILL.md` — pattern inspection and self-review.
 - `frontend/AGENTS.md` — design gate update within the 200-line limit.
 - `scripts/documentation/validate-design-governance.mjs` — design-governance validator.
 - `scripts/documentation/validate-design-governance.test.mjs` — positive and negative tests.

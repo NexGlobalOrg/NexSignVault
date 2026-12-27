@@ -198,7 +198,7 @@ Planned; record verified outcomes after implementation.
 ## 17. Affected Files and Modules
 
 - `docs/ux/GUIDELINES.md`, `docs/ux/ANTI_PATTERNS.md`
-- `.github/skills/visual-quality/SKILL.md`, `frontend/AGENTS.md`
+- `.github/skills/frontend-accessibility/SKILL.md`, `frontend/AGENTS.md`
 - `scripts/documentation/validate-design-governance.mjs`, `scripts/documentation/validate-design-governance.test.mjs`
 - `.stylelintrc.json`
 - `src/styles.css`
@@ -314,7 +314,7 @@ None at planning time.
 - [Nex UI visual identity record](../../../../nex-ui/docs/implementation-plan/0027-measurable-visual-identity.md)
 - Resend visual reference (public site/docs)
 - [UX governance](../ux/README.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

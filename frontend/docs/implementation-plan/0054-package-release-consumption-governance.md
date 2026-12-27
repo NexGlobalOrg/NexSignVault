@@ -103,7 +103,7 @@ published releases and implementation traceability.
 
 ## 8. Acceptance Criteria
 
-1. `frontend/.github/skills/package-release-consumption/SKILL.md` exists and
+1. `frontend/.github/skills/repository-release-validation/SKILL.md` exists and
    passes `pnpm skills:check` / `pnpm agents:check`.
 2. Root/frontend AGENTS and skill catalogs reference the skill and prohibit new
    vendor artifacts while documenting the legacy baseline and blocked migration.
@@ -212,7 +212,7 @@ recorded after execution.
 
 ## 17. Affected Files and Modules
 
-- `frontend/.github/skills/package-release-consumption/SKILL.md` (new)
+- `frontend/.github/skills/repository-release-validation/SKILL.md` (new)
 - `frontend/.github/skills/README.md`, `SKILL_ACTIVATION.md`
 - `AGENTS.md`, `frontend/AGENTS.md` (and relevant docs if links needed)
 - `frontend/scripts/governance/validate-quality-integrity.mjs`,
@@ -346,8 +346,8 @@ None at planning time.
 - [IMP-0052 published Nex UI dependency migration](0052-published-github-packages-nex-ui-dependency.md)
 - [IMP-0053 automated Nex UI dependency updates](0053-automated-nex-ui-dependency-updates.md)
 - [Frontend AGENTS](../../AGENTS.md)
-- [Skill catalog](../../.github/skills/README.md)
-- [Skill activation matrix](../../.github/skills/SKILL_ACTIVATION.md)
+- [Skill catalog](../../../.github/skills/README.md)
+- [Skill activation matrix](../../../.github/skills/SKILL_ACTIVATION.md)
 - [Quality gates](../engineering/QUALITY_GATES.md)
 - [Implementation traceability](../engineering/IMPLEMENTATION_TRACEABILITY.md)
 - [CHANGELOG](../../CHANGELOG.md)

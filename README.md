@@ -247,7 +247,7 @@ migration-blocked exceptions while official GitHub Packages publication and
 IMP-0052 migration are pending; do not add or refresh vendored tarballs. The
 target contract is the canonical published `@gabrielalmeidaflores/nex-ui` package
 pinned to an exact version from GitHub Packages, as documented by the
-[package release consumption skill](frontend/.github/skills/package-release-consumption/SKILL.md).
+[package release consumption skill](.github/skills/repository-release-validation/SKILL.md).
 Installing and running NexSignVault must not require a sibling Nex UI checkout.
 
 ## Local development

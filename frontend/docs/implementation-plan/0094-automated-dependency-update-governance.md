@@ -85,7 +85,7 @@ implementation trailer and changed-record rules.
 `frontend/scripts/governance/validate-implementation-records.mjs` and its tests,
 `frontend/docs/engineering/DEPENDENCY_UPDATES.md`,
 `frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md`,
-`frontend/.github/skills/implementation-traceability/SKILL.md`,
+`frontend/.github/skills/repository-governance/SKILL.md`,
 `frontend/CHANGELOG.md`, and this record.
 
 ## 11. Architecture and Design

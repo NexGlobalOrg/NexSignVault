@@ -10,7 +10,7 @@ validation only when staged or outgoing commits change `frontend/`.
 
 - Keep hooks executable, deterministic, and limited to validation.
 - Use `frontend/` as the working directory for pnpm, Commitlint, and
-  implementation-traceability commands.
+  repository-governance commands.
 - Run repository-wide ownership, instruction, and formatting checks for
   root-only changes; run frontend implementation and quality checks when
   frontend paths are affected.

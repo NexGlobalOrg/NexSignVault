@@ -405,7 +405,7 @@ None at planning time.
 - [Architectural contracts](../architecture/ARCHITECTURAL_CONTRACTS.md)
 - [Component inventory](../architecture/COMPONENT_INVENTORY.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

@@ -166,7 +166,7 @@ Pendente de implementação.
 
 ## 37. Related Resources
 
-src/app/navigation.ts, src/app/components/ProfilePopover.tsx, src/app/components/AppMenuPopovers.tsx, src/modules/*, docs/ux/GUIDELINES.md, .github/skills/frontend-architecture/SKILL.md, .github/skills/product-completeness/SKILL.md.
+src/app/navigation.ts, src/app/components/ProfilePopover.tsx, src/app/components/AppMenuPopovers.tsx, src/modules/*, docs/ux/GUIDELINES.md, .github/skills/frontend-architecture/SKILL.md, .github/skills/frontend-development/SKILL.md.
 
 ## 38. Final Outcome
 

@@ -263,7 +263,7 @@ Pending implementation.
 [Brand identity](../branding/IDENTITY.md),
 [documentation standards](../engineering/DOCUMENTATION_STANDARDS.md),
 [screenshot generation](../engineering/SCREENSHOT_GENERATION.md),
-[visual quality skill](../../.github/skills/visual-quality/SKILL.md),
+[visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md),
 [UX guidance](../ux/README.md), [README](../../../README.md).
 
 ## 38. Final Outcome
