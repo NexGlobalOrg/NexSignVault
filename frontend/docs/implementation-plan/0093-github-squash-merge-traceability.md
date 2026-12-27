@@ -195,7 +195,7 @@ path, changelog collection, and ordinary-commit behaviour.
 ## 29. Actual Unit Test Results
 
 `pnpm exec vitest run scripts/implementation-governance.test.mjs` → 1 file,
-59 tests passed (49 existing plus 10 new squash, footer, and reference cases).
+60 tests passed (49 existing plus 11 new squash, footer, and reference cases).
 
 ## 30. Quality Gate Results
 
@@ -239,11 +239,13 @@ pipeline executed; repository squash settings verified unchanged.
 GitHub footer shape: the generated `---------` separator and `Co-authored-by`
 trailer follow the pull request body, so Git's trailer parser saw only the
 footer and the implementation references disappeared. `stripGeneratedFooter`
-now removes a separator followed exclusively by trailer lines before trailer
-parsing, and the merged squash commit validates in the ordinary range check
-without any historical exception. A positive and a negative test cover the
-layout; `pnpm exec vitest run scripts/implementation-governance.test.mjs`
-passes with 59 tests.
+now removes the generated footer before trailer parsing: either the
+`---------` separator followed exclusively by trailer lines, or the trailing
+`Co-authored-by` paragraph GitHub appends without a separator. Both merged
+squash commits (`8a255a2` and `ed92f0d`) validate in the ordinary range check
+without any historical exception. Positive and negative tests cover both
+layouts; `pnpm exec vitest run scripts/implementation-governance.test.mjs`
+passes with 60 tests.
 
 ## 37. Related Resources
 
