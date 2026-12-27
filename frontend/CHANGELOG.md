@@ -7,6 +7,7 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [IMP-0102 — Workspace FlowGraph orchestration](docs/implementation-plan/0102-workspace-flowgraph-orchestration.md): In progress: document that the same FlowGraph workflows also run from the nex-workspace directory for one, several, or all repositories, with canonical workspace definitions in nex-workspace/.flowgraph, a sanitized versioned copy in the organization staging, and unchanged per-repository branch, commit, pull request, review, CI, merge, and post-merge governance.
 - [IMP-0100 — FlowGraph workflow integration](docs/implementation-plan/0100-flowgraph-workflow-integration.md): COMPLETED: add project-local FlowGraph workflows for delivery, review, audit, quality, and release validation; register the `.flowgraph/` root entry in the validator, tests, hygiene docs, and `AGENTS.md`; ignore runtime state; validated by FlowGraph native validation and `pnpm quality`.
 - [IMP-0101 — FlowGraph workflow validation gate](docs/implementation-plan/0101-flowgraph-workflow-validation-gate.md): COMPLETED: validate `.flowgraph` definitions in `pnpm lint` through the official FlowGraph standalone CLI from the pinned `@alvarolorentedev/opencode-flowgraph@2.0.1` development dependency, with fifteen validator tests; `pnpm quality` passes with 668 tests.
 
