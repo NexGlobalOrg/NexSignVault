@@ -139,3 +139,15 @@ The targeted command runs:
 The command falls back to comprehensive `pnpm quality` when changes touch ESLint/custom-rule configuration, shared TypeScript config, package manifests, lockfiles, dependency versions, validation/tooling scripts, hooks/CI, governance or documentation ownership paths, or unmapped paths; it also falls back when Git or workspace graph inspection fails. When an affected module cannot be determined reliably, comprehensive validation runs instead of skipping checks.
 
 Limitations: workspace graph expansion is reliable for declared package dependencies but cannot see dynamic imports, external package internals, generated code, or every semantic public API effect. `vitest related` cannot see tests without a static module edge. The affected command is for development feedback only; comprehensive `pnpm quality` remains mandatory before final implementation closure, merge, or release.
+
+## GitHub Actions workflows
+
+Root workflows pin every third-party action to a 40-character commit SHA with a
+`# vN` version comment, declare explicit top-level and job-level
+`permissions`, set `timeout-minutes` on every job, run on `ubuntu-latest`, and
+cancel superseded runs through `concurrency`. `actions/checkout` v7,
+`actions/setup-node` v7, `pnpm/action-setup` v6, and `github/codeql-action` v4
+run on the current Node runtime. `scripts/check-quality-integrity.test.mjs`
+asserts this policy during `pnpm quality`; actionlint is the recommended local
+linter for workflow syntax. Also test whether GitHub matches with fake Node.js
+runtime — all actions must be Node 24-compatible.

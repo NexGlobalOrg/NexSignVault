@@ -7,6 +7,10 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- [IMP-0095 — GitHub Actions modernization](docs/implementation-plan/0095-github-actions-modernization.md): In progress: upgrade workflow actions to Node 24-ready majors pinned to commit SHAs with version comments, add timeouts, concurrency, and job-level permissions, and assert the workflow policy in the quality-integrity suite.
+
+### Changed
+
 - [IMP-0094 — Automated dependency update governance](docs/implementation-plan/0094-automated-dependency-update-governance.md): In progress: add weekly grouped Dependabot updates with Conventional subjects and accept only the narrow automated dependency commit shape over frontend dependency metadata.
 
 ### Changed
