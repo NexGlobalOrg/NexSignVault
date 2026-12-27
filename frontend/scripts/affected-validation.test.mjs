@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
@@ -308,7 +308,7 @@ describe("affected module validation", () => {
       rootManifestPath,
       JSON.stringify({ name: fixturePackages.web }),
     );
-    expect(getRepositoryRoot()).toContain("nex-sign-vault");
+    expect(basename(getRepositoryRoot(root))).toBe(basename(root));
     expect(resolveBaseline(root, "main")).toBe("main");
     expect(resolveBaseline(root, "")).toBe("main");
     expect(() =>
