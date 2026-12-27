@@ -162,6 +162,15 @@ None yet. Record any deviation during implementation.
 
 2026-12-27: Audited Git/Vitest/dependency-cruiser/pnpm capabilities; created affected-module validation plan and linked changelog entry before implementation.
 
+2026-12-27: Hosted Linux CI failed the repository-root assertion in
+`scripts/affected-validation.test.mjs` because it compared the checked-out
+directory name with the literal `nex-sign-vault`, while hosted runners check
+out `/home/runner/work/NexSignVault/NexSignVault`. The test now compares
+`getRepositoryRoot(root)` with `realpathSync(root)` for its own fixture
+repository, so it verifies the resolved repository root instead of the local
+checkout name. `pnpm exec vitest run scripts/affected-validation.test.mjs`
+passes (7 tests).
+
 ## 37. Related Resources
 
 Git commands, dependency-cruiser configuration/JSON output, Vitest related/changed docs, pnpm workspace filters, existing quality scripts, implementation traceability/quality docs.

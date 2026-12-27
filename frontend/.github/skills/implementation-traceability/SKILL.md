@@ -25,12 +25,17 @@ record, changelog entry, commit message, hook, or commit-range finding.
    checks. Fix every finding at its source.
 4. Record only verified decisions, evidence, affected paths, tests, and
    limitations. Never claim an unexecuted command passed.
-5. Use a scoped English Conventional Commit with a meaningful body and one
-   `Implementation: IMP-####` trailer against an updated staged record for
+5. Use a scoped English Conventional Commit with a meaningful body and
+   `Implementation: IMP-####` references against updated staged records for
    every change, including documentation, dependency, and configuration work.
    Root-only changes also carry a frontend-owned record when governance docs
    live there. Keep unrelated work out of the same commit.
-6. Mark the record completed only after acceptance criteria and applicable
+6. Plan the squash message before opening a pull request: the pull request
+   title is the Conventional Commit header and its body becomes the squash
+   body, so it must end with one `Implementation: IMP-####` trailer per
+   changed record, follow the 100-character body limit, and keep a reference in
+   every GitHub multi-commit squash section.
+7. Mark the record completed only after acceptance criteria and applicable
    checks pass. Preserve released changelog history and actual version dates.
 
 ## Validation and remediation
@@ -42,6 +47,13 @@ record, changelog entry, commit message, hook, or commit-range finding.
   staged implementation record when frontend paths change.
 - Run `pnpm lint:commits -- <base-sha> <head-sha>` to reproduce CI range
   validation; CI fetches full history and must fail if a range cannot resolve.
+  Regular commits and GitHub squash messages (pull request title and body, or
+  the documented multi-commit `* subject` section shape) share one rule set:
+  at least one implementation reference, and every reference must exist, be
+  changed by that commit, and carry an `[Unreleased]` changelog entry.
+- Run `pnpm implementation:pr -- <base-sha> <head-sha> <message-file>` to
+  apply the same rules to a pull request title and body before the squash
+  merge; CI runs it on pull requests.
 - Fix the record, changelog, or commit at its source. Do not stage unrelated
   files, rewrite historical messages, suppress findings, or weaken CI.
 

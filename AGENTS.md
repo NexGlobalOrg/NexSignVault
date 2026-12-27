@@ -83,6 +83,12 @@ rules.
 - Follow
   [implementation traceability](frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
   for record lifecycle, commit trailers, staged validation, and CI ranges.
+- Pull requests land on `main` as squash commits whose subject and body are
+  the pull request title and body. Title the pull request with the
+  Conventional Commit header, end its body with one
+  `Implementation: IMP-####` trailer per changed record, and keep every body
+  line within 100 characters; `.github/PULL_REQUEST_TEMPLATE.md` carries the
+  contract and the root `quality` workflow validates the message.
 - Documentation comments must explain verified behavior or purpose; a JSDoc
   block, metadata label, or tag alone does not satisfy the standard.
 - Update relevant skills, documentation, tests, and Graphify when their

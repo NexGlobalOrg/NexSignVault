@@ -40,6 +40,11 @@ recorded in the implementation record and changelog.
     unrelated work. If the runtime prohibits Git mutation, leave changes
     unstaged and report exact staging commands and commit messages for the
     user.
+13. When the change lands through a pull request, write the squash message
+    there: a Conventional Commit title, a body within the 100-character limit,
+    and one `Implementation: IMP-####` trailer per changed record as the final
+    paragraph. `pnpm implementation:pr` validates that message in CI, and
+    `main` accepts squash merges only.
 
 ## Applicability by change type
 
@@ -60,10 +65,15 @@ an unexecuted command as passed; record it as not run with the reason.
 
 - Root `pre-commit` validates the staged implementation record/changelog,
   suppression integrity, documentation/agent/skill checks, and formatting.
-- Root `commit-msg` runs Commitlint for every commit and verifies the staged
-  `Implementation: IMP-####` trailer and record update.
+- Root `commit-msg` runs Commitlint for every commit and verifies the
+  `Implementation: IMP-####` references against staged records.
 - Root `pre-push` and CI run `pnpm quality`; outgoing and incoming ranges
-  validate commits and implementation records.
+  validate commits and implementation records. GitHub squash messages are read
+  in both documented shapes, and every referenced record must exist, be
+  changed by that commit, and publish an `[Unreleased]` changelog entry.
+- Pull request CI runs `pnpm implementation:pr -- <base-sha> <head-sha>
+<message-file>` so the pull request title and body are validated as the
+  squash commit message before merge. Historical messages are never rewritten.
 - CI installs with the frozen lockfile and runs the same unit-only quality
   pipeline. Hooks propagate failures and must not be bypassed with
   `--no-verify`.

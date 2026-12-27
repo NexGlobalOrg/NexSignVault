@@ -7,6 +7,10 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- [IMP-0093 — GitHub squash merge and commit traceability](docs/implementation-plan/0093-github-squash-merge-traceability.md): COMPLETED: squash commits use the pull request title and body, pull request messages are validated before merge, GitHub multi-commit squash sections and several implementation references are supported, and every reference must exist, be changed by the same commit, and publish an Unreleased changelog entry.
+
+### Changed
+
 - [IMP-0092 — Atomic commit recovery and final readiness verification](docs/implementation-plan/0092-atomic-commit-recovery-and-final-readiness.md): COMPLETED: verified and repointed the canonical remote, published the initial `main` baseline from the existing history, created the authorized one-time consolidated Conventional Commit for the accumulated work with full quality evidence (105 web test files, 635 tests), and pushed both branches with upstream tracking while preserving the atomic commit policy for future implementations.
 
 ### Added

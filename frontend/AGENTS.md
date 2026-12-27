@@ -106,7 +106,10 @@
   checks, fix every finding, record actual results, and commit atomically.
   Follow
   [implementation traceability](docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
-  for record lifecycle, trailers, and staged/range validation.
+  for record lifecycle, trailers, and staged/range validation. Squash merges
+  use the pull request title and body, so the title carries the Conventional
+  Commit header and the body ends with one `Implementation: IMP-####` trailer
+  per changed record.
 - Run `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` for graph-backed local affected validation during development (`pnpm validate:affected` remains a compatibility alias), and record any fallback; comprehensive `pnpm quality` remains mandatory before final closure. Run `pnpm lint` for canonical ESLint; the `prepare` lifecycle builds the custom plugin for editor resolution. Open the repository root so
   `.vscode/settings.json` routes editor tooling to this workspace.
 - Keep frontend-specific docs and Copilot customizations here; do not create

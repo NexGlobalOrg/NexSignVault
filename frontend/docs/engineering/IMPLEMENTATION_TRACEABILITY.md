@@ -53,6 +53,50 @@ the old and new contracts, consumers, migration, compatibility, and rollback.
 Keep commits coherent and independently valid. This repository currently has
 no remote default branch or merge policy; do not infer or configure one.
 
+## Pull requests and squash merges
+
+Both repositories are configured so a GitHub squash merge uses the pull
+request title as the subject and the pull request body as the body, and `main`
+accepts squash merges only. The pull request is therefore responsible for the
+message that lands on `main`.
+
+- Title the pull request with the Conventional Commit header: `type(scope):`
+  plus an imperative description, at most 72 characters, no trailing
+  punctuation.
+- The pull request body becomes the squash body; keep every line within 100
+  characters.
+- End the body with one `Implementation: IMP-####` line per implementation
+  record the pull request changes, kept as the final paragraph so Git parses
+  them as trailers.
+- Every referenced identifier must name an implementation record in the
+  validated tree, that record must be changed by the same commit or pull
+  request, and it must have an `[Unreleased]` changelog entry. Unknown,
+  malformed, repeated, unchanged, or unreleased references fail.
+- `.github/PULL_REQUEST_TEMPLATE.md` carries this contract, and the root
+  `quality` workflow runs `pnpm implementation:pr -- <base-sha> <head-sha>
+<message-file>` on pull requests, so the squash message is validated with
+  the same rules as a local commit.
+
+### GitHub multi-commit squash messages
+
+GitHub can still generate its own multi-commit squash body: every source
+commit is listed as a `* subject` section followed by a `---------` separator
+and generated trailers. Range validation reads that documented shape section
+by section:
+
+- each section is validated as its own message, including Commitlint on its
+  subject and body;
+- each section must carry at least one valid `Implementation: IMP-####`
+  trailer, and every referenced record must exist, be changed by the squash
+  commit, and have an `[Unreleased]` changelog entry;
+- several implementation identifiers are accepted, exactly like the pull
+  request body form;
+- any other message, including markdown bullet lists in an ordinary commit
+  body, keeps the ordinary commit rules.
+
+No blanket exception exists for historical commits, and historical messages
+are never rewritten.
+
 Automated dependency updates, release operations, merges, and reverts require
 narrowly documented handling; none is a generic bypass. Historical commit
 messages are never rewritten.
@@ -62,13 +106,17 @@ messages are never rewritten.
 - `pnpm lint` runs source lint and static record/changelog governance.
 - `pnpm implementation:validate` validates current frontend documents.
 - `pnpm implementation:validate -- --staged` reads the Git index snapshot.
-- The root `commit-msg` hook runs Commitlint for every commit and validates an
-  implementation trailer against staged records when frontend paths change.
+- The root `commit-msg` hook runs Commitlint for every commit and validates the
+  implementation references against staged records when frontend paths change.
+- `pnpm implementation:pr -- <base-sha> <head-sha> <message-file>` validates a
+  pull request title and body as its future squash commit message.
 - The root `pre-push` hook runs the existing unit-only quality command and
   outgoing commit checks; frontend records are required only for commits that
   change frontend-owned files.
 - GitHub Actions validates record/changelog state, commit conventions, the
-  incoming range, and existing quality gates.
+  incoming range, the pull request message on pull requests, and existing
+  quality gates. A push of a new branch compares against the merge base with
+  the default branch instead of the repository root.
 
 Checks must report actionable failures and exit nonzero. They never stage or
 discard files, amend commits, or swallow errors. CI must fetch enough history

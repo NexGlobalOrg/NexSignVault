@@ -6,10 +6,13 @@ import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  changelogEntryIds,
   hasFrontendChangesInRange,
+  implementationReferences,
   main,
   parsePushRefUpdates,
   parseIndexEntries,
+  parseSquashCommitSections,
   validateCommitTraceability,
   validateCommitRange,
   validateImplementationDocuments,
@@ -31,6 +34,51 @@ afterEach(() => {
   vi.resetAllMocks();
   vi.useRealTimers();
 });
+
+/**
+ * Keep a Changelog category used by the changelog snapshots.
+ *
+ * @remarks
+ * Records must carry an Unreleased changelog entry inside a real category.
+ *
+ */
+const changelogCategory = "### Changed";
+
+/**
+ * Trailer text for the second implementation record in multi-reference cases.
+ *
+ * @remarks
+ * Shared so positive and negative cases reference the same identifier.
+ *
+ */
+const secondImplementationTrailer = "Implementation: IMP-0002";
+
+/**
+ * Heading for a released changelog section in the test snapshots.
+ *
+ * @remarks
+ * Released entries must stay outside the active Unreleased validation set.
+ *
+ */
+const releasedHeading = "## [0.1.0]";
+
+/**
+ * Commit message file name used by the hook and pull request command tests.
+ *
+ * @remarks
+ * Both commands resolve the message path from the caller directory.
+ *
+ */
+const messageFile = "message.txt";
+
+/**
+ * Git command name used by push-base and pull request range resolution.
+ *
+ * @remarks
+ * Shared so both resolution paths are asserted against the same command.
+ *
+ */
+const mergeBaseCommand = "merge-base";
 
 /**
  * Holds stable paths and delimiters used by the governance fixtures.
@@ -138,7 +186,7 @@ function validSnapshot(options = {}) {
     fixture.blank,
     fixture.unreleasedHeading,
     fixture.blank,
-    "### Changed",
+    changelogCategory,
     fixture.blank,
     `- [${fixture.recordId} — ${fixture.title}](${fixture.recordPath}): ${summary}`,
     fixture.blank,
@@ -475,7 +523,7 @@ describe("staged snapshot and commit traceability", () => {
         ...options,
         trailers: ["Implementation: bad"],
       }).join("\n"),
-    ).toContain("Implementation trailer must use the IMP-#### format");
+    ).toContain("Invalid Implementation trailer: Implementation: bad");
     expect(
       validateCommitTraceability({
         ...options,
@@ -485,9 +533,11 @@ describe("staged snapshot and commit traceability", () => {
     expect(
       validateCommitTraceability({
         ...options,
-        trailers: [fixture.implementationTrailer, "Implementation: IMP-0002"],
+        trailers: [fixture.implementationTrailer, secondImplementationTrailer],
       }).join("\n"),
-    ).toContain("requires exactly one Implementation");
+    ).toContain(
+      "Commit references IMP-0002, but its record is absent from the staged snapshot.",
+    );
     expect(
       validateCommitTraceability({
         ...options,
@@ -698,7 +748,7 @@ describe("command dispatch and Git snapshots", () => {
     const output = vi
       .spyOn(process.stdout, "write")
       .mockImplementation(() => true);
-    await main(["commit", "--", "message.txt"]);
+    await main(["commit", "--", messageFile]);
     expect(output).toHaveBeenCalledWith(fixture.success);
     expect(execFileSync).toHaveBeenCalledWith(
       "git",
@@ -861,7 +911,7 @@ describe("command dispatch and Git snapshots", () => {
         };
       return {
         status: 0,
-        stdout: args[0] === "merge-base" ? "common\n" : "main-sha\n",
+        stdout: args[0] === mergeBaseCommand ? "common\n" : "main-sha\n",
         stderr: "",
       };
     });
@@ -872,5 +922,345 @@ describe("command dispatch and Git snapshots", () => {
       ["rev-list", "--reverse", "common..local"],
       expect.any(Object),
     );
+  });
+});
+describe("GitHub squash merge traceability", () => {
+  const secondRecordPath = "docs/implementation-plan/0002-second-record.md";
+  const secondRecordId = "IMP-0002";
+  const secondReference = secondImplementationTrailer;
+  const changedCategory = changelogCategory;
+  const squashSubject = "feat(governance): land the squash policy";
+  const fixSubject = "fix(governance): correct the trailer parser";
+  const squashBullet = `* ${squashSubject}`;
+  const fixBullet = `* ${fixSubject}`;
+  const coauthorTrailer =
+    "Co-authored-by: Example <example@users.noreply.github.com>";
+  const policyDescription = "Describe the policy and its validation evidence.";
+  const secondDescription =
+    "Describe the second source commit and its validation evidence.";
+
+  /**
+   * Builds records and changelog identifiers for multi-reference cases.
+   *
+   * @remarks
+   * Both identifiers are Unreleased entries, while a released identifier stays
+   * outside the accepted set.
+   *
+   * @returns Records map and changelog identifiers for two implementation records.
+   *
+   */
+  function twoRecordContext() {
+    const records = new Map([
+      [
+        fixture.recordId,
+        { path: fixture.recordPath, metadata: { id: fixture.recordId } },
+      ],
+      [
+        secondRecordId,
+        { path: secondRecordPath, metadata: { id: secondRecordId } },
+      ],
+    ]);
+    const changelogIds = changelogEntryIds(
+      [
+        fixture.changelogHeading,
+        fixture.blank,
+        fixture.unreleasedHeading,
+        fixture.blank,
+        changedCategory,
+        fixture.blank,
+        `- [${fixture.recordId} — ${fixture.title}](${fixture.recordPath}): Completed: validated.`,
+        fixture.blank,
+        `- [${secondRecordId} — Second record](${secondRecordPath}): Completed: validated.`,
+        fixture.blank,
+        releasedHeading,
+        fixture.blank,
+        "- [IMP-0003 — Old](docs/implementation-plan/0003-old.md): Released: old.",
+      ].join("\n"),
+    );
+    return { records, changelogIds };
+  }
+
+  it("accepts the pull request title and body squash shape with several references", () => {
+    const { records, changelogIds } = twoRecordContext();
+    const message = [
+      squashSubject,
+      fixture.blank,
+      "Describe the policy change and why it applies to every merge method.",
+      fixture.blank,
+      fixture.implementationTrailer,
+      secondReference,
+    ].join("\n");
+    const findings = validateCommitTraceability({
+      message,
+      trailers: [fixture.implementationTrailer, secondReference],
+      stagedPaths: new Set([fixture.recordPath, secondRecordPath]),
+      records,
+      changelogIds,
+    });
+    expect(findings).toEqual([]);
+    expect(parseSquashCommitSections(message)).toBeNull();
+  });
+
+  it("accepts GitHub multi-commit squash sections with one reference each", () => {
+    const { records, changelogIds } = twoRecordContext();
+    const message = [
+      squashSubject,
+      fixture.blank,
+      squashBullet,
+      fixture.blank,
+      "Describe the first source commit and its validation evidence.",
+      fixture.blank,
+      fixture.implementationTrailer,
+      fixture.blank,
+      fixBullet,
+      fixture.blank,
+      secondDescription,
+      fixture.blank,
+      secondReference,
+      fixture.blank,
+      "---------",
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    expect(
+      parseSquashCommitSections(message)?.map((section) => section.subject),
+    ).toEqual([squashSubject, fixSubject]);
+    expect(
+      validateCommitTraceability({
+        message,
+        trailers: [coauthorTrailer],
+        stagedPaths: new Set([fixture.recordPath, secondRecordPath]),
+        records,
+        changelogIds,
+      }),
+    ).toEqual([]);
+  });
+
+  it("rejects squash sections without references or with invalid ones", () => {
+    const { records, changelogIds } = twoRecordContext();
+    const message = [
+      squashSubject,
+      fixture.blank,
+      squashBullet,
+      fixture.blank,
+      "Describe the first source commit without any trailer.",
+      fixture.blank,
+      fixBullet,
+      fixture.blank,
+      "Describe the malformed reference below.",
+      fixture.blank,
+      "Implementation: IMP-12",
+      fixture.blank,
+      "---------",
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    const findings = validateCommitTraceability({
+      message,
+      trailers: [],
+      stagedPaths: new Set([fixture.recordPath, secondRecordPath]),
+      records,
+      changelogIds,
+    }).join("\n");
+    expect(findings).toContain(
+      `Squash commit section "${squashBullet}" requires an Implementation`,
+    );
+    expect(findings).toContain(
+      "Invalid Implementation trailer: Implementation: IMP-12",
+    );
+  });
+
+  it("rejects unknown, unchanged, unreleased, and repeated references", () => {
+    const { records, changelogIds } = twoRecordContext();
+    const message = [
+      squashSubject,
+      fixture.blank,
+      squashBullet,
+      fixture.blank,
+      "Describe the source commit and its references.",
+      fixture.blank,
+      fixture.implementationTrailer,
+      secondReference,
+      "Implementation: IMP-0099",
+      fixture.blank,
+      "---------",
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    const unchanged = validateCommitTraceability({
+      message,
+      trailers: [],
+      stagedPaths: new Set([fixture.recordPath]),
+      records,
+      changelogIds,
+    }).join("\n");
+    expect(unchanged).toContain(
+      "IMP-0002: its implementation record must be updated in this commit.",
+    );
+    expect(unchanged).toContain(
+      "Commit references IMP-0099, but its record is absent from the staged snapshot.",
+    );
+    const missingChangelog = validateCommitTraceability({
+      message,
+      trailers: [],
+      stagedPaths: new Set([fixture.recordPath, secondRecordPath]),
+      records,
+      changelogIds: new Set([fixture.recordId]),
+    }).join("\n");
+    expect(missingChangelog).toContain(
+      "IMP-0002: no CHANGELOG.md Unreleased entry was found.",
+    );
+    const repeated = validateCommitTraceability({
+      message: [
+        squashSubject,
+        fixture.blank,
+        policyDescription,
+        fixture.blank,
+        fixture.implementationTrailer,
+        fixture.implementationTrailer,
+      ].join("\n"),
+      trailers: [fixture.implementationTrailer, fixture.implementationTrailer],
+      stagedPaths: new Set([fixture.recordPath]),
+      records,
+      changelogIds,
+    }).join("\n");
+    expect(repeated).toContain(
+      "Commit message lists the same implementation record more than once.",
+    );
+  });
+
+  it("keeps ordinary message rules and ignores bullet-shaped bodies", () => {
+    const { records, changelogIds } = twoRecordContext();
+    expect(
+      parseSquashCommitSections(
+        [
+          squashSubject,
+          fixture.blank,
+          "* first item",
+          "* second item",
+          fixture.blank,
+          fixture.implementationTrailer,
+        ].join("\n"),
+      ),
+    ).toBeNull();
+    expect(
+      implementationReferences([
+        fixture.implementationTrailer,
+        "Implementation: invalid",
+      ]).findings,
+    ).toEqual(["Invalid Implementation trailer: Implementation: invalid"]);
+    expect(
+      validateCommitTraceability({
+        message: [squashSubject, fixture.blank, policyDescription].join("\n"),
+        trailers: [],
+        stagedPaths: new Set([fixture.recordPath]),
+        records,
+        changelogIds,
+      }).join("\n"),
+    ).toContain(
+      "Commit message requires at least one Implementation: IMP-#### trailer.",
+    );
+  });
+
+  it("collects only Unreleased changelog identifiers", () => {
+    const ids = changelogEntryIds(
+      [
+        fixture.unreleasedHeading,
+        `- [${fixture.recordId} — ${fixture.title}](${fixture.recordPath}): Completed: one.`,
+        releasedHeading,
+        "- [IMP-0002 — Two](docs/implementation-plan/0002-two.md): Released: two.",
+      ].join("\n"),
+    );
+    expect([...ids]).toEqual([fixture.recordId]);
+    expect(changelogEntryIds(`${fixture.changelogHeading}\n`).size).toBe(0);
+  });
+
+  it("rejects layouts that only resemble a GitHub squash message", () => {
+    const withoutSeparator = [
+      squashSubject,
+      fixture.blank,
+      squashBullet,
+      fixture.blank,
+      fixture.implementationTrailer,
+    ].join("\n");
+    const footerProse = [
+      squashSubject,
+      fixture.blank,
+      squashBullet,
+      fixture.blank,
+      fixture.implementationTrailer,
+      fixture.blank,
+      "---------",
+      fixture.blank,
+      "Not a trailer line.",
+    ].join("\n");
+    const leadProse = [
+      squashSubject,
+      fixture.blank,
+      "Plain prose before any bullet.",
+      fixture.blank,
+      squashBullet,
+      fixture.blank,
+      fixture.implementationTrailer,
+      fixture.blank,
+      "---------",
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    const emptyBody = [
+      squashSubject,
+      fixture.blank,
+      "",
+      "---------",
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    for (const message of [withoutSeparator, footerProse, leadProse, emptyBody])
+      expect(parseSquashCommitSections(message)).toBeNull();
+  });
+
+  it("ignores the changelog check when no identifier set is supplied", () => {
+    const { records } = twoRecordContext();
+    expect(
+      validateCommitTraceability({
+        message: [
+          squashSubject,
+          fixture.blank,
+          policyDescription,
+          fixture.blank,
+          fixture.implementationTrailer,
+        ].join("\n"),
+        trailers: [fixture.implementationTrailer],
+        stagedPaths: new Set([fixture.recordPath]),
+        records,
+      }),
+    ).toEqual([]);
+  });
+
+  it("validates a pull request message as the future squash commit", async () => {
+    const files = validSnapshot();
+    const message = `${fixture.commitMessage}`;
+    vi.spyOn(ts.sys, "readFile").mockReturnValue(message);
+    vi.mocked(execFileSync).mockImplementation((command, args) => {
+      if (command === "pnpm") return "";
+      if (args[0] === mergeBaseCommand) return "base-sha\n";
+      if (args[0] === "diff")
+        return `frontend/${fixture.recordPath}\nREADME.md\n`;
+      if (args[0] === "ls-tree")
+        return `frontend/CHANGELOG.md\0frontend/${fixture.recordPath}\0`;
+      if (args[0] === "show") {
+        const spec = String(args[1]);
+        const path = spec.slice(spec.indexOf(":") + 1);
+        return files.get(path.slice("frontend/".length));
+      }
+      if (args[0] === fixture.interpretTrailers)
+        return `${fixture.implementationTrailer}\n`;
+      throw new Error(`Unexpected command ${args.join(" ")}`);
+    });
+    const output = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation(() => true);
+    await main(["pr", "--", "base-sha", "head-sha", messageFile]);
+    expect(output).toHaveBeenCalledWith(fixture.success);
   });
 });
