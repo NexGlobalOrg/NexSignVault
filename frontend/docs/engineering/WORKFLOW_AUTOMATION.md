@@ -46,7 +46,7 @@ called workflows); do not add another workflow parser.
 `pnpm lint` (and therefore `pnpm quality` and `make quality`) runs
 `node scripts/governance/validate-workflow-definitions.mjs` from `frontend/`.
 The script executes the official standalone FlowGraph CLI from the pinned
-`@alvarolorentedev/opencode-flowgraph` development dependency against the
+`@alvarolorentedev/opencode-flowgraph@2.0.1` development dependency against the
 monorepo-root `.flowgraph/` directory and reports its diagnostics for any
 invalid workflow. The check needs no OpenCode service, credentials, or global
 configuration, so it behaves identically locally and in CI.

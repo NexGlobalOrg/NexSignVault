@@ -147,7 +147,9 @@ None. Make and pnpm commands are unchanged.
 
 ## 19. Dependencies
 
-None added. FlowGraph is a global OpenCode plugin, not a repository dependency.
+No dependency is added by IMP-0100. IMP-0101 adds the exact pinned
+`@alvarolorentedev/opencode-flowgraph@2.0.1` development dependency for the
+standalone validator; the OpenCode plugin itself remains a global installation.
 
 ## 20. Data and State Changes
 
