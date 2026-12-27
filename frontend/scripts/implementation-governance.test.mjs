@@ -13,6 +13,7 @@ import {
   parsePushRefUpdates,
   parseIndexEntries,
   parseSquashCommitSections,
+  stripGeneratedFooter,
   validateCommitTraceability,
   validateCommitRange,
   validateImplementationDocuments,
@@ -79,6 +80,16 @@ const messageFile = "message.txt";
  *
  */
 const mergeBaseCommand = "merge-base";
+
+/**
+ * Finding text for a commit message without any implementation reference.
+ *
+ * @remarks
+ * Shared by the ordinary and pull request message cases.
+ *
+ */
+const missingImplementationFinding =
+  "Commit message requires at least one Implementation: IMP-#### trailer.";
 
 /**
  * Holds stable paths and delimiters used by the governance fixtures.
@@ -1157,9 +1168,62 @@ describe("GitHub squash merge traceability", () => {
         records,
         changelogIds,
       }).join("\n"),
-    ).toContain(
-      "Commit message requires at least one Implementation: IMP-#### trailer.",
+    ).toContain(missingImplementationFinding);
+  });
+
+  it("reads pull request trailers placed above the generated GitHub footer", () => {
+    const { records, changelogIds } = twoRecordContext();
+    const message = [
+      squashSubject,
+      fixture.blank,
+      policyDescription,
+      fixture.blank,
+      fixture.implementationTrailer,
+      fixture.blank,
+      "---------",
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    expect(stripGeneratedFooter(message)).toBe(
+      [
+        squashSubject,
+        fixture.blank,
+        policyDescription,
+        fixture.blank,
+        fixture.implementationTrailer,
+      ].join("\n"),
     );
+    expect(
+      validateCommitTraceability({
+        message,
+        trailers: [fixture.implementationTrailer],
+        stagedPaths: new Set([fixture.recordPath]),
+        records,
+        changelogIds,
+      }),
+    ).toEqual([]);
+    const withoutImplementation = [
+      squashSubject,
+      fixture.blank,
+      policyDescription,
+      fixture.blank,
+      "---------",
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    expect(
+      validateCommitTraceability({
+        message: withoutImplementation,
+        trailers: [],
+        stagedPaths: new Set([fixture.recordPath]),
+        records,
+        changelogIds,
+      }).join("\n"),
+    ).toContain(missingImplementationFinding);
+    expect(stripGeneratedFooter(`${message}\nNot a trailer line.`)).toContain(
+      "---------",
+    );
+    expect(stripGeneratedFooter(policyDescription)).toBe(policyDescription);
   });
 
   it("collects only Unreleased changelog identifiers", () => {
