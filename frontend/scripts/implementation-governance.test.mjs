@@ -1226,6 +1226,55 @@ describe("GitHub squash merge traceability", () => {
     expect(stripGeneratedFooter(policyDescription)).toBe(policyDescription);
   });
 
+  it("ignores a generated co-author paragraph after the trailer block", () => {
+    const { records, changelogIds } = twoRecordContext();
+    const message = [
+      squashSubject,
+      fixture.blank,
+      policyDescription,
+      fixture.blank,
+      fixture.implementationTrailer,
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    expect(stripGeneratedFooter(message)).toBe(
+      [
+        squashSubject,
+        fixture.blank,
+        policyDescription,
+        fixture.blank,
+        fixture.implementationTrailer,
+      ].join("\n"),
+    );
+    expect(
+      validateCommitTraceability({
+        message,
+        trailers: [fixture.implementationTrailer],
+        stagedPaths: new Set([fixture.recordPath]),
+        records,
+        changelogIds,
+      }),
+    ).toEqual([]);
+    const withoutImplementation = [
+      squashSubject,
+      fixture.blank,
+      policyDescription,
+      fixture.blank,
+      coauthorTrailer,
+    ].join("\n");
+    expect(
+      validateCommitTraceability({
+        message: withoutImplementation,
+        trailers: [],
+        stagedPaths: new Set([fixture.recordPath]),
+        records,
+        changelogIds,
+      }).join("\n"),
+    ).toContain(missingImplementationFinding);
+    const plainMessage = "feat(governance): keep the body";
+    expect(stripGeneratedFooter(plainMessage)).toBe(plainMessage);
+  });
+
   it("collects only Unreleased changelog identifiers", () => {
     const ids = changelogEntryIds(
       [

@@ -7,7 +7,7 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- [IMP-0093 — GitHub squash merge and commit traceability](docs/implementation-plan/0093-github-squash-merge-traceability.md): COMPLETED: squash commits use the pull request title and body, pull request messages are validated before merge, GitHub multi-commit squash sections, the generated GitHub footer, and several implementation references are supported, and every reference must exist, be changed by the same commit, and publish an Unreleased changelog entry.
+- [IMP-0093 — GitHub squash merge and commit traceability](docs/implementation-plan/0093-github-squash-merge-traceability.md): COMPLETED: squash commits use the pull request title and body, pull request messages are validated before merge, GitHub multi-commit squash sections, both generated GitHub footer layouts, and several implementation references are supported, and every reference must exist, be changed by the same commit, and publish an Unreleased changelog entry.
 
 ### Changed
 

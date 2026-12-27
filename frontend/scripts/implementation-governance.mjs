@@ -56,6 +56,7 @@ const policy = {
   requiredSectionCount: 38,
   zeroSha: "0000000000000000000000000000000000000000",
   mergeBaseCommand: "merge-base",
+  generatedFooterToken: "Co-authored-by",
   markdownExtension: ".md",
 };
 
@@ -1335,9 +1336,82 @@ export function stripGeneratedFooter(message) {
   const separatorIndex = lines.findIndex(
     (line, index) => index > 0 && /^-{3,}$/.test(line.trim()),
   );
-  if (separatorIndex < 0) return message;
-  if (!hasTrailerOnlyFooter(lines.slice(separatorIndex + 1))) return message;
-  return lines.slice(0, separatorIndex).join("\n").trimEnd();
+  if (
+    separatorIndex > 0 &&
+    hasTrailerOnlyFooter(lines.slice(separatorIndex + 1))
+  ) {
+    return lines.slice(0, separatorIndex).join("\n").trimEnd();
+  }
+  const end = trailingGeneratedFooterStart(lines);
+  if (end < 0) return message;
+  return lines.slice(0, Math.max(end, 1)).join("\n").trimEnd();
+}
+
+/**
+ * Finds where trailing GitHub generated trailer paragraphs begin.
+ *
+ * @remarks
+ * GitHub appends its generated co-author trailer as a separate trailing
+ * paragraph after the pull request body. Walking those paragraphs keeps a
+ * pull request trailer block in the last parsed paragraph.
+ *
+ * @param lines - Message lines of the stripped message.
+ *
+ * @returns Index of the first generated footer line, or -1 when absent.
+ *
+ */
+function trailingGeneratedFooterStart(lines) {
+  let footerStart = -1;
+  let end = lines.length;
+  while (end > 0) {
+    const start = lastParagraphStart(lines, end);
+    if (start === end) return footerStart;
+    if (!lines.slice(start, end).every(isGeneratedFooterLine)) {
+      return footerStart;
+    }
+    footerStart = start;
+    end = start - 1;
+  }
+  return footerStart;
+}
+
+/**
+ * Finds the first line of the last non-empty paragraph before an index.
+ *
+ * @remarks
+ * Trailing blank lines separate paragraphs in commit messages, so the result
+ * marks the paragraph boundary used by footer detection.
+ *
+ * @param lines - Message lines of the stripped message.
+ *
+ * @param end - Exclusive end index to scan backwards from.
+ *
+ * @returns Index of the paragraph start, or the requested end index when empty.
+ *
+ */
+function lastParagraphStart(lines, end) {
+  let cursor = end;
+  while (cursor > 0 && lines[cursor - 1].trim() === "") cursor -= 1;
+  const paragraphEnd = cursor;
+  while (cursor > 0 && lines[cursor - 1].trim() !== "") cursor -= 1;
+  return cursor === paragraphEnd ? end : cursor;
+}
+
+/**
+ * Reports whether one line is a GitHub generated trailer line.
+ *
+ * @remarks
+ * GitHub appends its generated co-author trailer as its own paragraph after
+ * the pull request body, so only that generated token identifies a footer.
+ *
+ * @param line - Message line to inspect.
+ *
+ * @returns Whether the line is a generated footer trailer.
+ *
+ */
+function isGeneratedFooterLine(line) {
+  const match = /^([A-Za-z][A-Za-z0-9-]*):\s+\S/.exec(line);
+  return match !== null && match[1] === policy.generatedFooterToken;
 }
 
 /**
