@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   changelogEntryIds,
   hasFrontendChangesInRange,
+  isAutomatedDependencyMessage,
+  validateAutomatedDependencyCommit,
   implementationReferences,
   main,
   parsePushRefUpdates,
@@ -1375,5 +1377,56 @@ describe("GitHub squash merge traceability", () => {
       .mockImplementation(() => true);
     await main(["pr", "--", "base-sha", "head-sha", messageFile]);
     expect(output).toHaveBeenCalledWith(fixture.success);
+  });
+});
+
+describe("automated dependency commit policy", () => {
+  const reactBumpMessage = "build(deps): Bump react from 18.3.1 to 18.4.0";
+  const packageJsonFile = "package.json";
+
+  it("accepts only the Dependabot subject over frontend dependency metadata", () => {
+    const message = "build(deps): Bump stylelint from 18.2.0 to 18.3.0";
+
+    expect(isAutomatedDependencyMessage(message)).toBe(true);
+    expect(
+      isAutomatedDependencyMessage(
+        "build(deps-dev): Bump @testing-library/user-event from 14 to 15",
+      ),
+    ).toBe(true);
+    expect(isAutomatedDependencyMessage("build(ci): update the runner")).toBe(
+      false,
+    );
+    expect(
+      validateAutomatedDependencyCommit({
+        changedPaths: [packageJsonFile, "pnpm-lock.yaml"],
+        message,
+      }),
+    ).toEqual([]);
+  });
+
+  it("rejects unrelated frontend paths, empty changes, and other subjects", () => {
+    const findings = validateAutomatedDependencyCommit({
+      changedPaths: ["src/App.tsx", packageJsonFile],
+      message: "build(deps): tidy the files",
+    }).join("\n");
+
+    expect(findings).toContain(
+      "Automated dependency commit subject must use build(deps): Bump <package>.",
+    );
+    expect(findings).toContain(
+      "Automated dependency commit cannot change src/App.tsx.",
+    );
+    expect(
+      validateAutomatedDependencyCommit({
+        changedPaths: [],
+        message: reactBumpMessage,
+      }).join("\n"),
+    ).toContain("must change dependency metadata");
+    expect(
+      validateAutomatedDependencyCommit({
+        changedPaths: ["docs/engineering/IMPLEMENTATION_WORKFLOW.md"],
+        message: reactBumpMessage,
+      }).join("\n"),
+    ).toContain("cannot change docs/engineering/IMPLEMENTATION_WORKFLOW.md.");
   });
 });
