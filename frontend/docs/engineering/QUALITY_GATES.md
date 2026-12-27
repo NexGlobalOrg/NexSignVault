@@ -151,3 +151,19 @@ run on the current Node runtime. `scripts/check-quality-integrity.test.mjs`
 asserts this policy during `pnpm quality`; actionlint is the recommended local
 linter for workflow syntax. Also test whether GitHub matches with fake Node.js
 runtime — all actions must be Node 24-compatible.
+
+## Canonical lint responsibilities
+
+`pnpm lint` is the single static entry point: implementation governance and
+quality integrity, the custom ESLint plugin build, workspace package builds,
+zero-warning ESLint, Stylelint, agents and skills checks, design governance,
+dependency-cruiser architecture, duplicate-code detection, and Knip dead-code
+analysis. `docs:check` delegates to `pnpm lint`. `pnpm quality` stays
+authoritative and no longer repeats those commands: it runs
+`quality:no-suppressions`, `lint`, formatting, typecheck, coverage, the
+production build, and mock-isolation verification.
+
+`pnpm lint:affected` and `pnpm test:affected` remain the scoped development
+commands; configuration, shared tooling, governance, and unmapped changes
+still fall back to comprehensive validation. Use `pnpm lint` for all static
+checks and `pnpm quality` before final closure.
