@@ -1377,3 +1377,106 @@ describe("GitHub squash merge traceability", () => {
     expect(output).toHaveBeenCalledWith(fixture.success);
   });
 });
+
+describe("historical GitHub squash regression fixtures", () => {
+  const implementation = `Implementation: ${fixture.recordId}`;
+  const secondRecordPath = "docs/implementation-plan/0002-second.md";
+  const singleCommitSubject =
+    "fix(governance): strip trailing generated co-author footer (#3)";
+  const coauthor =
+    "Co-authored-by: Gabriel <186773289+GabrielAlmeidaFlores@users.noreply.github.com>";
+
+  it("accepts the historical multi-commit bullet squash message", () => {
+    const message = [
+      "fix(governance): support GitHub squash merge traceability (#1)",
+      "",
+      "* fix(governance): support GitHub squash merge traceability",
+      "",
+      "Document the squash message contract.",
+      "",
+      implementation,
+      "",
+      "* fix(governance): read pull request trailers above the GitHub footer",
+      "",
+      "Strip the generated GitHub footer before trailer parsing.",
+      "",
+      secondImplementationTrailer,
+      "",
+      "---------",
+      "",
+      coauthor,
+    ].join("\n");
+    const records = new Map([
+      [
+        fixture.recordId,
+        { path: fixture.recordPath, metadata: { id: fixture.recordId } },
+      ],
+      ["IMP-0002", { path: secondRecordPath, metadata: { id: "IMP-0002" } }],
+    ]);
+
+    expect(
+      parseSquashCommitSections(message)?.map((section) => section.subject),
+    ).toEqual([
+      "fix(governance): support GitHub squash merge traceability",
+      "fix(governance): read pull request trailers above the GitHub footer",
+    ]);
+    expect(
+      validateCommitTraceability({
+        message,
+        trailers: [coauthor],
+        stagedPaths: new Set([fixture.recordPath, secondRecordPath]),
+        records,
+        changelogIds: new Set([fixture.recordId, "IMP-0002"]),
+      }),
+    ).toEqual([]);
+    expect(stripGeneratedFooter(message)).not.toContain("---------");
+  });
+
+  it("accepts the historical single-commit co-author paragraph squash", () => {
+    const message = [
+      singleCommitSubject,
+      "",
+      "GitHub appends its generated co-author trailer as a separate paragraph.",
+      "",
+      implementation,
+      "",
+      coauthor,
+    ].join("\n");
+
+    expect(parseSquashCommitSections(message)).toBeNull();
+    expect(stripGeneratedFooter(message)).not.toContain(coauthor);
+    expect(
+      validateCommitTraceability({
+        message,
+        trailers: [implementation],
+        stagedPaths: new Set([fixture.recordPath]),
+        records: new Map([
+          [
+            fixture.recordId,
+            { path: fixture.recordPath, metadata: { id: fixture.recordId } },
+          ],
+        ]),
+        changelogIds: new Set([fixture.recordId]),
+      }),
+    ).toEqual([]);
+  });
+
+  it("still rejects the same shapes without a valid implementation reference", () => {
+    const message = [
+      singleCommitSubject,
+      "",
+      "A body without any implementation reference.",
+      "",
+      coauthor,
+    ].join("\n");
+
+    expect(
+      validateCommitTraceability({
+        message,
+        trailers: [],
+        stagedPaths: new Set([fixture.recordPath]),
+        records: new Map(),
+      }).join("\n"),
+    ).toContain(missingImplementationFinding);
+  });
+});

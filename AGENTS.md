@@ -34,6 +34,17 @@ rules.
   and TypeScript to the frontend configuration; Serena indexes the monorepo
   with TypeScript and Go language-server support.
 
+## Agent execution obligations
+
+- Validate the reported problem before implementing and record the evidence.
+- Create the implementation record and linked changelog entry before editing.
+- Use only approved Git operations; never bypass runtime permission
+  restrictions or use `--no-verify` to hide a hook failure.
+- Never suppress, weaken, or raise thresholds, skip tests, or edit CI to avoid
+  a finding.
+- Never report an unexecuted command, hook, or remote check as passing; verify
+  the actual GitHub Actions result after pushing.
+
 ## Engineering requirements
 
 - Unit testing is the only authorized automated testing strategy across Nex
