@@ -12,9 +12,9 @@
     "#startup/*": "./src/*"
   },
   "scripts": {
-    "lint": "pnpm lint:governance && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0 && pnpm lint:styles",
+    "lint": "pnpm lint:governance && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0 && pnpm lint:styles && pnpm agents:check && pnpm design:check && pnpm lint:architecture && pnpm lint:duplicates && pnpm lint:dead-code",
     "lint:fix": "pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --fix --max-warnings=0",
-    "docs:check": "pnpm lint && pnpm agents:check && pnpm design:check",
+    "docs:check": "pnpm lint",
     "design:check": "node scripts/check-design-governance.mjs",
     "test:semantic-colors": "vitest run scripts/check-css-semantic-colors.test.mjs",
     "quality:no-suppressions": "node scripts/check-quality-integrity.mjs",
@@ -38,7 +38,7 @@
     "typecheck": "pnpm build:workspace-deps && pnpm --recursive --if-present typecheck && tsc -b --pretty false",
     "test": "pnpm --recursive --if-present test && vitest run --fsModuleCachePath \"$(node scripts/validation-cache.mjs vitest)\"",
     "test:coverage": "pnpm --filter @nexsignvault/contracts test:coverage && pnpm --filter @nexsignvault/validation test:coverage && pnpm --filter @nexsignvault/mock-backend test:coverage && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault test:coverage && vitest run --coverage --fsModuleCachePath \"$(node scripts/validation-cache.mjs vitest)\"",
-    "quality": "pnpm quality:no-suppressions && pnpm docs:check && pnpm format:check && pnpm typecheck && pnpm lint:architecture && pnpm lint:duplicates && pnpm lint:dead-code && pnpm test:coverage && pnpm --filter @nexsignvault/web build && node scripts/check-mock-isolation.mjs",
+    "quality": "pnpm quality:no-suppressions && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:coverage && pnpm --filter @nexsignvault/web build && node scripts/check-mock-isolation.mjs",
     "prepare": "pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && cd .. && husky .husky",
     "build:workspace-deps": "pnpm --filter @nexsignvault/contracts build && pnpm --filter @nexsignvault/validation build && pnpm --filter @nexsignvault/mock-backend build",
     "predev": "pnpm build:workspace-deps",

@@ -104,6 +104,10 @@ rules.
   technology-independent orchestration.
 - Run the smallest relevant checks during implementation and `make quality`
   before completion when feasible; report blockers rather than bypassing gates.
+- Use `pnpm lint:affected` and `pnpm test:affected` while developing, `pnpm lint`
+  for every static validation, and the complete `pnpm quality` before final
+  completion; preserve coverage thresholds, correct failures instead of
+  suppressing them, and report the actual commands you executed.
 
 ## Canonical policies
 

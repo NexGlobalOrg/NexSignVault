@@ -7,6 +7,10 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- [IMP-0097 — Canonical lint consolidation](docs/implementation-plan/0097-canonical-lint-consolidation.md): In progress: run every static validation—governance, ESLint, Stylelint, agents/skills, design, architecture, duplicates, and dead code—inside `pnpm lint`, with `pnpm quality` remaining authoritative without duplicates.
+
+### Changed
+
 - [IMP-0095 — GitHub Actions modernization](docs/implementation-plan/0095-github-actions-modernization.md): In progress: upgrade workflow actions to Node 24-ready majors pinned to commit SHAs with version comments, add timeouts, concurrency, and job-level permissions, and assert the workflow policy in the quality-integrity suite.
 
 ### Changed
