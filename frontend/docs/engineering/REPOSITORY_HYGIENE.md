@@ -16,23 +16,24 @@ physical filesystem validator in
 checks every direct entry, including hidden, ignored, untracked, and generated
 paths; it does not infer a clean root from Git's file list.
 
-| Root entry           | Repository-wide responsibility                                             |
-| -------------------- | -------------------------------------------------------------------------- |
-| `.git/`              | Git-managed repository metadata; accepted as a directory or worktree file. |
-| `.github/`           | GitHub-required workflows and repository automation.                       |
-| `.husky/`            | Git hooks that route validation for the entire monorepo.                   |
-| `.gitignore`         | Shared ignore rules for all applications and global generated data.        |
-| `.serena/`           | Monorepo project configuration for TypeScript and Go analysis.             |
-| `.vscode/`           | Shared editor settings, extension recommendations, tasks, and debugging.   |
-| `AGENTS.md`          | Repository-wide engineering and authorization instructions.                |
-| `CONTRIBUTING.md`    | Contribution policy shared by all applications.                            |
-| `Makefile`           | Delegates developer commands to their owning application.                  |
-| `README.md`          | Product purpose, monorepo boundaries, and root command index.              |
-| `SECURITY.md`        | GitHub-supported vulnerability reporting policy.                           |
-| `agents.config.json` | Registry of justified instruction boundaries.                              |
-| `contracts/`         | Canonical language-independent API sources.                                |
-| `frontend/`          | Self-contained React application and sole JavaScript workspace.            |
-| `graphify-out/`      | Shared code graph and repository-wide impact visualization.                |
+| Root entry           | Repository-wide responsibility                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `.git/`              | Git-managed repository metadata; accepted as a directory or worktree file.                                     |
+| `.github/`           | GitHub-required workflows and repository automation.                                                           |
+| `.husky/`            | Git hooks that route validation for the entire monorepo.                                                       |
+| `.gitignore`         | Shared ignore rules for all applications and global generated data.                                            |
+| `.serena/`           | Monorepo project configuration for TypeScript and Go analysis.                                                 |
+| `.vscode/`           | Shared editor settings, extension recommendations, tasks, and debugging.                                       |
+| `AGENTS.md`          | Repository-wide engineering and authorization instructions.                                                    |
+| `CONTRIBUTING.md`    | Contribution policy shared by all applications.                                                                |
+| `Makefile`           | Delegates developer commands to their owning application.                                                      |
+| `README.md`          | Product purpose, monorepo boundaries, and root command index.                                                  |
+| `SECURITY.md`        | GitHub-supported vulnerability reporting policy.                                                               |
+| `agents.config.json` | Registry of justified instruction boundaries.                                                                  |
+| `contracts/`         | Canonical language-independent API sources.                                                                    |
+| `frontend/`          | Self-contained React application and sole JavaScript workspace.                                                |
+| `graphify-out/`      | Shared code graph and repository-wide impact visualization.                                                    |
+| `.flowgraph/`        | Project-local OpenCode FlowGraph workflow definitions; runtime state lives in the ignored `.flowgraph/state/`. |
 
 `backend/` is optional and is accepted only when it contains `go.mod` and at
 least one Go source file. Do not create an empty backend. Frontend-specific
@@ -56,6 +57,7 @@ documentation and tests.
 | Generated contracts (`frontend/packages/contracts/src/generated/`) | Yes                                                         | Regenerate from root contracts                         | Contract owner           |
 | Serialized `.vscode/` and `.serena/` configuration                 | Yes                                                         | Retain shared configuration                            | Repository governance    |
 | Frozen `frontend/vendor/*.tgz` baseline                            | Yes                                                         | Retain migration-blocked baseline; ignore new archives | Repository governance    |
+| FlowGraph runtime state (`.flowgraph/state/`)                      | No                                                          | Ignore and delete                                      | Local developer          |
 | Temporary screenshots, archives, and logs                          | No                                                          | Ignore and delete                                      | Local developer          |
 
 ## Generated files and reproducibility

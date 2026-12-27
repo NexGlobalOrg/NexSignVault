@@ -118,6 +118,14 @@ const rootAllowlistDiagnosticFragment = "explicit repository-wide allowlist";
 const unregisteredRootPolicyEntryName = ".unregistered-policy";
 
 /**
+ * FlowGraph workflow directory name reused by repository-root ownership tests.
+ *
+ * @remarks
+ * Repository-wide tooling belongs at the monorepo root and not under `frontend/`.
+ *
+ */
+const flowgraphDirectoryName = ".flowgraph";
+/**
  * Runs a callback with an isolated filesystem representation of the repository
  * root and frontend workspace.
  *
@@ -1047,10 +1055,27 @@ describe("quality integrity checks", () => {
     expect(findings).toEqual([]);
   });
 
+  it("allows the FlowGraph workflow directory at the repository root", () => {
+    const findings = withRepositoryRoot((rootDirectory) => {
+      mkdirSync(flowgraphDirectoryName);
+      return inspectWorkspaceBoundary(
+        frontendWorkspaceFiles,
+        listRootDirectoryEntries(rootDirectory),
+        rootDirectory,
+      );
+    });
+
+    expect(findings).toEqual([]);
+  });
+
   it.each([
     {
       toolingDirectory: ".husky",
       createDirectory: () => mkdirSync("frontend/.husky"),
+    },
+    {
+      toolingDirectory: flowgraphDirectoryName,
+      createDirectory: () => mkdirSync(`frontend/${flowgraphDirectoryName}`),
     },
     {
       toolingDirectory: ".serena",
@@ -1503,6 +1528,15 @@ describe("repository hygiene policy", () => {
           "frontend/.env.demo",
           "frontend/vendor/nex-ui.tgz",
         ],
+      }),
+    ).toEqual([]);
+  });
+
+  it("accepts the FlowGraph runtime state exclusion", () => {
+    expect(
+      inspectRepositoryHygiene({
+        gitIgnore: `${validIgnore}\n/.flowgraph/state/`,
+        trackedPaths: [],
       }),
     ).toEqual([]);
   });

@@ -13,8 +13,14 @@ rules.
 
 ## Repository ownership
 
-- Root `.husky/`, `.serena/`, `.vscode/`, `.github/`, `.gitignore`, this file,
+- Root `.flowgraph/`, `.husky/`, `.serena/`, `.vscode/`, `.github/`, `.gitignore`, this file,
   `README.md`, and `Makefile` govern the entire monorepo.
+- FlowGraph delivery workflows live in `.flowgraph/`; see
+  [workflow automation](frontend/docs/engineering/WORKFLOW_AUTOMATION.md). Run
+  one write workflow per checkout, keep `.flowgraph/state/` ignored, and note
+  that `make lint` / `pnpm lint` validate the definitions through the official
+  standalone FlowGraph CLI from the pinned `@alvarolorentedev/opencode-flowgraph`
+  development dependency.
 - `frontend/` is the only current JavaScript/TypeScript workspace and owns its
   manifests, lockfile, dependencies, ESLint and TypeScript configuration,
   application code, docs, agents, and skills.

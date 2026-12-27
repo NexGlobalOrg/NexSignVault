@@ -35,7 +35,10 @@ architecture validation reports a finding.
    Graphify whenever policy or dependency relationships change. When
    instruction boundaries change, update `agents.config.json`, its governance
    tests, and `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md`.
-8. For record, changelog, hook, Commitlint, or CI range findings, follow
+8. For `.flowgraph` definitions, never parse workflow YAML in repository code.
+   Keep the `pnpm lint` wrapper calling the official FlowGraph CLI from the
+   pinned dependency and add fixture tests for every supported diagnostic.
+9. For record, changelog, hook, Commitlint, or CI range findings, follow
    [implementation traceability](../implementation-traceability/SKILL.md) and
    verify the precise worktree, index, or commit snapshot required by the gate.
 
