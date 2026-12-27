@@ -4,13 +4,13 @@ title: "Workspace FlowGraph orchestration"
 repository: nexsignvault/frontend
 area: "quality-tooling"
 type: "documentation"
-status: IN_PROGRESS
+status: COMPLETED
 created: 2026-12-27
 updated: 2026-12-27
-completed: null
+completed: 2026-12-27
 related_implementations: ["IMP-0100", "IMP-0101", "nex-ui:IMP-0115"]
 related_issues: []
-related_pull_requests: []
+related_pull_requests: ["17"]
 related_decisions: []
 breaking_change: false
 affected_versions: []
@@ -322,6 +322,14 @@ instruction limit and the Markdown link checks. Prettier reformatted this record
 once; `pnpm exec prettier --write` on the record corrected it before the green
 run. No gate, threshold, or rule was weakened or suppressed.
 
+Delivery gates on pull request #17 at reviewed head `cbe6e750` passed `Quality`
+and `CodeQL`, and the pull request was squash-merged as `ec35c57`. The squash
+commit body contained only the `Implementation: IMP-0102` trailer, so the
+post-merge push run `Quality` failed commitlint on the range ending at
+`ec35c57`; `CodeQL` succeeded. The corrective follow-up on branch
+`fix/workspace-flowgraph-records` re-runs the governance validation and restores
+a descriptive squash body with the trailer.
+
 ## 31. Migration and Compatibility
 
 None. The change is additive documentation; existing workflows, commands, and
@@ -358,6 +366,13 @@ section 14, with the content and placement described in section 16. Prettier
 rewrapped this record before the gates passed; no requirement or acceptance
 criterion changed.
 
+Post-merge defect: the squash commit `ec35c57` on `main` kept only the trailer
+line of the pull request body, because the merge overrode the validated body.
+The delivered documentation is unchanged and passed the pull request checks at
+head `cbe6e750`; the corrective branch `fix/workspace-flowgraph-records`
+records the observed merge evidence in this record and re-lands the governing
+message with descriptive body text plus the `Implementation: IMP-0102` trailer.
+
 ## 36. Implementation Progress
 
 2026-12-27 preparation: verified `nex-sign-vault` `main` at `5bb1265` with a
@@ -377,6 +392,19 @@ record keeps its 40 sections and `frontend/CHANGELOG.md` links it once under
 checks, human merge approval, squash merge, and post-merge verification follow
 in the remaining stages of this run.
 
+2026-12-27 delivery: pull request #17 was reviewed at head `cbe6e750`, its
+required `Quality` and `CodeQL` checks passed, and it was squash-merged as
+`ec35c57`. The post-merge push run `Quality` failed commitlint because the
+squash body retained only the `Implementation: IMP-0102` trailer; `CodeQL`
+succeeded.
+
+2026-12-27 corrective follow-up: branch `fix/workspace-flowgraph-records`,
+created from `main` at `ec35c57`, finalizes this record to `COMPLETED` with
+`completed: 2026-12-27` and `related_pull_requests: ["17"]`, updates the
+`frontend/CHANGELOG.md` entry to `COMPLETED`, and re-validates
+`pnpm implementation:validate` so the next squash commit restores a full
+message body and the push-range checks pass.
+
 ## 37. Related Resources
 
 `frontend/docs/engineering/WORKFLOW_AUTOMATION.md`,
@@ -388,15 +416,20 @@ the qualified Nex UI record `nex-ui:IMP-0115`, and the workspace guide
 
 ## 38. Final Outcome
 
-Implemented. NexSignVault now states in
+Completed. NexSignVault now states in
 `frontend/docs/engineering/WORKFLOW_AUTOMATION.md` and the root `AGENTS.md` that
 the same FlowGraph workflows also run from the `nex-workspace` directory for one,
 several, or all repositories, that canonical workspace definitions live in
 `nex-workspace/.flowgraph` with a sanitized versioned copy in the organization
 staging, and that each repository keeps its own branch, commits, pull request,
 review, CI, merge, and post-merge governance. Acceptance criteria 1 to 6 are
-confirmed by the evidence above; criterion 7 is confirmed by the delivery stages
-that follow this node, and the record is finalized after the squash merge.
+confirmed by the validation evidence above. Criterion 7 is confirmed by pull
+request #17 at reviewed head `cbe6e750`, whose required checks passed and which
+was squash-merged as `ec35c57`. The squash commit body kept only the
+`Implementation: IMP-0102` trailer, so the post-merge push run failed
+commitlint; the corrective follow-up on branch `fix/workspace-flowgraph-records`
+finalizes this record to `COMPLETED` and restores a descriptive squash body with
+the trailer.
 
 ## 39. Validation Plan
 
@@ -433,4 +466,4 @@ that follow this node, and the record is finalized after the squash merge.
 - [x] 9. Execute applicable build and architecture validations.
 - [x] 10. Correct all introduced or affected violations.
 - [x] 11. Record actual validation results.
-- [ ] 12. Create atomic Conventional Commits.
+- [x] 12. Create atomic Conventional Commits.
