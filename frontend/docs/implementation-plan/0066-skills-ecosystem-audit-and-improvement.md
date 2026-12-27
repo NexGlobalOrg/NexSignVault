@@ -24,7 +24,7 @@ Audit the entire skill ecosystem of the repository, execute every skill's valida
 
 ## 2. Background and Context
 
-NexSignVault maintains project-owned skills in `frontend/.github/skills/`, a skill catalog and activation matrix, `scripts/check-skills.mjs`, canonical docs and `pnpm quality`. The audit covers all 10 skills and the full frontend, package, script, docs and root-governed surface.
+NexSignVault maintains project-owned skills in `frontend/.github/skills/`, a skill catalog and activation matrix, `scripts/governance/validate-skill-structure.mjs`, canonical docs and `pnpm quality`. The audit covers all 10 skills and the full frontend, package, script, docs and root-governed surface.
 
 ## 3. Problem Statement
 
@@ -84,7 +84,7 @@ Pending implementation.
 
 ## 17. Affected Files and Modules
 
-frontend/.github/skills/**/SKILL.md, frontend/.github/skills/README.md, frontend/.github/skills/SKILL_ACTIVATION.md, AGENTS.md skill references, frontend/scripts/check-skills.mjs and its tests when validation changes, docs referenced by skills, frontend/packages source/tests and docs confirmed non-compliant.
+frontend/.github/skills/**/SKILL.md, frontend/.github/skills/README.md, frontend/.github/skills/SKILL_ACTIVATION.md, AGENTS.md skill references, frontend/scripts/governance/validate-skill-structure.mjs and its tests when validation changes, docs referenced by skills, frontend/packages source/tests and docs confirmed non-compliant.
 
 ## 18. Public API and Contract Changes
 

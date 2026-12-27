@@ -8,7 +8,7 @@ import {
   inspectSkillDocument,
   inspectSkillIndex,
   runCheck,
-} from "#scripts/check-skills.mjs";
+} from "#scripts/governance/validate-skill-structure.mjs";
 
 /**
  * Stable identifiers and paths used to construct skill-checker scenarios.
@@ -165,7 +165,8 @@ describe("inspectSkillIndex", () => {
   describe("skill checker process", () => {
     let created = false;
     const root = ".skill-check-fixture";
-    const scriptPath = ".skill-check-fixture/frontend/scripts/check-skills.mjs";
+    const scriptPath =
+      ".skill-check-fixture/frontend/scripts/governance/validate-skill-structure.mjs";
     const catalogPath =
       ".skill-check-fixture/frontend/.github/skills/README.md";
     const matrixPath =
@@ -194,11 +195,16 @@ describe("inspectSkillIndex", () => {
         cwd: root,
       });
       expect(git.status).toBe(0);
-      mkdirSync(".skill-check-fixture/frontend/scripts", { recursive: true });
+      mkdirSync(".skill-check-fixture/frontend/scripts/governance", {
+        recursive: true,
+      });
       mkdirSync(".skill-check-fixture/frontend/.github/skills/demo-skill", {
         recursive: true,
       });
-      copyFileSync("scripts/check-skills.mjs", scriptPath);
+      copyFileSync(
+        "scripts/governance/validate-skill-structure.mjs",
+        scriptPath,
+      );
       const index = `[Demo](./${fixtureNames.demo}/SKILL.md)\n`;
       writeFileSync(catalogPath, index);
       writeFileSync(matrixPath, index);

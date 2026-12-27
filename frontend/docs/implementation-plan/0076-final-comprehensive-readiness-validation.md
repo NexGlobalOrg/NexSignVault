@@ -144,7 +144,7 @@ Web coverage final: **93.58% statements, 85.04% branches, 95.27% functions, 94.0
 
 ## 30. Quality Gate Results
 
-`pnpm quality` initially failed at ESLint on a duplicate literal in `scripts/check-eslint-plugin-integrity.test.mjs`; fixed with a shared `informativeDocsRuleId` constant and `pnpm lint` passed. It then failed Prettier on implementation records `0071`/`0075` (formatted) and branch coverage at **83.97%** (threshold 85%). After adding the meaningful tests above, branch coverage passed at **85.14%**; after adding the mock-isolation checker and additional tests, the final complete run passed with **exit 0**:
+`pnpm quality` initially failed at ESLint on a duplicate literal in `scripts/governance/eslint-plugin-integrity.test.mjs`; fixed with a shared `informativeDocsRuleId` constant and `pnpm lint` passed. It then failed Prettier on implementation records `0071`/`0075` (formatted) and branch coverage at **83.97%** (threshold 85%). After adding the meaningful tests above, branch coverage passed at **85.14%**; after adding the mock-isolation checker and additional tests, the final complete run passed with **exit 0**:
 
 - `quality:no-suppressions`: no prohibited comments/suppressions across 559 source/config files
 - `docs:check`, agents (19 AGENTS files, 6 custom profiles) and skills (10 skills) checks passed
@@ -152,9 +152,9 @@ Web coverage final: **93.58% statements, 85.04% branches, 95.27% functions, 94.0
 - lint, Stylelint, format check, typecheck, architecture, duplicates and dead-code passed
 - `test:coverage`: contracts 93.2% stmts/97.77% branches; validation 98.86%/87%; mock-backend 92.02%/85.94%; eslint-plugin 90.25%/81.83%; web 93.58%/85.04%; all suites passed
 - production web build succeeded (non-fatal chunk-size and Zod Rollup-comment warnings)
-- `node scripts/check-mock-isolation.mjs` passed: `Production assets exclude mock backend implementation markers`
+- `node scripts/build/verify-mock-isolation.mjs` passed: `Production assets exclude mock backend implementation markers`
 
-Additional isolation verification: the production build contains no `__msw-cookie-store__`, `Mock Service Worker`, `DexieEnvelopeStateStore`, or mock payload marker; a demo build (`pnpm --filter @nexsignvault/web build:demo`) succeeded and included the dedicated mock browser chunk. The startup guard prevents the dynamic mock import in production builds. `git diff --check` now passes after removing trailing whitespace from `scripts/check-documentation.mjs`. Workflows present: `codeql.yml`, `quality.yml`; quality workflow runs commit-range validation, `pnpm audit`, and `pnpm quality`.
+Additional isolation verification: the production build contains no `__msw-cookie-store__`, `Mock Service Worker`, `DexieEnvelopeStateStore`, or mock payload marker; a demo build (`pnpm --filter @nexsignvault/web build:demo`) succeeded and included the dedicated mock browser chunk. The startup guard prevents the dynamic mock import in production builds. `git diff --check` now passes after removing trailing whitespace from `scripts/documentation/validate-documentation.mjs`. Workflows present: `codeql.yml`, `quality.yml`; quality workflow runs commit-range validation, `pnpm audit`, and `pnpm quality`.
 
 Fresh running-app smoke check (390x844): NexSignVault documents page reported no page-level horizontal overflow (`documentElement.scrollWidth=390`, `clientWidth=390`). Nex UI showcase Button page initially reported `440` vs `390`; that confirmed overflow was subsequently fixed in Nex UI IMP-0080 with long-label wrapping and verified at `390` vs `390`.
 
@@ -176,7 +176,7 @@ Mandatory quality gates pass, but the runtime prohibits `git add`/`git commit`/p
 
 ## 35. Implementation Deviations
 
-Confirmed and corrected during the final audit: duplicate-string lint failure in the ESLint integrity test; Prettier failures in implementation records; branch coverage below threshold (raised with behavior-focused tests); trailing whitespace in `scripts/check-documentation.mjs`; production assets containing mock-backend implementation code (fixed with a build-time guard plus deterministic `check-mock-isolation` validator and tests). The requested atomic Git commits were not created because of the runtime restriction. Historical records not completed in this audit remain unchanged and flagged.
+Confirmed and corrected during the final audit: duplicate-string lint failure in the ESLint integrity test; Prettier failures in implementation records; branch coverage below threshold (raised with behavior-focused tests); trailing whitespace in `scripts/documentation/validate-documentation.mjs`; production assets containing mock-backend implementation code (fixed with a build-time guard plus deterministic `check-mock-isolation` validator and tests). The requested atomic Git commits were not created because of the runtime restriction. Historical records not completed in this audit remain unchanged and flagged.
 
 ## 36. Implementation Progress
 

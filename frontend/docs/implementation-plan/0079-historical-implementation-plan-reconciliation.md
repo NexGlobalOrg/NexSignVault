@@ -191,7 +191,7 @@ Pendente de execução.
 
 ## 37. Related Resources
 
-registros IN_PROGRESS, docs/engineering/IMPLEMENTATION_TRACEABILITY.md, scripts/implementation-governance.mjs, CHANGELOG.md, quality gates.
+registros IN_PROGRESS, docs/engineering/IMPLEMENTATION_TRACEABILITY.md, scripts/governance/validate-implementation-records.mjs, CHANGELOG.md, quality gates.
 
 ## 38. Final Outcome
 

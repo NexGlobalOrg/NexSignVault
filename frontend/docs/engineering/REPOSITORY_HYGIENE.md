@@ -12,7 +12,7 @@ frontend-specific manifests and tool configuration stay inside `frontend/`.
 
 The root is a governance and orchestration boundary, not an application. The
 physical filesystem validator in
-[`check-quality-integrity.mjs`](../../scripts/check-quality-integrity.mjs)
+[`validate-quality-integrity.mjs`](../../scripts/governance/validate-quality-integrity.mjs)
 checks every direct entry, including hidden, ignored, untracked, and generated
 paths; it does not infer a clean root from Git's file list.
 

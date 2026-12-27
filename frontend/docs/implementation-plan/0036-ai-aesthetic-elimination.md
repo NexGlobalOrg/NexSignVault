@@ -128,7 +128,7 @@ system produces a cohesive interface without page-specific workarounds.
 - `docs/ux/ANTI_PATTERNS.md` covers many composition defects but not the
   AI-aesthetic cluster (excessive radii, gradients/shadows, nested containers,
   redundant eyebrows/subtitles, generic empty states).
-- `scripts/check-design-governance.mjs` requires fixed section headings/phrases
+- `scripts/documentation/validate-design-governance.mjs` requires fixed section headings/phrases
   and is unit-tested.
 - `src/styles.css` has raw gap values (`2px`), timeline margin, and radius-lg on
   panels/metrics; `.document-upload .document-upload-dropzone` overrides shared
@@ -199,7 +199,7 @@ Planned; record verified outcomes after implementation.
 
 - `docs/ux/GUIDELINES.md`, `docs/ux/ANTI_PATTERNS.md`
 - `.github/skills/visual-quality/SKILL.md`, `frontend/AGENTS.md`
-- `scripts/check-design-governance.mjs`, `scripts/check-design-governance.test.mjs`
+- `scripts/documentation/validate-design-governance.mjs`, `scripts/documentation/validate-design-governance.test.mjs`
 - `.stylelintrc.json`
 - `src/styles.css`
 - `src/modules/documents/presentation/DocumentsPage.tsx`,
@@ -322,8 +322,8 @@ Pending implementation.
 
 ## 39. Validation Plan
 
-Run governance tests (`pnpm vitest run scripts/check-design-governance.test.mjs
-scripts/check-design-governance.mjs` equivalent via `pnpm test:quality-integrity`),
+Run governance tests (`pnpm vitest run scripts/documentation/validate-design-governance.test.mjs
+scripts/documentation/validate-design-governance.mjs` equivalent via `pnpm test:quality-integrity`),
 `pnpm design:check`, `pnpm lint:styles`, focused Documents/upload tests,
 `pnpm typecheck`, build, and `pnpm quality`/`make quality`. Confirm stylelint
 rejects raw spacing/radius values and passes on fixed sources. Manually inspect

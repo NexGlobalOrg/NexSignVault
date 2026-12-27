@@ -147,7 +147,7 @@ lockfile.
   `gabrielalmeidaflores-nex-ui-*` tarballs; the current manifest references
   `gabrielalmeidaflores-nex-ui-0.13.0.tgz`.
 - Source imports include `@nex-ui/react` and `@nex-ui/react/theme-tokens`;
-  `frontend/scripts/semantic-color-stylelint-plugin.mjs` imports the theme-token
+  `frontend/scripts/design/semantic-color-stylelint-plugin.mjs` imports the theme-token
   subpath; app theme config imports Nex UI types.
 - `frontend/.npmrc` contains only `save-exact=true`; `.github/workflows/quality.yml`
   has no GitHub Packages registry setup or `packages: read` permission.

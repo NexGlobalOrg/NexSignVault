@@ -276,7 +276,7 @@ required and must be reported honestly. Browser automation remains prohibited.
 
 ## 35. Implementation Deviations
 
-A pre-existing syntax bug in `scripts/check-design-governance.test.mjs`
+A pre-existing syntax bug in `scripts/documentation/validate-design-governance.test.mjs`
 (self-referential fixture constants and an un-interpolated expectation) was
 corrected so the existing quality test could execute; no validation was
 disabled. Full repository quality remains blocked by unrelated pre-existing

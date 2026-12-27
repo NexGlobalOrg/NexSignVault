@@ -75,14 +75,14 @@ passes.
 ## 9. Existing Implementation Analysis
 
 `.github/dependabot.yml` did not exist. `frontend/commitlint.config.mjs`
-required Conventional subjects and a body. `frontend/scripts/implementation-governance.mjs`
+required Conventional subjects and a body. `frontend/scripts/governance/validate-implementation-records.mjs`
 validated every frontend-changing commit with Commitlint plus the
 implementation trailer and changed-record rules.
 
 ## 10. Impact Analysis
 
 `.github/dependabot.yml`, `frontend/commitlint.config.mjs`,
-`frontend/scripts/implementation-governance.mjs` and its tests,
+`frontend/scripts/governance/validate-implementation-records.mjs` and its tests,
 `frontend/docs/engineering/DEPENDENCY_UPDATES.md`,
 `frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md`,
 `frontend/.github/skills/implementation-traceability/SKILL.md`,
@@ -172,7 +172,7 @@ Vitest cases cover accepted and rejected automated dependency commits.
 
 ## 29. Actual Unit Test Results
 
-`pnpm exec vitest run scripts/implementation-governance.test.mjs` → 1 file,
+`pnpm exec vitest run scripts/governance/validate-implementation-records.test.mjs` → 1 file,
 62 tests passed (two new automated dependency cases).
 
 ## 30. Quality Gate Results
@@ -211,7 +211,7 @@ tests, and documentation implemented; canonical pipeline executed.
 ## 37. Related Resources
 
 `.github/dependabot.yml`, `frontend/commitlint.config.mjs`,
-`frontend/scripts/implementation-governance.mjs`,
+`frontend/scripts/governance/validate-implementation-records.mjs`,
 `frontend/docs/engineering/DEPENDENCY_UPDATES.md`, IMP-0052, IMP-0053.
 
 ## 38. Final Outcome
@@ -221,7 +221,7 @@ policy with documented acceptance and deferred upgrades.
 
 ## 39. Validation Plan
 
-Run `pnpm exec vitest run scripts/implementation-governance.test.mjs`,
+Run `pnpm exec vitest run scripts/governance/validate-implementation-records.test.mjs`,
 `pnpm implementation:validate`, `pnpm lint`, and `pnpm quality` in `frontend/`;
 confirm Commitlint accepts the automated subject and rejects other forms.
 

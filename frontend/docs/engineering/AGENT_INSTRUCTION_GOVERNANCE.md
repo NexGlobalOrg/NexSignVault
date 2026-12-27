@@ -22,7 +22,7 @@ that the linked content has been loaded.
 ## Boundary registry
 
 [`agents.config.json`](../../../agents.config.json) is the machine-readable
-source of truth. The [governance checker](../../scripts/check-agents.mjs)
+source of truth. The [governance checker](../../scripts/governance/validate-agent-instructions.mjs)
 enforces required placement, registered boundaries, structural discovery,
 references, names, and size.
 
@@ -87,7 +87,7 @@ activation, complexity, handoff, permissions, and current limitations.
   candidates, validates explicit justification, rejects stale registrations,
   and rejects unregistered instruction files. `pnpm agents:check` also
   validates custom agent metadata and referenced skills.
-- Extend [`check-agents.test.mjs`](../../scripts/check-agents.test.mjs) when
+- Extend [`validate-agent-instructions.test.mjs`](../../scripts/governance/validate-agent-instructions.test.mjs) when
   changing discovery or policy. Tests cover missing boundaries, inheritance
   without redundant files, specialization, stale/new packages and modules,
   references, filename case, generated/external paths, empty files, and line

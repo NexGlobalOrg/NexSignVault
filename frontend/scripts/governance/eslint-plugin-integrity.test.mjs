@@ -19,7 +19,7 @@ const ruleIds = {
   semanticConditions: "nexsignvault/semantic-conditions",
   strictBooleanExpressions: "@typescript-eslint/strict-boolean-expressions",
   typedSourceFixture: "src/main.tsx",
-  toolingFixture: "scripts/check-quality-integrity.mjs",
+  toolingFixture: "scripts/governance/validate-quality-integrity.mjs",
 };
 
 /**
@@ -151,11 +151,11 @@ describe("NexSignVault ESLint plugin integrity", () => {
     const eslint = new ESLint({ cwd: process.cwd() });
     const filePath = ruleIds.toolingFixture;
     const [staticResult] = await eslint.lintText(
-      'import "./check-quality-integrity.test.mjs";',
+      'import "./validate-quality-integrity.test.mjs";',
       { filePath },
     );
     const [dynamicResult] = await eslint.lintText(
-      'import("./check-quality-integrity.test.mjs");',
+      'import("./validate-quality-integrity.test.mjs");',
       { filePath },
     );
     const staticRuleIds = staticResult?.messages.map(

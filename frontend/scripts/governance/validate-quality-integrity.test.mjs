@@ -25,7 +25,7 @@ import {
   listRootDirectoryEntries,
   inspectWorkspaceBoundary,
   visitYaml,
-} from "#scripts/check-quality-integrity.mjs";
+} from "#scripts/governance/validate-quality-integrity.mjs";
 
 /**
  * Filesystem kind used by regular-file root fixture entries.
@@ -640,7 +640,8 @@ describe("quality integrity checks", () => {
     const packageContent = JSON.stringify({
       scripts: {
         quality: `${suppressionCommand} && pnpm docs:check && pnpm lint:dead-code && pnpm format:check`,
-        "quality:no-suppressions": "node scripts/check-quality-integrity.mjs",
+        "quality:no-suppressions":
+          "node scripts/governance/validate-quality-integrity.mjs",
         "docs:check": "pnpm lint && pnpm agents:check",
         lint: "pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0",
         "lint:dead-code": strictKnipScript,

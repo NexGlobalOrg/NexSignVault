@@ -11,7 +11,7 @@ import {
   hashValidationInputs,
   resolveValidationCachePath,
   runCli,
-} from "#scripts/validation-cache.mjs";
+} from "#scripts/shared/validation-cache.mjs";
 
 /**
  * Absolute path of the validation-cache CLI script under test.
@@ -20,7 +20,7 @@ import {
  * Subprocess tests invoke the same script package scripts execute.
  *
  */
-const validationCacheScriptName = "scripts/validation-cache.mjs";
+const validationCacheScriptName = "scripts/shared/validation-cache.mjs";
 /**
  * Absolute path of the validation-cache CLI script under test.
  *
@@ -213,7 +213,7 @@ describe("validation cache in-process CLI and unreadable inputs", () => {
       process.argv = ["node", validationCacheScriptName];
       runCli();
       expect(errorSpy).toHaveBeenCalledWith(
-        "Usage: node scripts/validation-cache.mjs <cache-name>",
+        "Usage: node scripts/shared/validation-cache.mjs <cache-name>",
       );
       process.argv = ["node", validationCacheScriptName, "unknown"];
       runCli();

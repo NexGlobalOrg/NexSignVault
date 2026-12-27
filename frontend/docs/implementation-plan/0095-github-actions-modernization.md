@@ -72,7 +72,7 @@ permissions (quality) and without concurrency blocks.
 ## 10. Impact Analysis
 
 `.github/workflows/quality.yml`, `.github/workflows/codeql.yml`,
-`frontend/scripts/check-quality-integrity.test.mjs`,
+`frontend/scripts/governance/validate-quality-integrity.test.mjs`,
 `frontend/docs/engineering/QUALITY_GATES.md`, `AGENTS.md`,
 `frontend/CHANGELOG.md`, and this record.
 
@@ -159,7 +159,7 @@ permissions, timeouts, concurrency, and runner.
 
 ## 29. Actual Unit Test Results
 
-`pnpm exec vitest run scripts/check-quality-integrity.test.mjs` → 1 file,
+`pnpm exec vitest run scripts/governance/validate-quality-integrity.test.mjs` → 1 file,
 50 tests passed (two new workflow policy cases); `actionlint` 1.7.12 reported
 no findings.
 
@@ -197,7 +197,7 @@ local validation executed.
 
 ## 37. Related Resources
 
-`.github/workflows`, `frontend/scripts/check-quality-integrity.test.mjs`,
+`.github/workflows`, `frontend/scripts/governance/validate-quality-integrity.test.mjs`,
 `frontend/docs/engineering/QUALITY_GATES.md`, IMP-0086.
 
 ## 38. Final Outcome
@@ -207,7 +207,7 @@ least-privilege policy.
 
 ## 39. Validation Plan
 
-Run `actionlint`, `pnpm exec vitest run scripts/check-quality-integrity.test.mjs`,
+Run `actionlint`, `pnpm exec vitest run scripts/governance/validate-quality-integrity.test.mjs`,
 `pnpm implementation:validate`, and `pnpm quality`; verify remote Quality and
 CodeQL runs after merge.
 

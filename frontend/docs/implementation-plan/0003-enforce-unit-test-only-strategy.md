@@ -341,7 +341,7 @@ complete quality pipeline was rerun and passed with 119 tests and coverage of
 - [Frontend engineering instructions](../../AGENTS.md)
 - [Source code documentation policy](../engineering/SOURCE_CODE_DOCUMENTATION.md)
 - [Quality gates](../engineering/QUALITY_GATES.md)
-- [Testing strategy governance](../../scripts/check-quality-integrity.mjs)
+- [Testing strategy governance](../../scripts/governance/validate-quality-integrity.mjs)
 
 ## 38. Final Outcome
 

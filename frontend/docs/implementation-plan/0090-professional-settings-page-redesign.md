@@ -90,7 +90,7 @@ Replace ThemeSwitcher in appearance with labelled Select row bound to theme cont
 
 ## 17. Affected Files and Modules
 
-`src/modules/settings/presentation/SettingsPage.tsx`, `settings-sections.tsx`, `SettingsAppearanceSection.tsx`, `SettingsLanguageSection.tsx`, `SettingsLanguageRegionSection.tsx`, `SettingsTimeZoneSection.tsx`, settings tests, `src/locales/en/settings.json`, `src/locales/pt-BR/settings.json`, `src/styles.css`, `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`, `.github/skills/visual-quality/SKILL.md`, `scripts/check-design-governance.mjs`, `scripts/check-design-governance.test.mjs`, possibly `scripts/check-component-padding.test.mjs`, plan/changelog.
+`src/modules/settings/presentation/SettingsPage.tsx`, `settings-sections.tsx`, `SettingsAppearanceSection.tsx`, `SettingsLanguageSection.tsx`, `SettingsLanguageRegionSection.tsx`, `SettingsTimeZoneSection.tsx`, settings tests, `src/locales/en/settings.json`, `src/locales/pt-BR/settings.json`, `src/styles.css`, `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`, `.github/skills/visual-quality/SKILL.md`, `scripts/documentation/validate-design-governance.mjs`, `scripts/documentation/validate-design-governance.test.mjs`, possibly `scripts/design/component-padding-contract.test.mjs`, plan/changelog.
 
 ## 18. Public API and Contract Changes
 

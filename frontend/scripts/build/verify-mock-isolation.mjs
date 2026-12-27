@@ -17,7 +17,7 @@ const scriptDirectory = dirname(fileURLToPath(import.meta.url));
  * Used to resolve the frontend build output location.
  *
  */
-const workspaceRoot = resolve(scriptDirectory, "../..");
+const workspaceRoot = resolve(scriptDirectory, "../../..");
 
 /**
  * Build output directory containing production assets.

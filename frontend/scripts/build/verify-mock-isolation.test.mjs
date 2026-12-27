@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkMockIsolation,
   findMockIsolationViolations,
-} from "#scripts/check-mock-isolation.mjs";
+} from "#scripts/build/verify-mock-isolation.mjs";
 
 /**
  * Temporary asset directories created during one test run.

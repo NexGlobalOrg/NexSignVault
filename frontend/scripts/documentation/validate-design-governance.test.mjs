@@ -6,7 +6,7 @@ import {
   requiredDesignQualitySections,
   requiredExampleSections,
   runCheck,
-} from "#scripts/check-design-governance.mjs";
+} from "#scripts/documentation/validate-design-governance.mjs";
 
 /**
  * Fixture document headings and references reused across valid snapshots.

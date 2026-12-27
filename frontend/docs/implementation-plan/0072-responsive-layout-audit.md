@@ -84,7 +84,7 @@ Pending implementation.
 
 ## 17. Affected Files and Modules
 
-src/styles.css, src/app/components/**, src/modules/**/presentation/**, src/shared/**, docs/ux/**, .github/skills/visual-quality, scripts/check-design-governance.mjs, tests, docs/implementation-plan/0072*, CHANGELOG.md.
+src/styles.css, src/app/components/**, src/modules/**/presentation/**, src/shared/**, docs/ux/**, .github/skills/visual-quality, scripts/documentation/validate-design-governance.mjs, tests, docs/implementation-plan/0072*, CHANGELOG.md.
 
 ## 18. Public API and Contract Changes
 

@@ -1,11 +1,11 @@
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 
+import { findThemeSpecificStyles } from "#scripts/design/semantic-color-stylelint-plugin.mjs";
 import {
   findHardcodedCssColors,
   findUndefinedNexColorTokens,
-} from "#scripts/check-css-semantic-colors.mjs";
-import { findThemeSpecificStyles } from "#scripts/semantic-color-stylelint-plugin.mjs";
+} from "#scripts/design/validate-css-semantic-colors.mjs";
 
 describe("findHardcodedCssColors", () => {
   it("finds direct colors in declaration values", () => {

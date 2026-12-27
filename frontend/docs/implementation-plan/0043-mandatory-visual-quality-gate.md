@@ -44,9 +44,9 @@ NexSignVault already has:
   a limitation.
 - `docs/ux/README.md` completion gate and `docs/ux/GUIDELINES.md` Visual
   self-review section.
-- `scripts/check-design-governance.mjs` validating canonical UX docs and
+- `scripts/documentation/validate-design-governance.mjs` validating canonical UX docs and
   required reference phrases, with tests in
-  `scripts/check-design-governance.test.mjs`.
+  `scripts/documentation/validate-design-governance.test.mjs`.
 
 Current instructions mention browser inspection limitations but do not make
 before-and-after screenshot evidence, comparison against approved Nex UI
@@ -107,7 +107,7 @@ inspection unavailable` line.
   unverified when inspection is impossible.
 - Existing required phrases and skill sections remain present; skill stays
   within 200 lines and AGENTS within 200 lines.
-- `scripts/check-design-governance.mjs` requires `before-and-after screenshots`,
+- `scripts/documentation/validate-design-governance.mjs` requires `before-and-after screenshots`,
   `Storybook examples`, and `visually unverified` in the visual skill and
   frontend AGENTS; tests cover valid and missing cases.
 - UX docs (`docs/ux/README.md`, `docs/ux/GUIDELINES.md`) reflect the same
@@ -143,8 +143,8 @@ unavailable` line; lacks screenshot and Storybook comparison wording.
 - `docs/ux/GUIDELINES.md` Visual self-review lists checks and records inspected
   evidence, but not before-and-after screenshots, Storybook examples or the
   phrase "visually unverified".
-- `scripts/check-design-governance.mjs` required reference phrases and tests
-  (`scripts/check-design-governance.test.mjs`) need updated fixtures and
+- `scripts/documentation/validate-design-governance.mjs` required reference phrases and tests
+  (`scripts/documentation/validate-design-governance.test.mjs`) need updated fixtures and
   negative coverage for any new required phrases.
 
 ## 10. Impact Analysis
@@ -210,10 +210,10 @@ unit success as insufficient evidence; and explicitly reporting an
 implementation as visually unverified when inspection cannot be performed.
 Also repaired the malformed typography/decoration/table workflow paragraph in
 the visual-quality skill while preserving the required sections and phrases.
-Extended `scripts/check-design-governance.mjs` required phrases with
+Extended `scripts/documentation/validate-design-governance.mjs` required phrases with
 `before-and-after screenshots`, `Storybook examples`, and `visually unverified`
 for UX index, guidelines, visual-quality skill and AGENTS, and updated
-`scripts/check-design-governance.test.mjs` fixtures plus negative tests. No
+`scripts/documentation/validate-design-governance.test.mjs` fixtures plus negative tests. No
 application code, CSS, E2E tooling or unrelated changes were made.
 
 ## 17. Affected Files and Modules
@@ -221,8 +221,8 @@ application code, CSS, E2E tooling or unrelated changes were made.
 - `.github/skills/visual-quality/SKILL.md`
 - `AGENTS.md`
 - `docs/ux/README.md`, `docs/ux/GUIDELINES.md`
-- `scripts/check-design-governance.mjs`,
-  `scripts/check-design-governance.test.mjs`
+- `scripts/documentation/validate-design-governance.mjs`,
+  `scripts/documentation/validate-design-governance.test.mjs`
 - record and `CHANGELOG.md`
 
 ## 18. Public API and Contract Changes
@@ -273,14 +273,14 @@ text; tests cover valid and missing fixtures.
 
 ## 28. Unit Testing Strategy
 
-Update `scripts/check-design-governance.test.mjs` fixture documents with new
+Update `scripts/documentation/validate-design-governance.test.mjs` fixture documents with new
 phrases and add a negative test that verifies missing screenshot/Storybook/
 visually-unverified phrases are reported. Run existing governance test suites
 and docs checks; no browser/E2E tests.
 
 ## 29. Actual Unit Test Results
 
-`pnpm exec vitest run scripts/check-design-governance.test.mjs scripts/check-agents.test.mjs scripts/check-skills.test.mjs scripts/check-quality-integrity.test.mjs`
+`pnpm exec vitest run scripts/documentation/validate-design-governance.test.mjs scripts/governance/validate-agent-instructions.test.mjs scripts/governance/validate-skill-structure.test.mjs scripts/governance/validate-quality-integrity.test.mjs`
 passed 4 files and 94 tests, including the new governance phrase negative cases.
 
 ## 30. Quality Gate Results
@@ -370,7 +370,7 @@ was unavailable.
 ## 39. Validation Plan
 
 Run focused governance tests:
-`pnpm exec vitest run scripts/check-design-governance.test.mjs scripts/check-agents.test.mjs scripts/check-skills.test.mjs`.
+`pnpm exec vitest run scripts/documentation/validate-design-governance.test.mjs scripts/governance/validate-agent-instructions.test.mjs scripts/governance/validate-skill-structure.test.mjs`.
 Run `pnpm design:check`, `pnpm agents:check`, `pnpm skills:check`,
 `pnpm implementation:validate`, touched-file Prettier, and attempt
 `pnpm typecheck` / `pnpm quality` (report pre-existing blockers honestly).

@@ -14,7 +14,7 @@ import ts from "typescript";
  */
 const repositoryRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  "../..",
+  "../../..",
 );
 
 /**

@@ -161,7 +161,7 @@ var(--nex-space-1)`, `gap: var(--nex-space-2)`; `.profile-copy` has
 ## 10. Impact Analysis
 
 Affected: `src/styles.css`, new regression test (e.g.,
-`scripts/check-component-padding.test.mjs`), `.github/skills/visual-quality/SKILL.md`,
+`scripts/design/component-padding-contract.test.mjs`), `.github/skills/visual-quality/SKILL.md`,
 `docs/ux/GUIDELINES.md`, vendor artifact/lockfile, record and changelog. No
 TypeScript component/port/API changes expected.
 
@@ -224,7 +224,7 @@ Planned; record verified outcomes after implementation.
 ## 17. Affected Files and Modules
 
 - `src/styles.css`
-- `scripts/check-component-padding.test.mjs` (new focused regression test)
+- `scripts/design/component-padding-contract.test.mjs` (new focused regression test)
 - `.github/skills/visual-quality/SKILL.md`, `docs/ux/GUIDELINES.md`
 - `vendor/gabrielalmeidaflores-nex-ui-0.12.0.tgz`, `pnpm-lock.yaml`
 - record and `CHANGELOG.md`
@@ -340,7 +340,7 @@ Pending implementation.
 ## 39. Validation Plan
 
 Run focused tests:
-`pnpm exec vitest run scripts/check-component-padding.test.mjs src/app/components/AppChrome.test.tsx src/app/components/AppMenuPopovers.test.tsx src/modules/dashboard/presentation/pages/Dashboard.test.tsx`.
+`pnpm exec vitest run scripts/design/component-padding-contract.test.mjs src/app/components/AppChrome.test.tsx src/app/components/AppMenuPopovers.test.tsx src/modules/dashboard/presentation/pages/Dashboard.test.tsx`.
 Run `pnpm lint:styles`, `pnpm design:check`, `pnpm agents:check`,
 `pnpm skills:check`, `pnpm implementation:validate`, touched-file Prettier,
 and attempt `pnpm typecheck` / `pnpm quality`, recording pre-existing blockers

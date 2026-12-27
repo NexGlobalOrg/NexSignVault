@@ -151,8 +151,8 @@ Pending; record verified outcomes after implementation.
 `frontend/docs/branding/IDENTITY.md`;
 `frontend/docs/engineering/DOCUMENTATION_STANDARDS.md`;
 `frontend/docs/engineering/SCREENSHOT_GENERATION.md`;
-`frontend/scripts/check-documentation.mjs` and its tests;
-`frontend/scripts/vite-startup.test.mjs` / component tests if asset assertions
+`frontend/scripts/documentation/validate-documentation.mjs` and its tests;
+`frontend/scripts/build/vite-startup.test.mjs` / component tests if asset assertions
 apply; `frontend/docs/screenshots/readme/*.webp`; implementation record/changelog.
 
 ## 18. Public API and Contract Changes

@@ -84,7 +84,7 @@ Implemented README redesign, screenshot set expansion, and documentation updates
 
 ## 17. Affected Files and Modules
 
-README.md; frontend/docs/screenshots/readme/*.webp; frontend/docs/engineering/SCREENSHOT_GENERATION.md; frontend/scripts/check-documentation.mjs/test if expectations change; frontend/README.md if needed; implementation plan 0065 and CHANGELOG.
+README.md; frontend/docs/screenshots/readme/*.webp; frontend/docs/engineering/SCREENSHOT_GENERATION.md; frontend/scripts/documentation/validate-documentation.mjs/test if expectations change; frontend/README.md if needed; implementation plan 0065 and CHANGELOG.
 
 ## 18. Public API and Contract Changes
 

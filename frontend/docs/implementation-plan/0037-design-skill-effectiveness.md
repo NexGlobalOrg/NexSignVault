@@ -115,7 +115,7 @@ record and skill.
   does not explicitly require recording the arquetipo/composition and binary
   gate outcome.
 - `SKILL_ACTIVATION.md` has a general visual-quality row.
-- `scripts/check-design-governance.mjs` requires section headings and some
+- `scripts/documentation/validate-design-governance.mjs` requires section headings and some
   reference phrases; does not verify the new instruction phrases.
 
 ## 10. Impact Analysis
@@ -185,8 +185,8 @@ enforce the instruction phrases. No application components were changed.
   `PAGE_ARCHETYPES.md` (wording only)
 - `.github/skills/visual-quality/SKILL.md`, `SKILL_ACTIVATION.md`
 - `frontend/AGENTS.md`
-- `scripts/check-design-governance.mjs`,
-  `scripts/check-design-governance.test.mjs`
+- `scripts/documentation/validate-design-governance.mjs`,
+  `scripts/documentation/validate-design-governance.test.mjs`
 - record/changelog
 
 ## 18. Public API and Contract Changes
@@ -247,8 +247,8 @@ Run `pnpm test:quality-integrity`, `pnpm design:check`, `pnpm agents:check`,
 
 ## 29. Actual Unit Test Results
 
-`pnpm exec vitest run scripts/check-design-governance.test.mjs
-scripts/check-agents.test.mjs scripts/check-skills.test.mjs` passed 50 tests.
+`pnpm exec vitest run scripts/documentation/validate-design-governance.test.mjs
+scripts/governance/validate-agent-instructions.test.mjs scripts/governance/validate-skill-structure.test.mjs` passed 50 tests.
 `pnpm test:quality-integrity` passes.
 
 ## 30. Quality Gate Results
@@ -317,7 +317,7 @@ debt.
 ## 39. Validation Plan
 
 Run `pnpm test:quality-integrity` (including
-`scripts/check-design-governance.test.mjs`), `pnpm design:check`,
+`scripts/documentation/validate-design-governance.test.mjs`), `pnpm design:check`,
 `pnpm agents:check`, `pnpm skills:check`, grep for subjective requirement terms,
 and Prettier checks. Confirm required phrases fail when removed via unit tests.
 Attempt `pnpm quality`/`make quality` and report any pre-existing unrelated
