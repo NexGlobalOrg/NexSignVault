@@ -1309,11 +1309,35 @@ function readTreeDocuments(commit) {
 function parseTrailers(message) {
   return execFileSync("git", ["interpret-trailers", "--parse"], {
     cwd: policy.repositoryRoot,
-    input: message,
+    input: stripGeneratedFooter(message),
     encoding: "utf8",
   })
     .split(/\r?\n/)
     .filter(Boolean);
+}
+
+/**
+ * Removes the generated GitHub footer from a squash commit message.
+ *
+ * @remarks
+ * GitHub appends a `---------` separator and generated trailers after the
+ * pull request body, which hides the pull request trailers from Git's trailer
+ * parser. Only a separator followed exclusively by trailer lines is removed,
+ * so ordinary commit bodies stay untouched.
+ *
+ * @param message - Complete commit message text.
+ *
+ * @returns The message without the generated footer, otherwise the original.
+ *
+ */
+export function stripGeneratedFooter(message) {
+  const lines = message.replaceAll("\r\n", "\n").trimEnd().split("\n");
+  const separatorIndex = lines.findIndex(
+    (line, index) => index > 0 && /^-{3,}$/.test(line.trim()),
+  );
+  if (separatorIndex < 0) return message;
+  if (!hasTrailerOnlyFooter(lines.slice(separatorIndex + 1))) return message;
+  return lines.slice(0, separatorIndex).join("\n").trimEnd();
 }
 
 /**

@@ -195,7 +195,7 @@ path, changelog collection, and ordinary-commit behaviour.
 ## 29. Actual Unit Test Results
 
 `pnpm exec vitest run scripts/implementation-governance.test.mjs` → 1 file,
-55 tests passed (49 existing plus 6 new squash and reference cases).
+59 tests passed (49 existing plus 10 new squash, footer, and reference cases).
 
 ## 30. Quality Gate Results
 
@@ -234,6 +234,16 @@ pull request can cover several implementation records.
 2026-12-27: validator helpers, pull request command, root workflow step, pull
 request template, documentation, skill, and tests updated; full quality
 pipeline executed; repository squash settings verified unchanged.
+
+2026-12-27: the first merged pull request squash commit (`8a255a2`) showed the
+GitHub footer shape: the generated `---------` separator and `Co-authored-by`
+trailer follow the pull request body, so Git's trailer parser saw only the
+footer and the implementation references disappeared. `stripGeneratedFooter`
+now removes a separator followed exclusively by trailer lines before trailer
+parsing, and the merged squash commit validates in the ordinary range check
+without any historical exception. A positive and a negative test cover the
+layout; `pnpm exec vitest run scripts/implementation-governance.test.mjs`
+passes with 59 tests.
 
 ## 37. Related Resources
 
