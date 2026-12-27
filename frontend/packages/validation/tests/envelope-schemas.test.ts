@@ -4,14 +4,16 @@ import { envelopeStatuses, ErrorCodes } from "@nexsignvault/contracts";
 
 import { createZodValidator } from "@/adapters/zod/zod-validator.js";
 import {
-  clientProblemDetailsSchema,
   createEnvelopeRequestSchema,
   createdEnvelopeResponseSchema,
   envelopeCollectionSchema,
   listEnvelopesQuerySchema,
-  problemDetailsSchema,
-  workspaceIdSchema,
 } from "@/envelopes/envelope-schemas.js";
+import {
+  clientProblemDetailsSchema,
+  problemDetailsSchema,
+} from "@/problem-details/problem-details-schemas.js";
+import { workspaceIdSchema } from "@/workspace/workspace-id.js";
 
 /**
  * Shared timestamp for the schema-valid envelope fixture.

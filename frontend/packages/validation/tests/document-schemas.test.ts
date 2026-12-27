@@ -25,9 +25,21 @@ const metadata: components["schemas"]["DocumentMetadata"] = {
 };
 
 describe("document metadata validation", () => {
-  it("accepts valid workspace collection metadata", () => {
-    expect(documentCollectionSchema.parse({ items: [metadata] })).toEqual({
+  it("accepts valid paginated workspace collection metadata", () => {
+    expect(
+      documentCollectionSchema.parse({
+        items: [metadata],
+        page: 1,
+        pageSize: 25,
+        totalItems: 1,
+        totalPages: 1,
+      }),
+    ).toEqual({
       items: [metadata],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
     });
   });
 

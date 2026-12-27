@@ -17,3 +17,4 @@
   changes in the canonical frontend documentation.
 - Keep detailed API and module requirements in the
   [architectural contracts](../../../docs/architecture/ARCHITECTURAL_CONTRACTS.md).
+- Global search must show actual query loading/retry feedback inside the command search surface, preserve local page matches where supported, and never fabricate delays or loading with frontend timers.

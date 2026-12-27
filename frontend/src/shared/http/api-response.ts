@@ -4,8 +4,10 @@ import {
   type ErrorCode,
 } from "@nexsignvault/contracts";
 import type { ValidationIssue } from "@nexsignvault/validation";
-import { clientProblemDetailsSchema } from "@nexsignvault/validation/envelopes";
-import type { ClientProblemDetails } from "@nexsignvault/validation/envelopes";
+import {
+  clientProblemDetailsSchema,
+  type ClientProblemDetails,
+} from "@nexsignvault/validation/problem-details";
 import { createZodValidator } from "@nexsignvault/validation/zod";
 
 import type { ApiFailure } from "@/shared/errors/api-failure.js";

@@ -12,7 +12,7 @@ import { EnvelopePagination } from "@/modules/envelopes/presentation/components/
  * It is used in page-boundary assertions.
  *
  */
-const PREVIOUS_PAGE_LABEL = "envelopes:envelope.list.previousPage";
+const PREVIOUS_PAGE_LABEL = "common:pagination.previousPage";
 /**
  * Accessible label identifying the forward page control.
  *
@@ -20,7 +20,7 @@ const PREVIOUS_PAGE_LABEL = "envelopes:envelope.list.previousPage";
  * It is used when requesting the next server page.
  *
  */
-const NEXT_PAGE_LABEL = "envelopes:envelope.list.nextPage";
+const NEXT_PAGE_LABEL = "common:pagination.nextPage";
 /**
  * Accessible label identifying the rows-per-page selector.
  *
@@ -28,7 +28,7 @@ const NEXT_PAGE_LABEL = "envelopes:envelope.list.nextPage";
  * The control also includes the currently selected page-size value.
  *
  */
-const PAGE_SIZE_LABEL = "envelopes:envelope.list.pageSize";
+const PAGE_SIZE_LABEL = "common:pagination.pageSize";
 /**
  * Number of pages used to test a final-page navigation boundary.
  *
@@ -72,9 +72,7 @@ it("shows the current range and requests only available adjacent pages", () => {
     />,
   );
 
-  expect(
-    screen.getByText("envelopes:envelope.list.pagination 11-20 of 26"),
-  ).toBeTruthy();
+  expect(screen.getByText("common:pagination.range 11-20 of 26")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: PREVIOUS_PAGE_LABEL }));
   fireEvent.click(screen.getByRole("button", { name: NEXT_PAGE_LABEL }));

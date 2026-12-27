@@ -7,6 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { paginationConstraints } from "@nexsignvault/contracts";
+
+import type { ContactPort } from "@/modules/contacts/application/index.js";
 import { CreateEnvelopeModalLayout } from "@/modules/envelopes/presentation/components/CreateEnvelopeModalLayout.js";
 import { useCreateEnvelopeForm } from "@/modules/envelopes/presentation/forms/use-create-envelope-form.js";
 
@@ -18,13 +21,14 @@ afterEach(cleanup);
 
 it("keeps backdrop closure distinct from interaction inside the accessible dialog", () => {
   const onClose = vi.fn();
-  const contactPicker = {
-    contacts: [],
-    hasContactsError: false,
-    isContactsPending: false,
-    isRetryingContacts: false,
-    onRetryContacts: vi.fn(),
-  };
+  const listContacts = vi.fn<ContactPort["list"]>().mockResolvedValue({
+    items: [],
+    page: paginationConstraints.defaultPage,
+    pageSize: paginationConstraints.defaultPageSize,
+    totalItems: 0,
+    totalPages: 0,
+  });
+  const contactPicker = { listContacts };
   const formHook = renderHook(() => useCreateEnvelopeForm());
 
   render(

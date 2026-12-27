@@ -1,16 +1,21 @@
 import dexie, { type Table } from "dexie";
 
-import { sessionPreferencesSchema } from "@nexsignvault/validation/session";
-
+import {
+  sessionPreferencesSchema,
+  sessionPreferencesUpdateSchema,
+} from "@nexsignvault/validation/session";
 import type {
-  SessionLanguage,
-  SessionPreferenceStore,
-} from "@/session/application/session-preference-store.js";
+  SessionPreferences,
+  SessionPreferencesUpdate,
+} from "@nexsignvault/validation/session";
+
+import type { SessionPreferenceStore } from "@/session/application/session-preference-store.js";
 
 /**
- * IndexedDB record for one user's persisted session preference.
+ * IndexedDB record for one user's persisted session preferences.
  *
- * @remarks Stored preference values are validated on both reads and writes.
+ * @remarks `timeZone` is optional only to read records written by the previous
+ * language-only database schema; those records migrate to Automatic mode.
  *
  */
 interface PreferenceRecord {
@@ -22,16 +27,49 @@ interface PreferenceRecord {
    */
   readonly userId: string;
   /**
-   * Language preference validated through the public session schema.
+   * Language preference retained for legacy database compatibility.
    *
-   * @remarks It is shared across the user's authorized workspaces.
+   * @remarks The value is validated on reads and writes.
    *
    */
-  readonly language: SessionLanguage;
+  readonly language: SessionPreferences["language"];
+  /**
+   * Timezone preference added in schema version two.
+   *
+   * @remarks Absence on a version-one row means Automatic mode.
+   *
+   */
+  readonly timeZone?: SessionPreferences["timeZone"];
 }
 
 /**
- * Versioned IndexedDB adapter for simulated user preferences.
+ * Schema version that introduced persisted timezone preferences.
+ *
+ * @remarks Version one stored language only and remains readable for migration.
+ *
+ */
+const PREFERENCE_SCHEMA_VERSION = 2;
+/**
+ * IndexedDB table definition shared by both preference schema versions.
+ *
+ * @remarks The user identifier remains the primary key across versions.
+ *
+ */
+const PREFERENCE_TABLE_SCHEMA = { preferences: "&userId" };
+
+/**
+ * Default preference used only when merging the first partial user update.
+ *
+ * @remarks The server fixture remains the fallback for users with no row.
+ *
+ */
+const STORE_UPDATE_DEFAULTS: SessionPreferences = {
+  language: "en",
+  timeZone: { mode: "automatic" },
+};
+
+/**
+ * Versioned IndexedDB adapter for simulated authenticated-user preferences.
  *
  * @remarks Database names can be overridden to isolate unit tests.
  *
@@ -53,52 +91,77 @@ export class DexieSessionPreferenceStore implements SessionPreferenceStore {
   private readonly preferences: Table<PreferenceRecord, string>;
 
   /**
-   * Opens the mock user-preference database.
+   * Opens the mock user-preference database and migrates legacy rows lazily.
    *
-   * @remarks The schema creates an independent record for each user.
+   * @remarks Version two adds a timezone field without changing the user key;
+   * old rows are interpreted as Automatic mode when read.
    *
    * @param name - Database name, optionally isolated for testing.
    *
    */
   constructor(name = "nexsignvault-mock-session-preferences") {
     this.database = new dexie(name);
-    this.database.version(1).stores({ preferences: "&userId" });
+    this.database.version(1).stores(PREFERENCE_TABLE_SCHEMA);
+    this.database
+      .version(PREFERENCE_SCHEMA_VERSION)
+      .stores(PREFERENCE_TABLE_SCHEMA);
     this.preferences = this.database.table("preferences");
   }
 
   /**
-   * Reads a validated language for the requested user.
+   * Reads and validates saved preferences for the requested user.
    *
-   * @remarks Corrupt persisted values fail validation instead of being returned.
+   * @remarks A language-only legacy record receives Automatic timezone mode.
    *
    * @param userId - Authenticated user identifier.
    *
-   * @returns The stored language or null if no record exists.
+   * @returns Complete validated preferences or null when absent.
    *
    */
-  async read(userId: string): Promise<SessionLanguage | null> {
+  async read(userId: string): Promise<SessionPreferences | null> {
     const record = await this.preferences.get(userId);
     const hasRecord = record !== undefined;
-    return hasRecord
-      ? sessionPreferencesSchema.parse({ language: record.language }).language
-      : null;
+    if (!hasRecord) return null;
+    return sessionPreferencesSchema.parse({
+      language: record.language,
+      timeZone: record.timeZone ?? { mode: "automatic" },
+    });
   }
 
   /**
-   * Validates and persists one user's language.
+   * Atomically merges and persists one user's preference update.
    *
-   * @remarks A completed write is available to later database connections.
+   * @remarks The table transaction prevents concurrent language and timezone
+   * changes from overwriting one another.
    *
    * @param userId - Authenticated user identifier.
    *
-   * @param language - Supported session language.
+   * @param update - Partial validated preference update.
    *
-   * @returns A promise that resolves once the write commits.
+   * @returns Promise resolving once the merge is stored.
    *
    */
-  async write(userId: string, language: SessionLanguage): Promise<void> {
-    const preference = sessionPreferencesSchema.parse({ language });
-    await this.preferences.put({ userId, language: preference.language });
+  async write(userId: string, update: SessionPreferencesUpdate): Promise<void> {
+    const parsedUpdate = sessionPreferencesUpdateSchema.parse(update);
+    await this.database.transaction("rw", this.preferences, async () => {
+      const existing = await this.preferences.get(userId);
+      const hasExistingRecord = existing !== undefined;
+      const current: SessionPreferences = hasExistingRecord
+        ? sessionPreferencesSchema.parse({
+            language: existing.language,
+            timeZone: existing.timeZone ?? { mode: "automatic" },
+          })
+        : STORE_UPDATE_DEFAULTS;
+      const merged = sessionPreferencesSchema.parse({
+        ...current,
+        ...parsedUpdate,
+      });
+      await this.preferences.put({
+        userId,
+        language: merged.language,
+        timeZone: merged.timeZone,
+      });
+    });
   }
 
   /**

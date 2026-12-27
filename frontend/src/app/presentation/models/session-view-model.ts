@@ -1,3 +1,5 @@
+import type { SessionPreferences } from "@nexsignvault/validation/session";
+
 /**
  * Display-only identity and active workspace values used by application chrome.
  *
@@ -130,4 +132,13 @@ export interface SessionViewModel {
      */
     readonly organizationName: string;
   }[];
+  /**
+   * Validated authenticated-user presentation preferences.
+   *
+   * @remarks
+   * Settings and timezone formatting use the preference returned by the session
+   * API; it is user-scoped and remains consistent across workspace switches.
+   *
+   */
+  readonly preferences: SessionPreferences;
 }

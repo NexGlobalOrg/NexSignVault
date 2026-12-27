@@ -1,4 +1,3 @@
-import { EmptyState } from "@nex-ui/react";
 import { useRef, useState, type RefObject } from "react";
 
 import type { DocumentMetadata } from "@nexsignvault/validation/documents";
@@ -9,8 +8,9 @@ import {
   type DocumentDeleteRequest,
 } from "@/modules/documents/presentation/DocumentDeleteConfirmation.js";
 import { DocumentPagination } from "@/modules/documents/presentation/DocumentPagination.js";
-import { DocumentRow } from "@/modules/documents/presentation/DocumentRow.js";
+import { DocumentTable } from "@/modules/documents/presentation/DocumentTable.js";
 import type { useDocumentLibrary } from "@/modules/documents/presentation/use-document-library.js";
+import { CollectionPaginationPlaceholder } from "@/shared/components/CollectionPaginationPlaceholder.js";
 
 /**
  * Shared query and mutation state for one document collection instance.
@@ -46,6 +46,24 @@ interface DocumentResultsProps {
    *
    */
   readonly items: readonly DocumentMetadata[];
+  /**
+   * Whether the initial document page is still loading.
+   *
+   * @remarks
+   * Loading keeps the results wrapper and reserves pagination geometry while
+   * only the table body and navigation controls are pending.
+   *
+   */
+  readonly isLoading: boolean;
+  /**
+   * Whether cached document rows are revalidating in the background.
+   *
+   * @remarks
+   * The table region stays visible and exposes busy state without replacing
+   * current rows with placeholders.
+   *
+   */
+  readonly isFetching: boolean;
   /**
    * One-based server page currently requested.
    *
@@ -113,7 +131,7 @@ interface DocumentResultsProps {
  */
 interface DocumentCollectionListProps extends Pick<
   DocumentResultsProps,
-  "items" | "hasFilter" | "library"
+  "items" | "hasFilter" | "library" | "isLoading" | "isFetching"
 > {
   /**
    * Stable region focused when a deleted row no longer exists.
@@ -145,7 +163,7 @@ interface DocumentCollectionListProps extends Pick<
  */
 interface DocumentDeleteFlowProps extends Pick<
   DocumentResultsProps,
-  "items" | "hasFilter" | "library"
+  "items" | "hasFilter" | "library" | "isLoading" | "isFetching"
 > {
   /**
    * Persistent region used as a fallback focus target after row removal.
@@ -155,6 +173,102 @@ interface DocumentDeleteFlowProps extends Pick<
    *
    */
   readonly collectionRef: RefObject<HTMLDivElement>;
+}
+
+/**
+ * Inputs for the delete confirmation dialog bound to a collection.
+ *
+ * @remarks
+ * The flow owns confirmation visibility while this dialog performs mutation
+ * calls and reports lifecycle events.
+ *
+ */
+interface DocumentDeleteDialogProps {
+  /**
+   * Shared document query and mutation state.
+   *
+   * @remarks
+   * Pending deletion state drives the confirmation loading indicator.
+   *
+   */
+  readonly library: Library;
+  /**
+   * Document and trigger selected for deletion.
+   *
+   * @remarks
+   * A null request is shown while the dialog exits.
+   *
+   */
+  readonly request: DocumentDeleteRequest | null;
+  /**
+   * Whether the confirmation dialog is visible.
+   *
+   * @remarks
+   * Successful deletion closes the dialog after the row is removed.
+   *
+   */
+  readonly open: boolean;
+  /**
+   * Element receiving focus when the confirmation closes.
+   *
+   * @remarks
+   * It defaults to the invoking trigger or the collection region.
+   *
+   */
+  readonly returnFocusRef: RefObject<HTMLElement>;
+  /**
+   * Reports that the server confirmed deletion.
+   *
+   * @remarks
+   * The flow then moves focus to the stable collection region.
+   *
+   */
+  readonly onConfirmed: () => void;
+  /**
+   * Clears the request after the exit motion completes.
+   *
+   * @remarks
+   * The flow discards the deleted row request at this boundary.
+   *
+   */
+  readonly onExitComplete: () => void;
+  /**
+   * Updates dialog visibility requests.
+   *
+   * @remarks
+   * The confirmation controls dismiss through this setter.
+   *
+   */
+  readonly onOpenChange: (open: boolean) => void;
+}
+
+/**
+ * Renders the confirmation dialog for the selected document deletion.
+ *
+ * @remarks
+ * The remove mutation only closes the dialog after server success.
+ *
+ * @param props - Mutation state, request and lifecycle callbacks.
+ *
+ * @returns The localized delete confirmation dialog.
+ *
+ */
+function DocumentDeleteDialog(props: DocumentDeleteDialogProps) {
+  return (
+    <DocumentDeleteConfirmation
+      loading={props.library.remove.isPending}
+      onConfirm={(documentId) => {
+        props.library.remove.mutate(documentId, {
+          onSuccess: props.onConfirmed,
+        });
+      }}
+      onExitComplete={props.onExitComplete}
+      onOpenChange={props.onOpenChange}
+      open={props.open}
+      request={props.request}
+      returnFocusRef={props.returnFocusRef}
+    />
+  );
 }
 
 /**
@@ -169,6 +283,10 @@ interface DocumentDeleteFlowProps extends Pick<
  *
  * @param props.collectionRef - Focus destination after successful removal.
  *
+ * @param props.isFetching - Whether cached rows revalidate in the background.
+ *
+ * @param props.isLoading - Whether the initial document page is loading.
+ *
  * @param props.items - Current visible page of document metadata.
  *
  * @param props.hasFilter - Whether search or size filtering is active.
@@ -181,6 +299,8 @@ function DocumentDeleteFlow({
   collectionRef,
   items,
   hasFilter,
+  isFetching,
+  isLoading,
 }: DocumentDeleteFlowProps) {
   const [deleteRequest, setDeleteRequest] =
     useState<DocumentDeleteRequest | null>(null);
@@ -195,6 +315,8 @@ function DocumentDeleteFlow({
       <DocumentCollectionList
         collectionRef={collectionRef}
         hasFilter={hasFilter}
+        isFetching={isFetching}
+        isLoading={isLoading}
         items={items}
         library={library}
         onDelete={(item, triggerRef) => {
@@ -203,15 +325,11 @@ function DocumentDeleteFlow({
           setDeleteOpen(true);
         }}
       />
-      <DocumentDeleteConfirmation
-        loading={library.remove.isPending}
-        onConfirm={(documentId) => {
-          library.remove.mutate(documentId, {
-            onSuccess: () => {
-              setShouldReturnToCollection(true);
-              setDeleteOpen(false);
-            },
-          });
+      <DocumentDeleteDialog
+        library={library}
+        onConfirmed={() => {
+          setShouldReturnToCollection(true);
+          setDeleteOpen(false);
         }}
         onExitComplete={() => {
           setDeleteRequest(null);
@@ -236,6 +354,10 @@ function DocumentDeleteFlow({
  *
  * @param props.items - Documents on the validated server page.
  *
+ * @param props.isFetching - Whether cached rows revalidate in the background.
+ *
+ * @param props.isLoading - Whether the initial document page is loading.
+ *
  * @param props.hasFilter - Whether a search or size filter is active.
  *
  * @param props.library - Shared query and document mutations.
@@ -256,6 +378,8 @@ function DocumentDeleteFlow({
 export function DocumentResults({
   items,
   hasFilter,
+  isFetching,
+  isLoading,
   library,
   page,
   pageSize,
@@ -265,15 +389,20 @@ export function DocumentResults({
 }: DocumentResultsProps) {
   const collectionRef = useRef<HTMLDivElement>(null);
   const hasPageNavigation = totalItems > 0;
+  const shouldShowPaginationPlaceholder = isLoading;
+  const shouldShowPageNavigation = !isLoading && hasPageNavigation;
   return (
-    <>
+    <div className="entity-results">
       <DocumentDeleteFlow
         collectionRef={collectionRef}
         hasFilter={hasFilter}
+        isFetching={isFetching}
+        isLoading={isLoading}
         items={items}
         library={library}
       />
-      {hasPageNavigation && (
+      {shouldShowPaginationPlaceholder && <CollectionPaginationPlaceholder />}
+      {shouldShowPageNavigation && (
         <DocumentPagination
           onPageChange={onPageChange}
           onPageSizeChange={onPageSizeChange}
@@ -282,7 +411,7 @@ export function DocumentResults({
           totalItems={totalItems}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -295,6 +424,10 @@ export function DocumentResults({
  * @param props - Current page, filter state, and row actions.
  *
  * @param props.items - Visible documents for the current page.
+ *
+ * @param props.isFetching - Whether cached rows revalidate in the background.
+ *
+ * @param props.isLoading - Whether the initial document page is loading.
  *
  * @param props.hasFilter - Whether a search or size filter is active.
  *
@@ -310,43 +443,29 @@ export function DocumentResults({
 function DocumentCollectionList({
   items,
   hasFilter,
+  isFetching,
+  isLoading,
   library,
   collectionRef,
   onDelete,
 }: DocumentCollectionListProps) {
   const { t } = useNexSignVaultTranslation();
-  const hasItems = items.length > 0;
   return (
     <div
       aria-label={t(DOCUMENTS_PLURAL_KEY)}
-      className="secondary-list"
+      className="entity-table-region"
       ref={collectionRef}
       role="region"
       tabIndex={-1}
     >
-      {hasItems ? (
-        items.map((item) => (
-          <DocumentRow
-            item={item}
-            key={item.id}
-            library={library}
-            onDelete={onDelete}
-          />
-        ))
-      ) : (
-        <EmptyState
-          title={
-            hasFilter
-              ? t("secondary:emptyTitle")
-              : t("secondary:documents.empty")
-          }
-          detail={
-            hasFilter
-              ? t("secondary:documents.noMatches")
-              : t("secondary:documents.emptyDetail")
-          }
-        />
-      )}
+      <DocumentTable
+        hasFilter={hasFilter}
+        isFetching={isFetching}
+        isLoading={isLoading}
+        items={items}
+        library={library}
+        onDelete={onDelete}
+      />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { SessionPreferencesUpdate } from "@nexsignvault/validation/session";
+
 import type { SessionPort } from "@/app/contracts/session-port.js";
 import { SessionRequestError } from "@/app/contracts/session-request-error.js";
 import { mapSessionToViewModel } from "@/app/presentation/mappers/session-view-model.js";
@@ -14,6 +16,21 @@ import type { ApiErrorCode } from "@/shared/errors/client-error-codes.js";
  *
  */
 const CURRENT_SESSION_QUERY_KEY = "current-session";
+
+/**
+ * Builds the React Query key for one workspace-scoped current session.
+ *
+ * @remarks
+ * The same key is used to seed the restored session before the app mounts.
+ *
+ * @param workspaceId - Active workspace request scope.
+ *
+ * @returns Stable query key for the workspace session context.
+ *
+ */
+export function currentSessionQueryKey(workspaceId: string) {
+  return [CURRENT_SESSION_QUERY_KEY, workspaceId] as const;
+}
 
 /**
  * Workspace scope and application capability for loading session context.
@@ -82,6 +99,14 @@ interface CurrentSessionQueryResult {
    */
   readonly isSessionPending: boolean;
   /**
+   * Whether any session request is currently fetching.
+   *
+   * @remarks
+   * Retry actions use this to show real pending state and block duplicates.
+   *
+   */
+  readonly isSessionFetching: boolean;
+  /**
    * Retries the current-session request.
    *
    * @remarks
@@ -104,7 +129,32 @@ interface CurrentSessionQueryResult {
    * The result confirms whether the HTTP update committed.
    *
    */
-  readonly updateLanguage: (language: "en" | "pt-BR") => Promise<boolean>;
+  readonly updatePreferences: (
+    preferences: SessionPreferencesUpdate,
+  ) => Promise<boolean>;
+}
+
+/**
+ * Maps a failed query into its stable localized error code.
+ *
+ * @remarks Unexpected exceptions are logged and normalized to the generic code.
+ *
+ * @param isError - Whether the query ended in an error state.
+ *
+ * @param error - Error value exposed by React Query.
+ *
+ * @returns Stable API or frontend error code, or undefined when successful.
+ *
+ */
+function getSessionErrorCode(
+  isError: boolean,
+  error: unknown,
+): ApiErrorCode | undefined {
+  if (!isError) return undefined;
+  const isSessionRequestError = error instanceof SessionRequestError;
+  if (isSessionRequestError) return error.failure.errorCode;
+  console.error("Unexpected current-session query failure.", error);
+  return frontendErrorCodes.unknownError;
 }
 
 /**
@@ -127,28 +177,16 @@ interface CurrentSessionQueryResult {
  */
 export function useCurrentSessionQuery({
   getCurrentSession,
-  updatePreferences,
+  updatePreferences: updatePreferencePort,
   workspaceId,
 }: CurrentSessionQueryOptions): CurrentSessionQueryResult {
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: [CURRENT_SESSION_QUERY_KEY, workspaceId],
+    queryKey: currentSessionQueryKey(workspaceId),
     queryFn: ({ signal }) => getCurrentSession(signal),
     select: mapSessionToViewModel,
   });
-  const hasSessionQueryError = query.isError;
-  const requestError = query.error;
-  const isSessionRequestError = requestError instanceof SessionRequestError;
-  let errorCode: ApiErrorCode | undefined;
-
-  if (hasSessionQueryError) {
-    if (isSessionRequestError) {
-      errorCode = requestError.failure.errorCode;
-    } else {
-      console.error("Unexpected current-session query failure.", requestError);
-      errorCode = frontendErrorCodes.unknownError;
-    }
-  }
+  const errorCode = getSessionErrorCode(query.isError, query.error);
 
   /**
    * Retries the current-session request after a recoverable failure.
@@ -164,26 +202,28 @@ export function useCurrentSessionQuery({
   }
 
   /**
-   * Updates the session language preference through the HTTP port.
+   * Updates user-scoped session preferences through the HTTP port.
    *
    * @remarks
    * Cache data is refreshed only after a validated server response.
    *
-   * @param language - Supported presentation language.
+   * @param preferences - Partial supported presentation preferences.
    *
    * @returns Whether the preference update committed successfully.
    *
    */
-  async function updateLanguage(language: "en" | "pt-BR"): Promise<boolean> {
-    const hasPreferencePort = updatePreferences !== undefined;
+  async function updatePreferences(
+    preferences: SessionPreferencesUpdate,
+  ): Promise<boolean> {
+    const hasPreferencePort = updatePreferencePort !== undefined;
     if (!hasPreferencePort) return false;
     try {
       const controller = new AbortController();
-      const updated = await updatePreferences({ language }, controller.signal);
-      queryClient.setQueryData(
-        [CURRENT_SESSION_QUERY_KEY, workspaceId],
-        updated,
+      const updated = await updatePreferencePort(
+        preferences,
+        controller.signal,
       );
+      queryClient.setQueryData(currentSessionQueryKey(workspaceId), updated);
       return true;
     } catch {
       return false;
@@ -193,9 +233,10 @@ export function useCurrentSessionQuery({
   return {
     sessionErrorCode: errorCode,
     isSessionError: query.isError,
+    isSessionFetching: query.isFetching,
     isSessionPending: query.isPending,
     retrySessionQuery,
     session: query.data,
-    updateLanguage,
+    updatePreferences,
   };
 }

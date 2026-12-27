@@ -38,8 +38,20 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
+        "403":
+          description: The supplied workspace identifier is malformed or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
         "422":
           description: A syntactically valid request contains fields that violate the envelope constraints.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: The envelope draft could not be persisted.
           content:
             application/problem+json:
               schema:
@@ -274,7 +286,7 @@ paths:
     get:
       operationId: listDocuments
       summary: List workspace documents
-      description: Returns document metadata in reverse creation order for one workspace.
+      description: Returns filtered, sorted and paginated document metadata for one workspace.
       parameters:
         - in: header
           name: X-Workspace-Id
@@ -288,6 +300,55 @@ paths:
             minLength: 1
             maxLength: 128
             pattern: "\\S"
+        - in: query
+          name: search
+          required: false
+          description: Optional case-insensitive filename search.
+          schema:
+            type: string
+            maxLength: 255
+        - in: query
+          name: sizeRange
+          required: false
+          description: Optional stored-size range filter; an empty value includes every documented size.
+          schema:
+            type: string
+            enum: ["", small, medium, large]
+            default: ""
+        - in: query
+          name: page
+          required: false
+          description: One-based page number; defaults to 1 and is limited to 1000.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1
+        - in: query
+          name: pageSize
+          required: false
+          description: Number of document records requested per page; defaults to 25 and must be between 1 and 100.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - in: query
+          name: sortBy
+          required: false
+          description: Field used to order matching documents before pagination.
+          schema:
+            type: string
+            enum: [name, createdAt, size]
+            default: createdAt
+        - in: query
+          name: sortOrder
+          required: false
+          description: Direction applied to the selected document sort field.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
       responses:
         "200":
           description: Metadata for documents in the selected workspace.
@@ -297,6 +358,12 @@ paths:
                 $ref: "#/components/schemas/DocumentCollection"
         "403":
           description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: A document search, size range, pagination, or sort value violates the accepted constraints.
           content:
             application/problem+json:
               schema:
@@ -630,6 +697,11 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "422":
+          description: Template search or status query values violate the accepted constraints.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
     post:
       operationId: createTemplate
       summary: Create a workspace template
@@ -646,6 +718,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Template" }
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
         "422":
           description: The template request violates accepted constraints.
           content:
@@ -680,6 +757,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Template" }
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
         "404":
           description: The template does not exist in the selected workspace.
           content:
@@ -708,12 +790,22 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Template" }
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "404":
+          description: The source template does not exist in the selected workspace.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
   /v1/contacts:
     description: Lists and creates workspace contacts.
     get:
       operationId: listContacts
       summary: List workspace contacts
-      description: Returns workspace contacts matched by search text and lifecycle status.
+      description: Returns workspace contacts matched by server search, lifecycle status, sorting and one-based pagination.
       parameters:
         - in: header
           name: X-Workspace-Id
@@ -722,21 +814,66 @@ paths:
           schema: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
         - in: query
           name: search
-          description: Case-insensitive text matched against contact names, email addresses, and companies.
+          description: Optional case-insensitive text matched against contact names, email addresses, and companies. At most 120 characters are accepted.
           schema: { type: string, maxLength: 120 }
         - in: query
           name: status
-          description: Lifecycle status used to filter the contact collection.
+          description: Lifecycle status used to filter the contact collection; `all` disables status filtering.
           schema:
             type: string
             enum: [all, active, archived]
             default: all
+        - in: query
+          name: page
+          description: One-based page number; defaults to 1. Values below 1 or above the JavaScript safe-integer limit are rejected.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+            default: 1
+        - in: query
+          name: pageSize
+          description: Number of matching contacts requested per page; defaults to 25 and must be between 1 and 100.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - in: query
+          name: sortBy
+          description: Field used to order matching contacts before pagination; defaults to updatedAt.
+          schema:
+            type: string
+            enum: [name, email, company, updatedAt, createdAt]
+            default: updatedAt
+        - in: query
+          name: sortOrder
+          description: Direction applied to the selected sort field; accepts `asc` or `desc` and defaults to `desc`.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
       responses:
         "200":
-          description: Matching workspace contacts.
+          description: Matching workspace contacts and pagination totals.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ContactCollection" }
+        "403":
+          description: The workspace identifier is absent or the caller cannot access that workspace.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "422":
+          description: A list filter, page, page size, or sort value violates the accepted constraints.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "500":
+          description: An unexpected server failure prevented retrieval of the contact collection.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
     post:
       operationId: createContact
       summary: Create a workspace contact
@@ -753,6 +890,16 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Contact" }
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "422":
+          description: The contact request violates accepted constraints.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
   /v1/contacts/{contactId}:
     description: Updates or archives one workspace contact.
     patch:
@@ -782,6 +929,16 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Contact" }
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "422":
+          description: The contact update violates accepted constraints.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
         "404":
           description: The contact does not exist in the selected workspace.
           content:
@@ -810,6 +967,16 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Contact" }
+        "403":
+          description: The workspace identifier is absent or inaccessible.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+        "404":
+          description: The source contact does not exist in the selected workspace.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
   /v1/search:
     description: Searches persisted envelope records inside one explicitly selected workspace.
     get:
@@ -980,6 +1147,7 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: "\\S"
         description:
           description: Optional explanatory text attached to the template.
           type: string
@@ -989,13 +1157,11 @@ components:
           type: string
           enum: [draft, published, archived]
         createdAt:
-          description: Timestamp when the template was created.
-          type: string
-          format: date-time
+          description: Timestamp when the template was created. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
         updatedAt:
-          description: Timestamp when the template was last changed.
-          type: string
-          format: date-time
+          description: Timestamp when the template was last changed. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
     TemplateCollection:
       description: Matching workspace templates.
       type: object
@@ -1017,6 +1183,7 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: "\\S"
         description:
           description: Optional explanatory text for the template.
           type: string
@@ -1033,6 +1200,7 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: "\\S"
         description:
           description: Replacement template description when the field is supplied.
           type: string
@@ -1056,6 +1224,7 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: "\\S"
         email:
           description: Email address used for envelope recipient interactions.
           type: string
@@ -1070,23 +1239,38 @@ components:
           type: string
           enum: [active, archived]
         createdAt:
-          description: Timestamp when the contact was created.
-          type: string
-          format: date-time
+          description: Timestamp when the contact was created. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
         updatedAt:
-          description: Timestamp when the contact was last changed.
-          type: string
-          format: date-time
+          description: Timestamp when the contact was last changed. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
     ContactCollection:
-      description: Matching workspace contacts.
+      description: Paginated workspace contact page, matching-item totals and page boundaries.
       type: object
       additionalProperties: false
-      required: [items]
+      required: [items, page, pageSize, totalItems, totalPages]
       properties:
         items:
-          description: Contact records matching the current workspace query.
+          description: Contact records included in the requested page after filtering and sorting.
           type: array
           items: { $ref: "#/components/schemas/Contact" }
+        page:
+          description: One-based page number actually returned; it is bounded by the available page count.
+          type: integer
+          minimum: 1
+        pageSize:
+          description: Requested number of contacts per page.
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalItems:
+          description: Number of contacts matching the filters before pagination.
+          type: integer
+          minimum: 0
+        totalPages:
+          description: Number of pages required to contain all matching contacts at the requested page size.
+          type: integer
+          minimum: 0
     CreateContactRequest:
       description: Fields used to create a workspace contact.
       type: object
@@ -1098,6 +1282,7 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: "\\S"
         email:
           description: Required email address for the contact.
           type: string
@@ -1119,6 +1304,7 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: "\\S"
         email:
           description: Replacement email address when the field is supplied.
           type: string
@@ -1172,20 +1358,36 @@ components:
           maximum: 10485760
           description: Number of original PDF bytes retained for this document.
         createdAt:
-          type: string
-          format: date-time
-          description: Time the document was stored, expressed as an RFC 3339 date-time.
+          description: Time the document was stored, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
     DocumentCollection:
-      description: Document metadata available in the selected workspace.
+      description: Paginated document metadata available in the selected workspace.
       type: object
       additionalProperties: false
-      required: [items]
+      required: [items, page, pageSize, totalItems, totalPages]
       properties:
         items:
           type: array
-          description: Workspace documents in reverse creation order, with no file content embedded.
+          description: Workspace documents matching the query for the current page, with no file content embedded.
           items:
             $ref: "#/components/schemas/DocumentMetadata"
+        page:
+          description: One-based page number actually returned; it is bounded by the available page count.
+          type: integer
+          minimum: 1
+        pageSize:
+          description: Requested number of document records per page.
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalItems:
+          description: Number of document records matching the query before pagination.
+          type: integer
+          minimum: 0
+        totalPages:
+          description: Number of pages required to contain all matching documents at the requested page size.
+          type: integer
+          minimum: 0
     CreateEnvelopeRequest:
       description: Fields required to create an unsent envelope draft.
       type: object
@@ -1239,9 +1441,8 @@ components:
           description: Newly created envelopes are returned as drafts and are not yet sent for signature.
           const: draft
         createdAt:
-          type: string
-          description: Time the envelope draft was created, expressed as an RFC 3339 date-time.
-          format: date-time
+          description: Time the envelope draft was created, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
     EnvelopeListItem:
       description: Envelope fields shown in collection and search results.
       type: object
@@ -1272,13 +1473,11 @@ components:
           description: Current business state of the envelope.
           $ref: "#/components/schemas/EnvelopeStatus"
         createdAt:
-          type: string
-          description: Time the envelope was created, expressed as an RFC 3339 date-time.
-          format: date-time
+          description: Time the envelope was created, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
         updatedAt:
-          type: string
-          description: Time the envelope was most recently updated, expressed as an RFC 3339 date-time.
-          format: date-time
+          description: Time the envelope was most recently updated, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
+          $ref: "#/components/schemas/UtcTimestamp"
     EnvelopeStatus:
       description: >
         Business lifecycle state of an envelope. `awaiting_signature` is
@@ -1368,16 +1567,67 @@ components:
         hasMore:
           type: boolean
           description: Whether additional matches exist beyond the items included in this response.
+    UtcTimestamp:
+      description: >
+        Absolute instant represented as RFC 3339 / ISO 8601 UTC. All API and
+        persisted absolute timestamps MUST use the UTC designator `Z`; numeric
+        offsets and timezone-less date-times are not accepted. Date-only values
+        use a separate calendar-date schema and are never timezone converted.
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$'
+    CalendarDate:
+      description: >
+        Date-only Gregorian calendar value in ISO 8601 `YYYY-MM-DD` form.
+        It is not an instant, has no timezone, and must not be shifted by
+        timezone conversion.
+      type: string
+      format: date
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+    IanaTimeZoneIdentifier:
+      description: >
+        Named IANA timezone validated against the server's timezone database.
+        Fixed UTC offsets are not valid timezone identifiers.
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: "^[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*$"
+    TimeZonePreference:
+      description: User preference for resolving local date and time presentation.
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [mode]
+          properties:
+            mode:
+              const: automatic
+              description: Follow the current browser's validated IANA timezone.
+        - type: object
+          additionalProperties: false
+          required: [mode, zone]
+          properties:
+            mode:
+              const: manual
+              description: Use the explicitly selected IANA timezone.
+            zone:
+              $ref: "#/components/schemas/IanaTimeZoneIdentifier"
+      discriminator:
+        propertyName: mode
     SessionPreferencesUpdate:
-      description: Presentation preferences that may be updated through session.
+      description: Partial presentation preferences updated for the authenticated user.
       type: object
       additionalProperties: false
-      required: [language]
+      anyOf:
+        - required: [language]
+        - required: [timeZone]
       properties:
         language:
           description: Preferred BCP 47 language tag.
           type: string
           enum: [en, pt-BR]
+        timeZone:
+          description: Automatic browser-based or manually selected IANA timezone preference.
+          $ref: "#/components/schemas/TimeZonePreference"
     CurrentSessionResponse:
       description: Authenticated user and selected workspace context.
       type: object
@@ -1484,12 +1734,15 @@ components:
       description: Authenticated user preferences used by the application shell.
       type: object
       additionalProperties: false
-      required: [language]
+      required: [language, timeZone]
       properties:
         language:
           description: Preferred BCP 47 language tag.
           type: string
           enum: [en, pt-BR]
+        timeZone:
+          description: User-scoped automatic or manual timezone preference.
+          $ref: "#/components/schemas/TimeZonePreference"
     ProblemDetails:
       description: >
         Machine-readable error envelope following the Problem Details format,

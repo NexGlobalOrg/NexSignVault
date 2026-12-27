@@ -10,23 +10,17 @@
   "metrics": {
     "pending": {
       "label": "Needs your attention",
-      "helper": "envelopes in progress",
-      "trend": "See what is pending"
+      "helper": "envelopes in progress"
     },
     "completed": {
       "label": "Completed",
-      "helper": "in this workspace",
-      "trend": "Track your documents"
+      "helper": "in this workspace"
     },
     "drafts": {
       "label": "Drafts",
-      "helper": "ready to continue",
-      "trend": "Pick up where you left off"
+      "helper": "ready to continue"
     }
   },
-  "actionTitle": "Send your next document",
-  "actionDescription": "Request signatures and track every step.",
-  "createEnvelope": "Create envelope",
   "recentTitle": "Recent envelopes",
   "recentDescription": "A quick look at what is happening.",
   "viewAll": "View all",

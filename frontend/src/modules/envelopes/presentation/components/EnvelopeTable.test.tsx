@@ -41,6 +41,15 @@ const EXPECTED_SKELETON_ROW_COUNT = 4;
  */
 const EXPECTED_SKELETON_CELL_COUNT = 24;
 
+/**
+ * Data attribute carrying the shared column alignment contract.
+ *
+ * @remarks
+ * Assertions compare header, loaded cell, and loading cell values.
+ *
+ */
+const ALIGNMENT_ATTRIBUTE = "data-alignment";
+
 afterEach(cleanup);
 
 it("opens an envelope from its accessible document action", () => {
@@ -88,4 +97,39 @@ it("keeps cached envelope rows visible and busy during a refresh", () => {
   expect(document.querySelectorAll("tbody[aria-hidden='true']")).toHaveLength(
     0,
   );
+});
+
+it("inherits one column alignment across headers, cells, and loading skeletons", () => {
+  const { rerender } = render(
+    <EnvelopeTable
+      envelopes={[envelope]}
+      onOpen={vi.fn()}
+      onSortChange={vi.fn()}
+      sort={{ direction: "asc", key: "updatedAt" }}
+    />,
+  );
+  const expected = ["left", "left", "center", "left", "center"];
+  const headers = screen.getAllByRole("columnheader");
+  expect(
+    headers.map((header) => header.getAttribute(ALIGNMENT_ATTRIBUTE)),
+  ).toEqual(expected);
+  expect(headers[3]?.querySelector("button")).not.toBeNull();
+  const cells = screen.getAllByRole("cell");
+  expect(
+    cells
+      .slice(0, expected.length)
+      .map((cell) => cell.getAttribute(ALIGNMENT_ATTRIBUTE)),
+  ).toEqual(expected);
+
+  rerender(<EnvelopeTable envelopes={[]} loading onOpen={vi.fn()} />);
+  expect(
+    screen
+      .getAllByRole("columnheader")
+      .map((header) => header.getAttribute(ALIGNMENT_ATTRIBUTE)),
+  ).toEqual(expected);
+  expect(
+    Array.from(document.querySelectorAll("tbody tr:first-child td")).map(
+      (cell) => cell.getAttribute(ALIGNMENT_ATTRIBUTE),
+    ),
+  ).toEqual(expected);
 });

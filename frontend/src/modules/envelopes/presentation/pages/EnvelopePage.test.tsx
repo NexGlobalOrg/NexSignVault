@@ -259,7 +259,7 @@ it("keeps a focused page-size selector from dropping focus when results reload",
       totalItems={50}
     />,
   );
-  const pageSize = screen.getByRole("combobox", { name: /Linhas por página/ });
+  const pageSize = screen.getByRole("combobox", { name: /Itens por página/ });
   pageSize.focus();
   expect(pageSize).toHaveFocus();
 

@@ -10,7 +10,12 @@ import globals from "globals";
 
 import nexsignvault from "@nexsignvault/eslint-plugin-nexsignvault";
 
-import { handwrittenFiles, workspaceRoot } from "#configuration-scope";
+import {
+  handwrittenFiles,
+  sourceFiles,
+  webSourceFiles,
+  workspaceRoot,
+} from "#configuration-scope";
 
 /**
  * Core application rules for imports, runtime safety, and maintainability.
@@ -43,6 +48,7 @@ const applicationConfiguration = [
       "import-x/internal-regex": "^@/",
       "import-x/resolver-next": [
         createTypeScriptImportResolver({
+          noWarnOnMultipleProjects: true,
           project: [
             `${workspaceRoot}/tsconfig.json`,
             `${workspaceRoot}/packages/contracts/tsconfig.json`,
@@ -148,6 +154,29 @@ const applicationConfiguration = [
       "unicorn/prefer-includes": "error",
       "unicorn/prefer-string-replace-all": "error",
       "unicorn/throw-new-error": "error",
+    },
+  },
+  {
+    files: sourceFiles,
+    ignores: ["**/*.test.ts", "**/*.test.tsx", "**/tests/**"],
+    plugins: {
+      nexsignvault,
+    },
+    rules: {
+      "nexsignvault/no-timezone-bypass": "error",
+      "nexsignvault/no-timezone-offset-identifier": "error",
+    },
+  },
+  {
+    files: [webSourceFiles],
+    ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    plugins: {
+      nexsignvault,
+    },
+    rules: {
+      "nexsignvault/no-inline-style-overrides": "error",
+      "nexsignvault/no-simulated-async-delay": "error",
+      "nexsignvault/no-unsupported-component-variants": "error",
     },
   },
 ];

@@ -7,9 +7,12 @@ import type {
   createDocumentController,
 } from "@/documents/application/controllers/document-controller.js";
 import {
-  createMockRequestLatency,
+  createMockTransportSimulator,
+  withMockTransport,
   type MockLatencyOptions,
-} from "@/envelopes/adapters/http/mock-request-latency.js";
+  type MockTransportOptions,
+  type MockTransportSimulator,
+} from "@/shared/adapters/http/mock-transport-simulation.js";
 
 /**
  * Header containing the requested workspace scope.
@@ -19,7 +22,6 @@ import {
  *
  */
 const workspaceHeaderName = "X-Workspace-Id";
-
 /**
  * Workspace document collection route intercepted by the mock worker.
  *
@@ -28,7 +30,6 @@ const workspaceHeaderName = "X-Workspace-Id";
  *
  */
 const documentCollectionPath = "*/api/v1/documents";
-
 /**
  * Workspace-scoped individual document resource route.
  *
@@ -107,23 +108,50 @@ function toResponse(result: DocumentControllerResponse): Response {
  * Builds document handlers over the framework-independent controller.
  *
  * @remarks
- * The existing latency policy is applied once at each intercepted request.
+ * Centralized latency and failure simulation wraps every intercepted request.
  *
  * @param controller - Document application boundary for validated operations.
  *
- * @param latency - Existing mock-only request delay policy.
+ * @param transport - Centralized latency and failure simulation settings.
  *
- * @returns Upload, list, and content handlers for the canonical document paths.
+ * @returns Upload, list, download, and mutation handlers for document paths.
  *
  */
 export function createDocumentHandlers(
   controller: ReturnType<typeof createDocumentController>,
-  latency: MockLatencyOptions,
+  transport: MockTransportOptions | MockLatencyOptions,
 ) {
-  const waitForMockLatency = createMockRequestLatency(latency);
+  const simulate = createMockTransportSimulator(transport);
   return [
-    http.get(documentCollectionPath, async ({ request }) => {
-      await waitForMockLatency(request);
+    createListRoute(controller, simulate),
+    createUploadRoute(controller, simulate),
+    createRenameRoute(controller, simulate),
+    createRemoveRoute(controller, simulate),
+    createDuplicateRoute(controller, simulate),
+    createDownloadRoute(controller, simulate),
+  ];
+}
+
+/**
+ * Registers the workspace document collection list route.
+ *
+ * @remarks
+ * Query parsing matches the production adapter's document query parameters.
+ *
+ * @param controller - Document application boundary.
+ *
+ * @param simulate - Shared mock transport latency and failure simulator.
+ *
+ * @returns The registered GET collection handler.
+ *
+ */
+function createListRoute(
+  controller: ReturnType<typeof createDocumentController>,
+  simulate: MockTransportSimulator,
+) {
+  return http.get(
+    documentCollectionPath,
+    withMockTransport(simulate, async ({ request }) => {
       const url = new URL(request.url);
       const query = {
         search: url.searchParams.get("search") ?? undefined,
@@ -137,32 +165,68 @@ export function createDocumentHandlers(
         await controller.list(request.headers.get(workspaceHeaderName), query),
       );
     }),
-    http.post(documentCollectionPath, async ({ request }) => {
-      await waitForMockLatency(request);
+  );
+}
+
+/**
+ * Registers the workspace document multipart upload route.
+ *
+ * @remarks
+ * Invalid multipart shapes are passed as null for controller validation.
+ *
+ * @param controller - Document application boundary.
+ *
+ * @param simulate - Shared mock transport latency and failure simulator.
+ *
+ * @returns The registered POST collection handler.
+ *
+ */
+function createUploadRoute(
+  controller: ReturnType<typeof createDocumentController>,
+  simulate: MockTransportSimulator,
+) {
+  return http.post(
+    documentCollectionPath,
+    withMockTransport(simulate, async ({ request }) => {
       const file = await readUploadedFile(request);
       return toResponse(
         await controller.upload(request.headers.get(workspaceHeaderName), file),
       );
     }),
-    createRenameRoute(controller, waitForMockLatency),
-    createRemoveRoute(controller, waitForMockLatency),
-    createDuplicateRoute(controller, waitForMockLatency),
-    http.get(
-      "*/api/v1/documents/:documentId/content",
-      async ({ request, params }) => {
-        await waitForMockLatency(request);
-        const documentId = params["documentId"];
-        const hasDocumentId = typeof documentId === "string";
-        const resolvedId = hasDocumentId ? documentId : "";
-        return toResponse(
-          await controller.download(
-            request.headers.get(workspaceHeaderName),
-            resolvedId,
-          ),
-        );
-      },
-    ),
-  ];
+  );
+}
+
+/**
+ * Registers the workspace document binary download route.
+ *
+ * @remarks
+ * The controller validates workspace and document identity before read.
+ *
+ * @param controller - Document application boundary.
+ *
+ * @param simulate - Shared mock transport latency and failure simulator.
+ *
+ * @returns The registered GET content handler.
+ *
+ */
+function createDownloadRoute(
+  controller: ReturnType<typeof createDocumentController>,
+  simulate: MockTransportSimulator,
+) {
+  return http.get(
+    "*/api/v1/documents/:documentId/content",
+    withMockTransport(simulate, async ({ request, params }) => {
+      const documentId = params["documentId"];
+      const hasDocumentId = typeof documentId === "string";
+      const resolvedId = hasDocumentId ? documentId : "";
+      return toResponse(
+        await controller.download(
+          request.headers.get(workspaceHeaderName),
+          resolvedId,
+        ),
+      );
+    }),
+  );
 }
 
 /**
@@ -173,26 +237,28 @@ export function createDocumentHandlers(
  *
  * @param controller - Document application boundary.
  *
- * @param waitForMockLatency - Per-request mock delay.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns The registered DELETE handler.
  *
  */
 function createRemoveRoute(
   controller: ReturnType<typeof createDocumentController>,
-  waitForMockLatency: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
-  return http.delete(documentItemPath, async ({ request, params }) => {
-    await waitForMockLatency(request);
-    const documentId = params["documentId"];
-    const hasDocumentId = typeof documentId === "string";
-    return toResponse(
-      await controller.remove(
-        request.headers.get(workspaceHeaderName),
-        hasDocumentId ? documentId : "",
-      ),
-    );
-  });
+  return http.delete(
+    documentItemPath,
+    withMockTransport(simulate, async ({ request, params }) => {
+      const documentId = params["documentId"];
+      const hasDocumentId = typeof documentId === "string";
+      return toResponse(
+        await controller.remove(
+          request.headers.get(workspaceHeaderName),
+          hasDocumentId ? documentId : "",
+        ),
+      );
+    }),
+  );
 }
 
 /**
@@ -203,19 +269,18 @@ function createRemoveRoute(
  *
  * @param controller - Document application boundary.
  *
- * @param waitForMockLatency - Per-request mock delay.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
- * @returns The registered POST handler.
+ * @returns The registered POST copy handler.
  *
  */
 function createDuplicateRoute(
   controller: ReturnType<typeof createDocumentController>,
-  waitForMockLatency: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
   return http.post(
     "*/api/v1/documents/:documentId/copies",
-    async ({ request, params }) => {
-      await waitForMockLatency(request);
+    withMockTransport(simulate, async ({ request, params }) => {
       const documentId = params["documentId"];
       const hasDocumentId = typeof documentId === "string";
       return toResponse(
@@ -224,39 +289,41 @@ function createDuplicateRoute(
           hasDocumentId ? documentId : "",
         ),
       );
-    },
+    }),
   );
 }
 
 /**
- * Registers the JSON rename route with the shared mock latency policy.
+ * Registers the JSON rename route with shared transport simulation.
  *
  * @remarks
  * Malformed JSON is passed as undefined so the controller can reject it.
  *
  * @param controller - Document application boundary.
  *
- * @param waitForMockLatency - Per-request mock delay.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns The registered PATCH handler.
  *
  */
 function createRenameRoute(
   controller: ReturnType<typeof createDocumentController>,
-  waitForMockLatency: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
-  return http.patch(documentItemPath, async ({ request, params }) => {
-    await waitForMockLatency(request);
-    const documentId = params["documentId"];
-    const hasDocumentId = typeof documentId === "string";
-    const body = parseJson(await request.text());
-    const isJsonValid = body.success;
-    return toResponse(
-      await controller.rename(
-        request.headers.get(workspaceHeaderName),
-        hasDocumentId ? documentId : "",
-        isJsonValid ? body.data : undefined,
-      ),
-    );
-  });
+  return http.patch(
+    documentItemPath,
+    withMockTransport(simulate, async ({ request, params }) => {
+      const documentId = params["documentId"];
+      const hasDocumentId = typeof documentId === "string";
+      const body = parseJson(await request.text());
+      const isJsonValid = body.success;
+      return toResponse(
+        await controller.rename(
+          request.headers.get(workspaceHeaderName),
+          hasDocumentId ? documentId : "",
+          isJsonValid ? body.data : undefined,
+        ),
+      );
+    }),
+  );
 }

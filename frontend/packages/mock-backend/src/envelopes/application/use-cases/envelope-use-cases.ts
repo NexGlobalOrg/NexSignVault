@@ -13,6 +13,7 @@ import type {
   GlobalSearchQuery as SearchQuery,
   GlobalSearchResponse,
 } from "@nexsignvault/validation/search";
+import { serializeUtcTimestamp } from "@nexsignvault/validation/time";
 
 import type { EnvelopeRepository } from "@/envelopes/application/ports/envelope-repository.js";
 
@@ -90,7 +91,7 @@ export function createEnvelopeUseCase(
   return async function createEnvelope(
     command: CreateEnvelopeCommand,
   ): Promise<EnvelopeListItem> {
-    const timestamp = clock().toISOString();
+    const timestamp = serializeUtcTimestamp(clock());
     return repository.create(command.workspaceId, command.request, timestamp);
   };
 }
@@ -571,7 +572,7 @@ export function sendEnvelopeUseCase(
       workspaceId: command.workspaceId,
       envelopeId: command.envelopeId,
       status: "awaiting_signature",
-      timestamp: clock().toISOString(),
+      timestamp: serializeUtcTimestamp(clock()),
     });
   };
 }
@@ -601,7 +602,7 @@ export function cancelEnvelopeUseCase(
       workspaceId: command.workspaceId,
       envelopeId: command.envelopeId,
       status: "cancelled",
-      timestamp: clock().toISOString(),
+      timestamp: serializeUtcTimestamp(clock()),
     });
   };
 }

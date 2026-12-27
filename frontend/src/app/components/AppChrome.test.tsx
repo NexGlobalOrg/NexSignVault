@@ -308,7 +308,6 @@ it("renders an open sidebar drawer as a modal and closes from its backdrop", () 
       isSidebarOpen
       onCloseSidebar={onCloseSidebar}
       onNavigate={vi.fn()}
-      onToast={vi.fn()}
       onToggleOverlay={vi.fn()}
       overlay={null}
       pendingCount={0}
@@ -321,6 +320,16 @@ it("renders an open sidebar drawer as a modal and closes from its backdrop", () 
   expect(
     screen.getByRole("dialog", { name: PRIMARY_NAVIGATION_LABEL }),
   ).toHaveAttribute("aria-modal", "true");
+  expect(screen.getByAltText("NexSignVault")).toHaveAttribute(
+    "src",
+    `/branding/nexsignvault-logo-${RESOLVED_THEME}.svg`,
+  );
+  expect(
+    screen.getByRole("button", { name: "common:workspace.loading" }),
+  ).toHaveAttribute("aria-busy", "true");
+  expect(
+    screen.getByRole("button", { name: "common:profile.loading" }),
+  ).toHaveAttribute("aria-busy", "true");
   fireEvent.click(screen.getByRole("button", { name: "common:app.closeMenu" }));
   expect(onCloseSidebar).toHaveBeenCalledOnce();
   fireEvent.click(
@@ -337,7 +346,6 @@ it("forwards sidebar navigation callbacks", () => {
       isSidebarOpen={false}
       onCloseSidebar={vi.fn()}
       onNavigate={onNavigate}
-      onToast={vi.fn()}
       onToggleOverlay={vi.fn()}
       overlay={null}
       pendingCount={0}
@@ -357,7 +365,6 @@ it("anchors workspace and profile popovers and reflects their expanded state", (
     isSidebarOpen: false,
     onCloseSidebar: vi.fn(),
     onNavigate: vi.fn(),
-    onToast: vi.fn(),
     onToggleOverlay,
     pendingCount: 0,
     section: AppSections.Overview,

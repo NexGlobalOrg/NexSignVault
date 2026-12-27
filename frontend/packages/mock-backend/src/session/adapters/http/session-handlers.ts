@@ -2,12 +2,16 @@ import { HttpResponse, http } from "msw";
 
 import { parseJson } from "@nexsignvault/validation/json";
 
-import type { MockLatencyOptions } from "@/envelopes/adapters/http/mock-request-latency.js";
-import { createMockRequestLatency } from "@/envelopes/adapters/http/mock-request-latency.js";
 import type {
   createSessionController,
   SessionControllerResponse,
 } from "@/session/application/session-controller.js";
+import {
+  createMockTransportSimulator,
+  withMockTransport,
+  type MockLatencyOptions,
+  type MockTransportOptions,
+} from "@/shared/adapters/http/mock-transport-simulation.js";
 
 /**
  * Workspace header used by the current-session API contract.
@@ -45,42 +49,45 @@ function toResponse(result: SessionControllerResponse) {
 }
 
 /**
- * Creates the current-session route handler.
+ * Creates the current-session route handlers.
  *
  * @remarks
- * The mock handler follows the same URL, workspace scope, latency, and
- * response contract as the production API.
+ * The mock handlers follow the same URL, workspace scope, transport
+ * simulation, and response contract as the production API.
  *
  * @param controller - Session operation implementation.
  *
- * @param latency - Mock-only response latency configuration.
+ * @param transport - Centralized latency and failure simulation settings.
  *
- * @returns The session API handler.
+ * @returns The session API handlers.
  *
  */
 export function createSessionHandlers(
   controller: ReturnType<typeof createSessionController>,
-  latency: MockLatencyOptions,
+  transport: MockTransportOptions | MockLatencyOptions,
 ) {
-  const wait = createMockRequestLatency(latency);
-
+  const simulate = createMockTransportSimulator(transport);
   return [
-    http.get(SESSION_ROUTE, async ({ request }) => {
-      await wait(request);
-      return toResponse(
-        await controller.get(request.headers.get(workspaceHeaderName)),
-      );
-    }),
-    http.patch(SESSION_ROUTE, async ({ request }) => {
-      await wait(request);
-      const parsed = parseJson(await request.text());
-      const hasValidJson = parsed.success;
-      return toResponse(
-        await controller.updatePreferences(
-          request.headers.get(workspaceHeaderName),
-          hasValidJson ? parsed.data : undefined,
+    http.get(
+      SESSION_ROUTE,
+      withMockTransport(simulate, async ({ request }) =>
+        toResponse(
+          await controller.get(request.headers.get(workspaceHeaderName)),
         ),
-      );
-    }),
+      ),
+    ),
+    http.patch(
+      SESSION_ROUTE,
+      withMockTransport(simulate, async ({ request }) => {
+        const parsed = parseJson(await request.text());
+        const hasValidJson = parsed.success;
+        return toResponse(
+          await controller.updatePreferences(
+            request.headers.get(workspaceHeaderName),
+            hasValidJson ? parsed.data : undefined,
+          ),
+        );
+      }),
+    ),
   ];
 }

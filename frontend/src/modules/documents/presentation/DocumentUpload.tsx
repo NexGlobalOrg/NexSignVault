@@ -181,11 +181,15 @@ function DocumentUploadActions({
   const { t } = useNexSignVaultTranslation();
   return (
     <div className="document-upload-actions">
-      <Button disabled={disabled} onClick={onSubmit}>
-        {t("secondary:documents.uploadSubmit")}
-      </Button>
       <Button onClick={onCancel} variant="ghost">
         {t("secondary:documents.uploadCancel")}
+      </Button>
+      <Button
+        loading={disabled}
+        loadingLabel={t("secondary:documents.uploadProgress")}
+        onClick={onSubmit}
+      >
+        {t("secondary:documents.uploadSubmit")}
       </Button>
     </div>
   );
@@ -222,13 +226,7 @@ function DocumentUploadFeedback({
   const statusKey = getUploadStatusKey(result);
   const hasStatus = statusKey !== null;
   const hasUnexpectedFailure = library.upload.isError;
-  const isUploadPending = library.upload.isPending;
   const feedback: ReactNode[] = [
-    isUploadPending ? (
-      <p key="upload-progress" role="status">
-        {t("secondary:documents.uploadProgress")}
-      </p>
-    ) : null,
     hasStatus ? (
       <p key="upload-result" role="status">
         {t(statusKey)}
@@ -301,6 +299,41 @@ function toUploadFiles(files: readonly File[], selectionId: number) {
 }
 
 /**
+ * Submits one batch at a time and retains files that were not confirmed.
+ *
+ * @remarks The synchronous guard also covers repeated activation before render.
+ *
+ * @param library - Workspace-scoped upload mutation.
+ *
+ * @param files - Current upload queue.
+ *
+ * @param setFiles - Replaces the queue after the batch settles.
+ *
+ * @returns A guarded upload action.
+ *
+ */
+function useSubmitDocumentUpload(
+  library: Library,
+  files: readonly DocumentUploadFile[],
+  setFiles: (files: readonly DocumentUploadFile[]) => void,
+) {
+  const isSubmitting = useRef(false);
+  return () => {
+    const isAlreadySubmitting = isSubmitting.current;
+    if (isAlreadySubmitting) return;
+    isSubmitting.current = true;
+    library.upload.mutate(files, {
+      onSuccess: (result) => {
+        setFiles(getRemainingFiles(result));
+      },
+      onSettled: () => {
+        isSubmitting.current = false;
+      },
+    });
+  };
+}
+
+/**
  * Manages selected upload files and the batch mutation lifecycle.
  *
  * @remarks
@@ -351,22 +384,11 @@ function useDocumentUploadState(library: Library) {
       current.filter((candidate) => candidate.id !== selectedFile.id),
     );
   };
-  /**
-   * Submits queued files and retains only server-rejected items.
-   *
-   * @remarks
-   * The batch mutation executes HTTP requests serially.
-   *
-   * @returns No value.
-   *
-   */
-  const submitSelectedFiles = () => {
-    library.upload.mutate(selectedFiles, {
-      onSuccess: (result) => {
-        setSelectedFiles(getRemainingFiles(result));
-      },
-    });
-  };
+  const submitSelectedFiles = useSubmitDocumentUpload(
+    library,
+    selectedFiles,
+    setSelectedFiles,
+  );
   /**
    * Cancels an active request or clears a non-pending selection.
    *

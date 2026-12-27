@@ -4,7 +4,7 @@ title: "Adopt visual stability fixes from Nex UI"
 repository: nexsignvault/frontend
 area: "design-system-integration"
 type: "dependency"
-status: IN_PROGRESS
+status: SUPERSEDED
 created: 2026-12-24
 updated: 2026-12-24
 completed: null
@@ -211,6 +211,8 @@ Application visual verification remains open despite successful quality gates.
 - Installed the 0.8.4 artifact containing the custom-layout loading-text fix;
   frozen offline installation and the complete quality gate passed.
 
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0009 as SUPERSEDED. Reconciled as SUPERSEDED (IMP-0079): later package-consumption migration records and current verified dependency baseline replaced the 0.8.1 adoption scope; current quality gates pass.
+
 ## 37. Related Resources
 
 - Nex UI implementation record IMP-0008.
@@ -218,5 +220,4 @@ Application visual verification remains open despite successful quality gates.
 
 ## 38. Final Outcome
 
-The frontend installs Nex UI through its public package boundary. Visual
-review remains outstanding.
+Reconciled as SUPERSEDED (IMP-0079): later package-consumption migration records and current verified dependency baseline replaced the 0.8.1 adoption scope; current quality gates pass.

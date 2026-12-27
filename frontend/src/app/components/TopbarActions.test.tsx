@@ -21,7 +21,8 @@ const SEARCH_RESULT_LABEL = "Select first page result";
  * All real application destinations should remain searchable.
  *
  */
-const EXPECTED_PAGE_IDS = "overview,envelopes,documents,templates,contacts";
+const EXPECTED_PAGE_IDS =
+  "overview,envelopes,documents,templates,contacts,settings";
 /**
  * Workspace used to verify query-scope forwarding.
  *

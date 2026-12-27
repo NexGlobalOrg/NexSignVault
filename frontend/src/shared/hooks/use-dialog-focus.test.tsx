@@ -99,7 +99,10 @@ function PersistentDialog({
   );
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 it("preserves focus through Strict Mode initialization and restores it when disabled", () => {
   render(<Button>Open</Button>);
@@ -155,4 +158,131 @@ it("contains keyboard focus and restores it after Escape closes the dialog", () 
 
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.activeElement).toBe(trigger);
+});
+
+/**
+ * Renders a focus-managed dialog without interactive descendants.
+ *
+ * @remarks
+ * Tab navigation must fall back to focusing the dialog surface itself.
+ *
+ * @returns The dialog that must receive fallback focus.
+ *
+ */
+function EmptyDialogHarness() {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialogFocus(dialogRef, vi.fn());
+  return (
+    <section
+      aria-label="Empty dialog"
+      ref={dialogRef}
+      role="dialog"
+      tabIndex={-1}
+    >
+      <p>No controls</p>
+    </section>
+  );
+}
+
+/**
+ * Renders a dialog whose preferred control is not the first focusable item.
+ *
+ * @remarks
+ * The marked control must receive initial focus instead of the first action.
+ *
+ * @returns The dialog and its preferred control.
+ *
+ */
+function PreferredFocusHarness() {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialogFocus(dialogRef, vi.fn());
+  return (
+    <section aria-label="Preferred focus dialog" ref={dialogRef} role="dialog">
+      <Button>First action</Button>
+      <Button data-dialog-autofocus>Preferred action</Button>
+    </section>
+  );
+}
+
+/**
+ * Renders a dialog with an interior focusable element.
+ *
+ * @remarks
+ * Tab presses away from the boundary must preserve native focus movement.
+ *
+ * @returns The dialog with three focusable controls.
+ *
+ */
+function MiddleFocusHarness() {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialogFocus(dialogRef, vi.fn());
+  return (
+    <section aria-label="Middle focus dialog" ref={dialogRef} role="dialog">
+      <Button>First action</Button>
+      <Button>Middle action</Button>
+      <Button>Last action</Button>
+    </section>
+  );
+}
+
+/**
+ * Uses the focus hook without an attached dialog element.
+ *
+ * @remarks
+ * Missing dialog refs must not move focus or throw during registration.
+ *
+ * @returns An empty placeholder element.
+ *
+ */
+function MissingDialogHarness() {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialogFocus(dialogRef, vi.fn());
+  return <div />;
+}
+
+it("focuses the dialog itself when it has no focusable descendants", () => {
+  render(<EmptyDialogHarness />);
+  const dialog = screen.getByRole("dialog", { name: "Empty dialog" });
+
+  expect(document.activeElement).toBe(dialog);
+  fireEvent.keyDown(dialog, { key: "Tab" });
+  expect(document.activeElement).toBe(dialog);
+});
+
+it("prefers the marked autofocus target over the first focusable control", () => {
+  render(<PreferredFocusHarness />);
+
+  expect(
+    screen.getByRole("button", { name: "Preferred action" }),
+  ).toHaveFocus();
+});
+
+it("leaves native tab order intact for interior dialog controls", () => {
+  render(<MiddleFocusHarness />);
+  const middle = screen.getByRole("button", { name: "Middle action" });
+  middle.focus();
+
+  fireEvent.keyDown(middle, { key: "Tab" });
+  expect(middle).toHaveFocus();
+});
+
+it("ignores focus management when the dialog ref is unset", () => {
+  render(<Button>Outside control</Button>);
+  const outside = screen.getByRole("button", { name: "Outside control" });
+  outside.focus();
+  render(<MissingDialogHarness />);
+
+  expect(outside).toHaveFocus();
+});
+
+it("skips focus restoration when the remembered trigger was removed", () => {
+  const trigger = document.createElement("button");
+  document.body.append(trigger);
+  trigger.focus();
+  const { unmount } = render(<PersistentDialog enabled onBlur={vi.fn()} />);
+  trigger.remove();
+
+  unmount();
+  expect(trigger.isConnected).toBe(false);
+  expect(document.activeElement).not.toBe(trigger);
 });

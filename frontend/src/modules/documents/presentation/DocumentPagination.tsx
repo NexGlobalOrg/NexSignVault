@@ -1,6 +1,7 @@
 import { Pagination } from "@nex-ui/react";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
+import { createCollectionPaginationLabels } from "@/shared/formatting/pagination-labels.js";
 
 /**
  * Small option for compact document collections.
@@ -119,27 +120,23 @@ export function DocumentPagination({
    */
   readonly totalItems: number;
 }) {
-  const { t } = useNexSignVaultTranslation();
+  const { language, t } = useNexSignVaultTranslation();
+  const sizes: readonly number[] = documentPageSizeOptions;
+  const isSelectableSize = sizes.includes(pageSize);
+  const pageSizeOptions = isSelectableSize
+    ? sizes
+    : [...sizes, pageSize].sort((left, right) => left - right);
   return (
     <Pagination
       className="pagination"
-      labels={{
-        firstPage: t("secondary:documents.firstPage"),
-        lastPage: t("secondary:documents.lastPage"),
-        navigation: t("secondary:documents.paginationNavigation"),
-        nextPage: t("secondary:documents.nextPage"),
-        page: (pageNumber) =>
-          t("secondary:documents.page", { page: pageNumber }),
-        pageSize: t("secondary:documents.pageSize"),
-        previousPage: t("secondary:documents.previousPage"),
-        range: ({ from, to, total }) =>
-          t("secondary:documents.pagination", { from, to, total }),
-      }}
+      labels={createCollectionPaginationLabels(t, language, {
+        navigation: "secondary:documents.paginationNavigation",
+      })}
       onPageChange={onPageChange}
       onPageSizeChange={onPageSizeChange}
       page={page}
       pageSize={pageSize}
-      pageSizeOptions={documentPageSizeOptions}
+      pageSizeOptions={pageSizeOptions}
       totalItems={totalItems}
     />
   );

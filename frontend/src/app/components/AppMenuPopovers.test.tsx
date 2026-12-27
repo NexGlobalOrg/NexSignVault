@@ -107,7 +107,11 @@ vi.mock("@nex-ui/react", async (importOriginal) => {
 });
 
 vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
-  useNexSignVaultTranslation: mockTranslationHook,
+  useNexSignVaultTranslation: () => ({
+    ...mockTranslationHook(),
+    language: "en",
+    changeLanguage: vi.fn().mockResolvedValue(true),
+  }),
 }));
 
 /**
@@ -156,12 +160,12 @@ function createProps(
     anchorElement: document.createElement("button"),
     isOpen: true,
     isSessionError: false,
+    isSessionFetching: false,
     onRetrySession: vi.fn(),
     onExitComplete: vi.fn(),
     onClose: vi.fn(),
     onNavigate: vi.fn(),
     onSwitchWorkspace: vi.fn(),
-    updateLanguage: vi.fn().mockResolvedValue(true),
     session: TEST_SESSION,
     ...overrides,
   };
@@ -210,9 +214,9 @@ it("renders the active workspace from the current session response", () => {
 
   expect(screen.getByText("Example Studio")).toBeVisible();
   expect(screen.getByText("North Consulting")).toBeVisible();
-  expect(
-    screen.getByRole("button", { name: /common:workspace.create/ }),
-  ).toBeDisabled();
+  expect(screen.getAllByRole("button")).toHaveLength(
+    TEST_SESSION.workspaces.length,
+  );
 });
 
 it("switches workspace scope and closes the workspace popover", () => {
@@ -228,20 +232,33 @@ it("switches workspace scope and closes the workspace popover", () => {
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-it("renders session profile details and keeps unimplemented account actions disabled", () => {
-  render(renderMenuPopover("profile", createProps()));
-  fireEvent.click(
-    screen.getByRole("button", { name: /common:profile.signOut/ }),
-  );
+it("renders profile identity and a settings link without preference controls", () => {
+  const onClose = vi.fn();
+  const onNavigate = vi.fn();
+  render(renderMenuPopover("profile", createProps({ onClose, onNavigate })));
 
   expect(
-    screen.getByRole("button", { name: /common:profile.signOut/ }),
-  ).toBeDisabled();
+    screen.queryByRole("button", { name: /common:profile\./ }),
+  ).not.toBeInTheDocument();
   expect(
-    screen.getByRole("group", { name: THEME_OPTIONS_LABEL }),
-  ).toBeVisible();
+    screen.queryByRole("group", { name: THEME_OPTIONS_LABEL }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "common:language.portugueseBrazil" }),
+  ).not.toBeInTheDocument();
   expect(screen.getByText("Taylor Reed")).toBeVisible();
   expect(screen.getByText("taylor.reed@example.test")).toBeVisible();
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "navigation:sections.settings" }),
+  );
+  expect(onClose).toHaveBeenCalledOnce();
+  expect(onNavigate.mock.calls).toEqual([[AppSections.Settings]]);
+  const closeCallOrder =
+    onClose.mock.invocationCallOrder.at(0) ?? Number.MAX_SAFE_INTEGER;
+  const navigationCallOrder =
+    onNavigate.mock.invocationCallOrder.at(0) ?? Number.MAX_SAFE_INTEGER;
+  expect(closeCallOrder).toBeLessThan(navigationCallOrder);
 });
 
 it("offers retry when the current-session request fails", () => {

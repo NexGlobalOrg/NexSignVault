@@ -1,6 +1,6 @@
 {
   "detail": {
-    "eyebrow": "DETALHES DO ENVELOPE",
+    "eyebrow": "Detalhes do envelope",
     "back": "Voltar",
     "close": "Fechar",
     "participant": "Participante",
@@ -17,9 +17,12 @@
   "envelope": {
     "create": {
       "description": "Prepare um documento para enviar e acompanhar assinaturas em um só lugar.",
-      "eyebrow": "NOVO DOCUMENTO",
+      "eyebrow": "Novo documento",
       "chooseRecipientContact": "Escolha um contato salvo (opcional)",
       "loadingRecipientContacts": "Carregando contatos salvos…",
+      "searchRecipientContacts": "Buscar contatos salvos",
+      "searchRecipientContactsPlaceholder": "Buscar por nome, e-mail ou empresa",
+      "loadingMoreRecipientContacts": "Carregando mais contatos…",
       "noRecipientContacts": "Não há contatos ativos disponíveis.",
       "recipientEmailLabel": "E-mail do primeiro participante",
       "recipientEmailPlaceholder": "nome@example.test",
@@ -48,17 +51,17 @@
       "in_review": "Em revisão"
     },
     "table": {
-      "document": "DOCUMENTO",
-      "participant": "PARTICIPANTE",
-      "status": "STATUS",
-      "updated": "ATUALIZADO",
+      "document": "Documento",
+      "participant": "Participante",
+      "status": "Status",
+      "updated": "Atualizado",
       "actions": "Ações",
       "viewDocument": "Ver {{title}}"
     },
     "list": {
-      "eyebrow": "ESPAÇO DE TRABALHO · DOCUMENTOS",
-      "workspace": "ESPAÇO DE TRABALHO",
-      "documents": "DOCUMENTOS",
+      "eyebrow": "Espaço de trabalho · Documentos",
+      "workspace": "Espaço de trabalho",
+      "documents": "Documentos",
       "title": "Envelopes",
       "description": "Gerencie solicitações, participantes e assinaturas.",
       "create": "Novo envelope",
@@ -79,19 +82,12 @@
       "activeStatusCount_other": "{{count}} status selecionados",
       "activeFilters": "Filtros de status ativos",
       "removeStatus": "Remover filtro {{status}}",
-      "firstPage": "Primeira página",
-      "lastPage": "Última página",
-      "previousPage": "Página anterior",
-      "nextPage": "Próxima página",
-      "page": "Página {{page}}",
-      "pageSize": "Linhas por página",
       "paginationNavigation": "Paginação de envelopes",
       "searchDescription": "Busque por título, e-mail do destinatário ou identificador do envelope.",
       "noResults": "Nenhum resultado encontrado",
       "noEnvelopes": "Nada por aqui ainda",
       "searchHint": "Tente buscar por outro nome ou número de envelope.",
       "createHint": "Crie um envelope para iniciar uma nova solicitação.",
-      "pagination": "Mostrando {{from}}–{{to}} de {{total}}",
       "footer": "Os documentos e participantes são fictícios."
     }
   },

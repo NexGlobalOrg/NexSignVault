@@ -7,3 +7,4 @@
  *
  */
 export type { ContactPort } from "@/modules/contacts/application/contact-port.js";
+export { contactQueryKeys } from "@/modules/contacts/application/contact-query-keys.js";

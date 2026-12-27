@@ -14,14 +14,6 @@ import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.
  */
 export interface AppMenuPopoverProps {
   /**
-   * Updates the persisted session language preference.
-   *
-   * @remarks
-   * Profile preferences call the session HTTP port through this callback.
-   *
-   */
-  readonly updateLanguage: (language: "en" | "pt-BR") => Promise<boolean>;
-  /**
    * Validated current-session data for the profile and workspace menus.
    *
    * @remarks
@@ -37,6 +29,14 @@ export interface AppMenuPopoverProps {
    *
    */
   readonly isSessionError: boolean;
+  /**
+   * Whether the current-session request is actively fetching.
+   *
+   * @remarks
+   * The retry action displays pending feedback until it settles.
+   *
+   */
+  readonly isSessionFetching: boolean;
   /**
    * Retries the current-session HTTP request.
    *
@@ -227,7 +227,7 @@ function NotificationMenuContent(props: AppMenuPopoverProps) {
  *
  * @param props.initials - Text displayed in the workspace avatar.
  *
- * @param props.name - Workspace name.
+ * @param props.name - Display name of the workspace shown beside its initials.
  *
  * @param props.description - Supporting workspace status.
  *
@@ -328,7 +328,7 @@ function WorkspaceOption({
  *
  * @param props.onSwitchWorkspace - Switches the active workspace scope.
  *
- * @returns The workspace popover.
+ * @returns Rendered overlay that lists available workspaces and handles switching.
  *
  */
 function WorkspacePopover({
@@ -558,15 +558,6 @@ function WorkspacePopoverContent({
           />
         );
       })}
-      <Button
-        className="popover-footer"
-        disabled
-        size="sm"
-        type="button"
-        variant="ghost"
-      >
-        <Icon name="plus" size={14} /> {t("common:workspace.create")}
-      </Button>
     </>
   );
 }
@@ -601,11 +592,15 @@ export function renderMenuPopover(
           anchorElement={anchorElement}
           onClose={props.onClose}
           onExitComplete={props.onExitComplete}
+          onOpenSettings={() => {
+            props.onClose();
+            props.onNavigate(AppSections.Settings);
+          }}
           isOpen={props.isOpen}
           isSessionError={props.isSessionError}
+          isSessionFetching={props.isSessionFetching}
           onRetrySession={props.onRetrySession}
           session={props.session}
-          updateLanguage={props.updateLanguage}
         />
       );
   }

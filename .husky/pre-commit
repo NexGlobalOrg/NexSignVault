@@ -2,15 +2,21 @@
 
 set -e
 repository_root="$(git rev-parse --show-toplevel)"
+frontend_changed=false
 
-if git diff --cached --quiet -- frontend; then
-  cd "$repository_root/frontend"
-  pnpm quality:no-suppressions
-  pnpm agents:check
-  pnpm format:check
-else
-  cd "$repository_root/frontend"
-  pnpm implementation:validate -- --staged
-  pnpm quality:no-suppressions
-  pnpm docs:check
+if ! git -C "$repository_root" diff --cached --quiet -- frontend; then
+  frontend_changed=true
 fi
+
+cd "$repository_root/frontend"
+pnpm implementation:validate -- --staged
+pnpm quality:no-suppressions
+pnpm agents:check
+
+if [ "$frontend_changed" = true ]; then
+  pnpm design:check
+  pnpm lint:affected
+  pnpm test:affected
+fi
+
+pnpm format:check

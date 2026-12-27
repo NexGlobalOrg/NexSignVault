@@ -98,6 +98,7 @@ export function DocumentSizeFilter({
   const allSizes = t("secondary:documents.sizeAll");
   return (
     <Select
+      className="listing-toolbar-control"
       clearable
       clearLabel={allSizes}
       label={t("secondary:documents.sizeFilter")}

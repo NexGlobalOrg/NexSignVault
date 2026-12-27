@@ -9,3 +9,7 @@
 - Preserve strict type-checking and contract tests.
 - Keep this package in the `frontend/` workspace; root `contracts/` remains
   language-independent.
+
+- Keep OpenAPI timestamp references UTC RFC 3339 with literal `Z`, calendar
+  dates separate, and IANA timezone identities as named strings. Follow the
+  [UTC and timezone policy](../../docs/engineering/UTC_AND_TIMEZONE.md).

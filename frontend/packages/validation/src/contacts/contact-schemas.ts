@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+import {
+  createPaginatedQuerySchema,
+  createPaginatedResponseSchema,
+} from "@/pagination/pagination-schemas.js";
+import { utcTimestampSchema } from "@/time/index.js";
+
 /**
  * Shared limits and runtime validation for workspace contacts.
  *
@@ -31,8 +37,8 @@ export const contactSchema = z.strictObject({
   email: z.email().max(contactConstraints.maximumEmailLength),
   company: z.string().max(contactConstraints.maximumCompanyLength),
   status: z.enum(["active", "archived"]),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
+  createdAt: utcTimestampSchema,
+  updatedAt: utcTimestampSchema,
 });
 
 /**
@@ -82,9 +88,25 @@ export const updateContactSchema = z
  * List operations use this schema to guarantee complete API records.
  *
  */
-export const contactCollectionSchema = z.strictObject({
-  items: z.array(contactSchema),
-});
+export const contactCollectionSchema =
+  createPaginatedResponseSchema(contactSchema);
+
+/**
+ * Validates normalized paginated contact collection query values.
+ *
+ * @remarks
+ * Search, status filtering, sorting and pagination use the shared pagination
+ * request model with the contact sort fields exposed by the API.
+ *
+ */
+export const listContactsQuerySchema = createPaginatedQuerySchema(
+  z
+    .enum(["name", "email", "company", "updatedAt", "createdAt"])
+    .default("updatedAt"),
+  {
+    status: z.enum(["all", "active", "archived"]).default("all"),
+  },
+);
 
 /**
  * Contact record type inferred from the canonical runtime schema.
@@ -102,3 +124,11 @@ export type Contact = z.infer<typeof contactSchema>;
  *
  */
 export type ContactCollection = z.infer<typeof contactCollectionSchema>;
+/**
+ * Normalized paginated contact list query values.
+ *
+ * @remarks
+ * Defaults and coercion are applied before application use.
+ *
+ */
+export type ListContactsQuery = z.output<typeof listContactsQuerySchema>;

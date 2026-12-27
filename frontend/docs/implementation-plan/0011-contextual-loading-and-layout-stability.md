@@ -408,6 +408,8 @@ non-code node IDs in NexSignVault and Nex UI, respectively; the dated
 NexSignVault snapshot was restored and compared. Semantic re-extraction was
 not performed.
 
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0011 as IN_PROGRESS. Reconciled as IN_PROGRESS (IMP-0079): contextual loading fixes and tests exist, but the original complete layout/motion/manual visual acceptance matrix remains open.
+
 ## 37. Related Resources
 
 [Async feedback](../engineering/ASYNC_FEEDBACK.md) and
@@ -416,5 +418,4 @@ record the policy and reviewed flows.
 
 ## 38. Final Outcome
 
-The reported duplicate banner and premature attention zero were corrected.
-Broader layout, motion, and visual acceptance remain open.
+Reconciled as IN_PROGRESS (IMP-0079): contextual loading fixes and tests exist, but the original complete layout/motion/manual visual acceptance matrix remains open.

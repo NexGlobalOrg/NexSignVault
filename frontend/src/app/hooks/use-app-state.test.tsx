@@ -80,7 +80,10 @@ const collection = {
   summary: { total: 0, inProgress: 0, completed: 0, draft: 0 },
 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+});
 
 /**
  * Renders app state with a test-specific remote collection response.

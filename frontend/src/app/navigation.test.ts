@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { AppSections, isSecondarySection } from "@/app/navigation.js";
+import { AppSections, isResourceSection } from "@/app/navigation.js";
 
-describe("isSecondarySection", () => {
+describe("isResourceSection", () => {
   it.each([
     [AppSections.Overview, false],
+    [AppSections.Settings, false],
     [AppSections.Envelopes, false],
     [AppSections.Contacts, true],
     [AppSections.Documents, true],
     [AppSections.Templates, true],
   ] as const)(
-    "classifies %s as a secondary section: %s",
+    "classifies %s as a resource section: %s",
     (section, expected) => {
-      expect(isSecondarySection(section)).toBe(expected);
+      expect(isResourceSection(section)).toBe(expected);
     },
   );
 });

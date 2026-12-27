@@ -6,12 +6,12 @@ import type { SessionViewModel } from "@/app/presentation/models/session-view-mo
  * Maps validated session data to the app-shell display contract.
  *
  * @remarks
- * Transport-only preferences, memberships, and permission claims stay out of
- * presentation components until a user-facing capability needs them.
+ * Display-ready labels and presentation preferences are retained; transport-only
+ * memberships and permission claims stay out until a user-facing capability needs them.
  *
  * @param session - Current session response already validated by its adapter.
  *
- * @returns Display-ready user and active workspace labels.
+ * @returns Display-ready user, workspace labels, and presentation preferences.
  *
  */
 export function mapSessionToViewModel(
@@ -36,5 +36,6 @@ export function mapSessionToViewModel(
       initials: workspace.initials,
       organizationName: workspace.organizationName,
     })),
+    preferences: session.preferences,
   };
 }

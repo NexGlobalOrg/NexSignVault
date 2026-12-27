@@ -1,5 +1,4 @@
 import { MotionPresence } from "@nex-ui/react";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { ValidationIssue } from "@nexsignvault/validation";
@@ -75,40 +74,6 @@ const ROOT_SERVER_FIELD = "root.server";
  *
  */
 type CreateEnvelopeForm = ReturnType<typeof useCreateEnvelopeForm>;
-
-/**
- * Loads active contacts for the current envelope recipient selection.
- *
- * @remarks
- * Workspace identity scopes the cache, and the query signal reaches the HTTP
- * adapter so obsolete requests can be cancelled.
- *
- * @param listContacts - Workspace-scoped contact application capability.
- *
- * @param workspaceId - Active workspace used in the query key.
- *
- * @returns Contact picker state with a retry action.
- *
- */
-function useRecipientContactPicker(
-  listContacts: ContactPort["list"],
-  workspaceId: string,
-): RecipientContactPickerState {
-  const contactsQuery = useQuery({
-    queryKey: ["contacts", "envelope-recipient", workspaceId],
-    queryFn: ({ signal }) => listContacts("", "active", signal),
-  });
-
-  return {
-    contacts: contactsQuery.data?.items ?? [],
-    hasContactsError: contactsQuery.isError,
-    isContactsPending: contactsQuery.isPending,
-    isRetryingContacts: contactsQuery.isFetching,
-    onRetryContacts: () => {
-      void contactsQuery.refetch();
-    },
-  };
-}
 
 /**
  * Maps a server validation issue to a form error.
@@ -268,8 +233,6 @@ async function submitEnvelopeRequest(
  *
  * @param root0.listContacts - Workspace contact collection capability.
  *
- * @param root0.workspaceId - Current workspace cache scope.
- *
  * @returns The modal layout element.
  *
  */
@@ -277,12 +240,11 @@ export function CreateEnvelopeModal({
   listContacts,
   onClose,
   onCreate,
-  workspaceId,
 }: CreateEnvelopeModalProps) {
   const { t, translateErrorCode } = useNexSignVaultTranslation();
   const form = useCreateEnvelopeForm();
   const [isVisible, setIsVisible] = useState(true);
-  const contactPicker = useRecipientContactPicker(listContacts, workspaceId);
+  const contactPicker: RecipientContactPickerState = { listContacts };
 
   /**
    * Starts a dismiss transition while preserving the modal layer.

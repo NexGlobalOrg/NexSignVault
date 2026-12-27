@@ -1,13 +1,20 @@
 import { MotionProvider } from "@nex-ui/react";
-import { useState } from "react";
+import { Suspense, createElement, useState } from "react";
 
 import { AppTopbar } from "@/app/components/AppChrome.js";
+import { AppNotFoundPage } from "@/app/components/AppNotFoundPage.js";
 import { AppPage } from "@/app/components/AppPage.js";
 import {
   AppOverlayRegion,
   AppSidebarRegion,
 } from "@/app/components/AppShellRegions.js";
-import { EnvelopeQueryStatus } from "@/app/components/EnvelopeQueryStatus.js";
+import {
+  contactsPage,
+  documentsPage,
+  settingsPage,
+  templatesPage,
+} from "@/app/components/lazy-pages.js";
+import { TimeZoneAwareAppContent } from "@/app/components/TimeZoneAwareAppContent.js";
 import {
   appDependencies,
   documentDependencies,
@@ -15,15 +22,15 @@ import {
   contactDependencies,
 } from "@/app/composition/app-dependencies.js";
 import { useAppState } from "@/app/hooks/use-app-state.js";
-import { useDashboardAttention } from "@/app/hooks/use-dashboard-attention.js";
-import { AppSections, isSecondarySection } from "@/app/navigation.js";
-import { ContactsPage } from "@/modules/contacts/presentation/index.js";
-import { DocumentsPage } from "@/modules/documents/presentation/index.js";
+import { AppSections, isResourceSection } from "@/app/navigation.js";
+import { useDashboardAttention } from "@/modules/dashboard/presentation/index.js";
 import {
+  EnvelopeQueryStatus,
   mapEnvelopeListItem,
   type Envelope,
 } from "@/modules/envelopes/presentation/index.js";
-import { TemplatesPage } from "@/modules/templates/presentation/index.js";
+import { RoutePageFallback } from "@/shared/components/RoutePageFallback.js";
+import { useEffectiveTimeZone } from "@/shared/timezone/TimeZonePreferenceProvider.js";
 
 /**
  * Captures the state and handlers exposed by the application hook.
@@ -147,7 +154,7 @@ function getCurrentListingPresentation(
     envelopes: isUnsettled ? [] : envelopes,
     hasData: state.hasData && !isUnsettled,
     ...getQueryPresentation(state, isUnsettled),
-    shouldShowStatus: !isSecondarySection(state.section) && !isUnsettled,
+    shouldShowStatus: !isResourceSection(state.section) && !isUnsettled,
   };
 }
 
@@ -163,9 +170,11 @@ function getCurrentListingPresentation(
  *
  */
 function useOverviewAttention(state: AppState) {
+  const { zone } = useEffectiveTimeZone();
   return useDashboardAttention({
     active: state.section === AppSections.Overview,
     language: state.language,
+    timeZone: zone,
     list: appDependencies.listEnvelopes,
     workspaceId: state.workspaceId,
   });
@@ -217,7 +226,6 @@ function AppPageContent({ state, envelopes }: AppPageContentProps) {
         onOpen={state.openEnvelope}
         onSearch={state.onSearch}
         firstName={state.session?.user.firstName}
-        onToast={state.showToast}
         page={state.page}
         pageSize={state.pageSize}
         pageSizeOptions={state.pageSizeOptions}
@@ -254,40 +262,49 @@ function ActivePageContent(props: AppPageContentProps) {
   const isDocuments = state.section === AppSections.Documents;
   const isTemplates = state.section === AppSections.Templates;
   const isContacts = state.section === AppSections.Contacts;
+  const isSettings = state.section === AppSections.Settings;
+  if (isSettings)
+    return (
+      <div className="page-scroll">
+        {createElement(settingsPage, {
+          preferences: state.session?.preferences ?? {
+            language: state.language,
+            timeZone: { mode: "automatic" },
+          },
+          updatePreferences: state.updatePreferences,
+        })}
+      </div>
+    );
   if (isDocuments)
     return (
       <div className="page-scroll">
-        <DocumentsPage
-          documents={documentDependencies}
-          onSearch={state.onSearch}
-          search={state.search}
-          workspaceId={state.workspaceId}
-        />
+        {createElement(documentsPage, {
+          documents: documentDependencies,
+          onSearch: state.onSearch,
+          search: state.search,
+          workspaceId: state.workspaceId,
+        })}
       </div>
     );
   if (isTemplates)
-    return (
-      <TemplatesPage
-        key={state.workspaceId}
-        templates={templateDependencies}
-        onUseTemplate={() => {
-          state.setOverlay("new");
-        }}
-        onSearch={state.onSearch}
-        search={state.search}
-        workspaceId={state.workspaceId}
-      />
-    );
+    return createElement(templatesPage, {
+      key: state.workspaceId,
+      templates: templateDependencies,
+      onUseTemplate: () => {
+        state.setOverlay("new");
+      },
+      onSearch: state.onSearch,
+      search: state.search,
+      workspaceId: state.workspaceId,
+    });
   if (isContacts)
-    return (
-      <ContactsPage
-        key={state.workspaceId}
-        contacts={contactDependencies}
-        onSearch={state.onSearch}
-        search={state.search}
-        workspaceId={state.workspaceId}
-      />
-    );
+    return createElement(contactsPage, {
+      key: state.workspaceId,
+      contacts: contactDependencies,
+      onSearch: state.onSearch,
+      search: state.search,
+      workspaceId: state.workspaceId,
+    });
   return <AppPageContent {...props} />;
 }
 
@@ -341,13 +358,14 @@ function AppMainPanel({
     anchorElement: HTMLElement,
   ) => void;
 }) {
+  const { zone } = useEffectiveTimeZone();
   return (
     <main className="main-panel">
       <AppTopbar
         isSidebarOpen={state.isSidebarOpen}
         onNavigate={state.changeSection}
         onOpenEnvelope={(item) => {
-          state.openEnvelope(mapEnvelopeListItem(item, state.language));
+          state.openEnvelope(mapEnvelopeListItem(item, state.language, zone));
         }}
         onOpenMenu={() => {
           state.setSidebarOpen(true);
@@ -359,7 +377,9 @@ function AppMainPanel({
         session={state.session}
         workspaceId={state.workspaceId}
       />
-      <ActivePageContent envelopes={envelopes} state={state} />
+      <Suspense fallback={<RoutePageFallback />}>
+        <ActivePageContent envelopes={envelopes} state={state} />
+      </Suspense>
     </main>
   );
 }
@@ -489,6 +509,31 @@ function AppLayout({
 }
 
 /**
+ * Resolves the session authorized for the current workspace.
+ *
+ * @remarks Access failures keep application content unmounted.
+ *
+ * @param state - Current shell state.
+ *
+ * @returns Valid session data for the active workspace, or undefined.
+ *
+ */
+function getAuthorizedActiveSession(
+  state: AppState,
+): NonNullable<AppState["session"]> | undefined {
+  const session = state.session;
+  const isSessionMissing = session === undefined;
+  if (isSessionMissing) return undefined;
+  const isAccessFailure =
+    state.sessionErrorCode === "UNAUTHENTICATED" ||
+    state.sessionErrorCode === "PERMISSION_DENIED" ||
+    state.sessionErrorCode === "WORKSPACE_NOT_FOUND";
+  if (isAccessFailure) return undefined;
+  const isWorkspaceMatch = session.activeWorkspace.id === state.workspaceId;
+  return isWorkspaceMatch ? session : undefined;
+}
+
+/**
  * Initializes application state and renders the application shell.
  *
  * @remarks
@@ -499,14 +544,26 @@ function AppLayout({
  */
 function App() {
   const state = useAppState(appDependencies);
-  const envelopes = state.envelopes.map((item) =>
-    mapEnvelopeListItem(item, state.language),
-  );
+  const isNotFound = state.isNotFound;
+  const authorizedSession = getAuthorizedActiveSession(state);
+  if (isNotFound) {
+    return <AppNotFoundPage />;
+  }
+  const isSessionMissing = authorizedSession === undefined;
+  if (isSessionMissing) {
+    return null;
+  }
 
   return (
-    <MotionProvider mode="system">
-      <AppLayout state={state} envelopes={envelopes} />
-    </MotionProvider>
+    <TimeZoneAwareAppContent
+      preference={authorizedSession.preferences.timeZone}
+      state={state}
+      renderContent={(envelopes) => (
+        <MotionProvider mode="system">
+          <AppLayout state={state} envelopes={envelopes} />
+        </MotionProvider>
+      )}
+    />
   );
 }
 

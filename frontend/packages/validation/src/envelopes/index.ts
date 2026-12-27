@@ -1,17 +1,12 @@
 export {
-  clientProblemDetailsSchema,
   createdEnvelopeResponseSchema,
   createEnvelopeRequestSchema,
   envelopeCollectionSchema,
   envelopeListItemSchema,
   listEnvelopesQuerySchema,
-  problemDetailsSchema,
-  workspaceIdSchema,
   type CreatedEnvelopeResponse,
-  type ClientProblemDetails,
   type CreateEnvelopeRequest,
   type EnvelopeCollection,
   type EnvelopeListItem,
   type ListEnvelopesQuery,
-  type ProblemDetails,
 } from "@/envelopes/envelope-schemas.js";

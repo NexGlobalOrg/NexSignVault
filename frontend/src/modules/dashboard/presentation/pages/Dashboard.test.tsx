@@ -106,10 +106,10 @@ const DASHBOARD_ALL_CLEAR_TITLE = "dashboard:allClearTitle";
  * Number of creation controls exercised on the dashboard.
  *
  * @remarks
- * The heading and action strip both request envelope creation.
+ * The page heading exposes the single primary creation action.
  *
  */
-const CREATION_CONTROL_COUNT = 2;
+const CREATION_CONTROL_COUNT = 1;
 
 /**
  * Representative awaiting-signature envelope displayed by the dashboard.
@@ -154,6 +154,7 @@ const BASE_PROPS: Parameters<typeof Dashboard>[0] = {
   attention: {
     hasEnvelopeData: true,
     hasEnvelopeDataError: false,
+    isEnvelopeDataFetching: false,
     isEnvelopeDataLoading: false,
     totalItems: 0,
     urgent: [],
@@ -162,6 +163,8 @@ const BASE_PROPS: Parameters<typeof Dashboard>[0] = {
   draftCount: 0,
   envelopes: [],
   hasEnvelopeData: true,
+  hasEnvelopeDataError: false,
+  isEnvelopeDataFetching: false,
   isEnvelopeDataLoading: false,
   onFilter: vi.fn(),
   onNavigate: vi.fn(),
@@ -411,9 +414,6 @@ it("wires creation, section navigation, and the notice close action", () => {
 
   fireEvent.click(
     screen.getByRole("button", { name: "envelopes:envelope.list.create" }),
-  );
-  fireEvent.click(
-    screen.getByRole("button", { name: /dashboard:createEnvelope/ }),
   );
   fireEvent.click(
     screen.getByRole("button", {

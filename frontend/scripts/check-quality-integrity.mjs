@@ -70,7 +70,7 @@ const prettierIgnoreFileName = ".prettierignore";
  */
 const graphifyOutputDirectoryName = "graphify-out";
 /**
- * pnpm's local dependency-store directory name.
+ * Local pnpm dependency-store directory name.
  *
  * @remarks
  * This generated store is not repository-owned test infrastructure.
@@ -119,6 +119,189 @@ const gitUntrackedPathOptions = ["--others", "--exclude-standard", "-z"];
  *
  */
 const rootPackagePath = "frontend/package.json";
+/**
+ * Canonical published Nex UI package name consumed through GitHub Packages.
+ *
+ * @remarks
+ * Runtime dependencies must use this public package coordinate with an exact
+ * published semantic version.
+ *
+ */
+const nexUiPackageName = "@gabrielalmeidaflores/nex-ui";
+/**
+ * Legacy aliased Nex UI dependency name awaiting the blocked package migration.
+ *
+ * @remarks
+ * Only the exact frozen vendor baseline specifier below is temporarily
+ * tolerated; no new or refreshed alias dependency is allowed.
+ *
+ */
+const legacyNexUiDependencyName = "@nex-ui/react";
+/**
+ * Frozen legacy Nex UI vendor dependency specifier.
+ *
+ * @remarks
+ * This exception must be removed when the published-package migration lands.
+ *
+ */
+const legacyNexUiDependencySpecifier =
+  "file:vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz";
+/**
+ * Frozen legacy Nex UI vendor tarballs present before the published migration.
+ *
+ * @remarks
+ * New vendored tarballs must not be introduced. Remove this baseline once the
+ * official GitHub Packages migration completes.
+ *
+ */
+const legacyNexUiVendorArtifacts = new Set([
+  "gabrielalmeidaflores-nex-ui-0.10.0.tgz",
+  "gabrielalmeidaflores-nex-ui-0.11.0.tgz",
+  "gabrielalmeidaflores-nex-ui-0.12.0.tgz",
+  "gabrielalmeidaflores-nex-ui-0.13.0.tgz",
+  "gabrielalmeidaflores-nex-ui-0.9.10.tgz",
+  "gabrielalmeidaflores-nex-ui-0.9.5.tgz",
+  "gabrielalmeidaflores-nex-ui-0.9.6.tgz",
+  "gabrielalmeidaflores-nex-ui-0.9.8.tgz",
+  "gabrielalmeidaflores-nex-ui-0.9.9.tgz",
+  "nex-ui-react-0.1.0.tgz",
+  "nex-ui-react-0.1.1.tgz",
+  "nex-ui-react-0.1.2.tgz",
+  "nex-ui-react-0.2.0.tgz",
+  "nex-ui-react-0.3.0.tgz",
+  "nex-ui-react-0.3.1.tgz",
+  "nex-ui-react-0.3.2.tgz",
+  "nex-ui-react-0.3.3.tgz",
+  "nex-ui-react-0.4.0.tgz",
+  "nex-ui-react-0.5.0.tgz",
+  "nex-ui-react-0.6.0.tgz",
+  "nex-ui-react-0.7.0.tgz",
+  "nex-ui-react-0.8.0.tgz",
+  "nex-ui-react-0.8.1.tgz",
+  "nex-ui-react-0.8.2.tgz",
+  "nex-ui-react-0.8.3.tgz",
+  "nex-ui-react-0.8.4.tgz",
+  "nex-ui-react-0.8.5.tgz",
+  "nex-ui-react-0.8.6.tgz",
+  "nex-ui-react-0.8.7.tgz",
+  "nex-ui-react-0.8.9.tgz",
+  "nex-ui-react-0.9.0.tgz",
+  "nex-ui-react-0.9.1.tgz",
+  "nex-ui-react-0.9.2.tgz",
+  "nex-ui-react-0.9.3.tgz",
+  "nex-ui-react-0.9.4.tgz",
+]);
+/**
+ * Pattern for one numeric semantic-version core component.
+ *
+ * @remarks
+ * Core version components contain digits only.
+ *
+ */
+const semanticVersionNumberPattern = /^\d+$/u;
+/**
+ * Pattern for prerelease identifiers and build metadata characters.
+ *
+ * @remarks
+ * Semantic-version suffixes allow letters, digits, dots, and hyphens.
+ *
+ */
+const semanticVersionSuffixPattern = /^[0-9A-Za-z.-]+$/u;
+
+/**
+ * Determines whether text is an exact semantic version without ranges.
+ *
+ * @remarks
+ * Rejects ranges, dist-tags, file/link/workspace specifiers, and floating
+ * versions while accepting optional prerelease and build metadata segments.
+ *
+ * @param value - Dependency specifier to validate.
+ *
+ * @returns Whether the specifier is an exact semantic version.
+ *
+ */
+function isExactSemanticVersion(value) {
+  const buildSeparatorIndex = value.indexOf("+");
+  const hasBuildMetadata = buildSeparatorIndex !== -1;
+  const mainAndPrerelease = hasBuildMetadata
+    ? value.slice(0, buildSeparatorIndex)
+    : value;
+  const buildMetadata = hasBuildMetadata
+    ? value.slice(buildSeparatorIndex + 1)
+    : undefined;
+  const prereleaseSeparatorIndex = mainAndPrerelease.indexOf("-");
+  const hasPrerelease = prereleaseSeparatorIndex !== -1;
+  const core = hasPrerelease
+    ? mainAndPrerelease.slice(0, prereleaseSeparatorIndex)
+    : mainAndPrerelease;
+  const prerelease = hasPrerelease
+    ? mainAndPrerelease.slice(prereleaseSeparatorIndex + 1)
+    : undefined;
+  const coreParts = core.split(".");
+  const hasThreeCoreParts = coreParts.length === 3;
+  const hasNumericCore = coreParts.every((part) =>
+    semanticVersionNumberPattern.test(part),
+  );
+  const hasValidPrerelease =
+    prerelease === undefined || semanticVersionSuffixPattern.test(prerelease);
+  const hasValidBuild =
+    buildMetadata === undefined ||
+    semanticVersionSuffixPattern.test(buildMetadata);
+  return (
+    hasThreeCoreParts && hasNumericCore && hasValidPrerelease && hasValidBuild
+  );
+}
+/**
+ * Text extensions scanned for committed credential values.
+ *
+ * @remarks
+ * Binary and generated files are excluded from content scanning.
+ *
+ */
+const credentialTextExtensions = new Set([
+  ".cjs",
+  ".cts",
+  ".html",
+  ".js",
+  ".json",
+  ".jsx",
+  ".md",
+  ".mjs",
+  ".mts",
+  ".sh",
+  ".ts",
+  ".tsx",
+  ".txt",
+  ".yaml",
+  ".yml",
+]);
+/**
+ * High-confidence credential content patterns rejected by repository checks.
+ *
+ * @remarks
+ * Documented environment placeholders and GitHub Actions secret expressions
+ * remain allowed.
+ *
+ */
+const credentialContentPatterns = [
+  {
+    category: "GitHub token",
+    pattern:
+      /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}\b/u,
+  },
+  {
+    category: "private key",
+    pattern: /-----BEGIN [A-Z ]*PRIVATE KEY-----/u,
+  },
+  {
+    category: "literal npm auth token",
+    pattern: /(?:^|\/\/[^\s]*):_authToken\s*=\s*(?!\$\{)[^\s"'#]+/u,
+  },
+  {
+    category: "literal NODE_AUTH_TOKEN",
+    pattern: /\bNODE_AUTH_TOKEN\s*[:=]\s*(?!\$\{|\$\{\{)[A-Za-z0-9_-]{12,}/u,
+  },
+];
 /**
  * Package manifest filename used to detect a forbidden repository-root
  * manifest.
@@ -190,6 +373,92 @@ const forbiddenRootWorkspaceFiles = new Set([
  * The matching ownership reasons are documented in
  * `frontend/docs/engineering/REPOSITORY_HYGIENE.md`. Git metadata is handled
  * separately because it is managed by Git rather than the project.
+ *
+ */
+/**
+ * Root Git ignore patterns required to keep generated and sensitive files out of version control.
+ *
+ * @remarks
+ * Intentional assets such as Graphify core outputs, README screenshots,
+ * generated contracts, sanitized environment templates, and the vendor
+ * baseline are retained by explicit negation or scoped patterns.
+ *
+ */
+const requiredRepositoryIgnorePatterns = [
+  "node_modules/",
+  "/frontend/dist/",
+  "*.tsbuildinfo",
+  "coverage/",
+  "*.tgz",
+  "!/frontend/vendor/*.tgz",
+  "*.log",
+  "/.playwright-*.png",
+  ".env",
+  ".env.*",
+  "!.env.example",
+  "!.env.template",
+  "!/frontend/.env.demo",
+  "!/frontend/.env.development",
+  "!/frontend/.env.test",
+  "*.key",
+  "*.pem",
+  ".DS_Store",
+  "**/graphify-out/cache/",
+  "**/graphify-out/.graphify_build_state.json",
+  "**/graphify-out/.graphify_partition_cache.json",
+  "**/graphify-out/.graphify_labels.pending.json",
+];
+/**
+ * Repository-relative prefix for the canonical contracts directory.
+ *
+ * @remarks
+ * Shared by workspace-boundary checks and the broad-ignore deny list.
+ *
+ */
+const contractsDirectoryPrefix = "contracts/";
+/**
+ * Repository-relative prefix for the legacy Nex UI vendor directory.
+ *
+ * @remarks
+ * Shared by vendor governance checks and credential candidate selection.
+ *
+ */
+const vendorDirectoryPrefix = "frontend/vendor/";
+/**
+ * Broad ignore rules that would hide source, documentation, or intentional assets.
+ *
+ * @remarks
+ * Specific cache and temporary rules are allowed; whole-directory exclusions are not.
+ *
+ */
+const forbiddenBroadIgnorePatterns = new Set([
+  "frontend/",
+  "frontend/docs/",
+  "frontend/src/",
+  contractsDirectoryPrefix,
+  "graphify-out/",
+  "frontend/graphify-out/",
+]);
+/**
+ * Tracked generated paths that must never remain in version control.
+ *
+ * @remarks
+ * Graphify core outputs and dated snapshots are intentionally allowed; only
+ * disposable caches, build state, pending labels, and temporary screenshots
+ * are rejected.
+ *
+ */
+const forbiddenTrackedArtifactPatterns = [
+  /^(?:frontend\/)?graphify-out\/cache\//u,
+  /^(?:frontend\/)?graphify-out\/\.graphify_(?:build_state|partition_cache)\.json$/u,
+  /^(?:frontend\/)?graphify-out\/\.graphify_labels\.pending\.json$/u,
+  /^\.playwright-[^/]*\.(?:png|jpe?g|webp)$/u,
+];
+/**
+ * Allowed root entries and their required filesystem kinds.
+ *
+ * @remarks
+ * Root ownership checks compare each entry kind against directory listings.
  *
  */
 const allowedRootEntryKinds = new Map([
@@ -2106,7 +2375,7 @@ function inspectDependencyCruiser(fileName, sourceText) {
  * @remarks
  * Handwritten source cannot be omitted from duplication analysis.
  *
- * @param fileName - jscpd config path included in findings.
+ * @param fileName - Path of the jscpd config included in findings.
  *
  * @param sourceText - Complete JSON config contents.
  *
@@ -3256,7 +3525,7 @@ function isWorkspaceArtifactOutsideFrontend(fileName) {
   const isRootScriptsTree =
     fileName === "scripts" || fileName.startsWith("scripts/");
   const isContractsTooling =
-    fileName.startsWith("contracts/") &&
+    fileName.startsWith(contractsDirectoryPrefix) &&
     (rootJavaScriptTypescriptExtensions.has(extname(fileName)) ||
       contractsToolingPattern.test(fileName));
 
@@ -3668,6 +3937,408 @@ function inspectFrontendGlobalTooling(rootDirectory) {
 }
 
 /**
+ * Finds the first line containing a text fragment for actionable diagnostics.
+ *
+ * @param content - Complete file content.
+ *
+ * @param needle - Text fragment to locate.
+ *
+ * @remarks
+ * The first matching line is reported for actionable diagnostics.
+ *
+ * @returns One-based line number, or one when not found.
+ *
+ */
+function findLineNumber(content, needle) {
+  const lineIndex = content
+    .split(/\r?\n/u)
+    .findIndex((line) => line.includes(needle));
+  return lineIndex < 0 ? 1 : lineIndex + 1;
+}
+
+/**
+ * Records findings for one pinned or vendored Nex UI dependency specifier.
+ *
+ * @param name - Dependency package name from the manifest section.
+ *
+ * @param specifier - Dependency version or file specifier.
+ *
+ * @param packageFile - Root package manifest path and contents.
+ *
+ * @param findings - Collection receiving governance findings.
+ *
+ * @param state - Shared canonical and legacy dependency presence flags.
+ *
+ * @remarks
+ * Canonical dependencies require exact published versions, legacy dependencies
+ * stay frozen, and vendored tarballs are rejected.
+ *
+ * @returns Nothing; violations are appended to the findings collection.
+ *
+ */
+function inspectNexUiDependency(name, specifier, packageFile, findings, state) {
+  const line = findLineNumber(packageFile.content, `"${name}"`);
+  const isCanonicalDependency = name === nexUiPackageName;
+  if (isCanonicalDependency) {
+    state.hasCanonicalDependency = true;
+    const hasExactVersion = isExactSemanticVersion(specifier);
+    if (!hasExactVersion) {
+      findings.push({
+        fileName: packageFile.fileName,
+        line,
+        message: `Nex UI dependency must pin an exact published semantic version from GitHub Packages; found ${name} = ${specifier}.`,
+      });
+    }
+    return;
+  }
+  const isLegacyDependency = name === legacyNexUiDependencyName;
+  if (isLegacyDependency) {
+    state.hasLegacyDependency = true;
+    const hasFrozenSpecifier = specifier === legacyNexUiDependencySpecifier;
+    if (!hasFrozenSpecifier) {
+      findings.push({
+        fileName: packageFile.fileName,
+        line,
+        message: `Legacy @nex-ui/react dependency is frozen to ${legacyNexUiDependencySpecifier}; vendored tarballs must not be added or refreshed.`,
+      });
+    }
+    return;
+  }
+  const isVendoredTarball =
+    /(?:^|\/)vendor\/[^\s]+\.tgz$/iu.test(specifier) ||
+    /nex-ui[^/\s]*\.tgz$/iu.test(specifier);
+  if (isVendoredTarball) {
+    findings.push({
+      fileName: packageFile.fileName,
+      line,
+      message: `Nex UI dependency ${name} must consume a published exact version from GitHub Packages, not a vendored tarball.`,
+    });
+  }
+}
+
+/**
+ * Inspects every dependency section of the root package manifest.
+ *
+ * @param packageFile - Root package manifest path and contents.
+ *
+ * @param manifest - Parsed package manifest object.
+ *
+ * @param findings - Collection receiving governance findings.
+ *
+ * @remarks
+ * Every supported dependency section is scanned so aliases cannot hide in one
+ * section.
+ *
+ * @returns Presence flags for canonical and legacy Nex UI dependencies.
+ *
+ */
+function inspectNexUiDependencySections(packageFile, manifest, findings) {
+  const dependencySections = [
+    "dependencies",
+    "devDependencies",
+    "peerDependencies",
+    "optionalDependencies",
+  ];
+  const state = {
+    hasCanonicalDependency: false,
+    hasLegacyDependency: false,
+  };
+  for (const section of dependencySections) {
+    const dependencies = manifest[section];
+    const hasDependencyObject =
+      dependencies !== undefined &&
+      dependencies !== null &&
+      typeof dependencies === "object";
+    if (!hasDependencyObject) continue;
+    for (const [name, specifier] of Object.entries(dependencies)) {
+      const hasStringSpecifier = typeof specifier === "string";
+      if (!hasStringSpecifier) continue;
+      inspectNexUiDependency(name, specifier, packageFile, findings, state);
+    }
+  }
+  return state;
+}
+
+/**
+ * Reports a conflict when canonical and legacy Nex UI dependencies coexist.
+ *
+ * @param packageFile - Root package manifest path and contents.
+ *
+ * @param state - Presence flags collected from dependency sections.
+ *
+ * @param findings - Collection receiving governance findings.
+ *
+ * @remarks
+ * Canonical and legacy package dependencies must never coexist during migration.
+ *
+ * @returns Nothing; a conflict finding is appended when both dependencies exist.
+ *
+ */
+function reportNexUiDependencyConflict(packageFile, state, findings) {
+  const hasDependencyConflict =
+    state.hasCanonicalDependency && state.hasLegacyDependency;
+  if (!hasDependencyConflict) return;
+  findings.push({
+    fileName: packageFile.fileName,
+    line: findLineNumber(packageFile.content, `"${legacyNexUiDependencyName}"`),
+    message:
+      "Canonical @gabrielalmeidaflores/nex-ui and legacy @nex-ui/react dependencies must not coexist.",
+  });
+}
+
+/**
+ * Validates the root package manifest's Nex UI dependency declarations.
+ *
+ * @param files - Repository paths paired with their contents.
+ *
+ * @param findings - Collection receiving governance findings.
+ *
+ * @remarks
+ * Manifest parsing failures are ignored so separate schema checks can report
+ * malformed package metadata.
+ *
+ * @returns Nothing; manifest findings are appended to the collection.
+ *
+ */
+function inspectNexUiManifest(files, findings) {
+  const packageFile = files.find(
+    ({ fileName }) => fileName === rootPackagePath,
+  );
+  if (packageFile === undefined) return;
+  let manifest;
+  try {
+    manifest = JSON.parse(packageFile.content);
+  } catch {
+    manifest = undefined;
+  }
+  const hasManifestObject =
+    manifest !== undefined && typeof manifest === "object" && manifest !== null;
+  if (!hasManifestObject) return;
+  const state = inspectNexUiDependencySections(packageFile, manifest, findings);
+  reportNexUiDependencyConflict(packageFile, state, findings);
+}
+
+/**
+ * Validates that only recognized legacy Nex UI vendor tarballs remain.
+ *
+ * @param files - Repository paths paired with their contents.
+ *
+ * @param findings - Collection receiving governance findings.
+ *
+ * @remarks
+ * Only tarballs listed in the frozen legacy baseline are recognized.
+ *
+ * @returns Nothing; unrecognized vendor artifacts are appended as findings.
+ *
+ */
+function inspectNexUiVendorArtifacts(files, findings) {
+  for (const { fileName } of files) {
+    if (!fileName.startsWith(vendorDirectoryPrefix)) continue;
+    const artifactName = fileName.slice(vendorDirectoryPrefix.length);
+    const isRecognizedArtifact = legacyNexUiVendorArtifacts.has(artifactName);
+    if (!isRecognizedArtifact) {
+      findings.push({
+        fileName,
+        line: 1,
+        message:
+          "New or unrecognized vendored Nex UI tarball is prohibited; consume an exact published GitHub Packages version instead.",
+      });
+    }
+  }
+}
+
+/**
+ * Validates Nex UI dependency pinning and vendor-tarball governance.
+ *
+ * @param files - Repository paths paired with their contents.
+ *
+ * @remarks
+ * Package dependencies must pin exact GitHub Packages versions and vendor
+ * tarballs must remain limited to recognized legacy baselines.
+ *
+ * @returns Findings for unpinned, aliased, or newly vendored Nex UI usage.
+ *
+ */
+function inspectNexUiConsumption(files) {
+  const findings = [];
+  inspectNexUiManifest(files, findings);
+  inspectNexUiVendorArtifacts(files, findings);
+  return findings;
+}
+
+/**
+ * Determines whether a repository filename is a prohibited credential file.
+ *
+ * @param baseName - File basename without directories.
+ *
+ * @remarks
+ * Environment files and private key extensions are never allowed in version
+ * control.
+ *
+ * @returns Whether the path itself must be rejected.
+ *
+ */
+function isCredentialFileName(baseName) {
+  if (baseName === ".env") return true;
+  if (/\.(?:pem|key|p12|pfx|p8|crt|cer)$/iu.test(baseName)) return true;
+  return /^id_(?:rsa|ed25519|ecdsa)$/iu.test(baseName);
+}
+
+/**
+ * Determines whether a repository file should be scanned for secret content.
+ *
+ * @param fileName - Repository-relative file path.
+ *
+ * @param baseName - File basename without directories.
+ *
+ * @remarks
+ * Registry configuration, environment files, and known text extensions are
+ * scanned for embedded credential values.
+ *
+ * @returns Whether the file is a credential-text candidate.
+ *
+ */
+function isCredentialTextFile(fileName, baseName) {
+  if (baseName === ".npmrc") return true;
+  if (baseName === ".env" || baseName.startsWith(".env.")) return true;
+  return credentialTextExtensions.has(extname(fileName));
+}
+
+/**
+ * Determines whether a repository path must be included for credential checks.
+ *
+ * @param fileName - Repository-relative file path.
+ *
+ * @remarks
+ * Credential-shaped paths are always considered candidates for hygiene checks.
+ *
+ * @returns Whether the file is a credential-scan candidate.
+ *
+ */
+function isCredentialCandidateFile(fileName) {
+  const baseName = basename(fileName);
+  if (baseName === ".npmrc") return true;
+  if (baseName === ".env" || baseName.startsWith(".env.")) return true;
+  if (/\.(?:pem|key|p12|pfx|p8|crt|cer)$/iu.test(baseName)) return true;
+  return /^id_(?:rsa|ed25519|ecdsa)$/iu.test(baseName);
+}
+
+/**
+ * Detects credential-shaped repository paths and embedded secret values.
+ *
+ * @param files - Repository paths paired with their contents.
+ *
+ * @remarks
+ * Both prohibited path names and embedded values produce findings with line
+ * context.
+ *
+ * @returns Credential-hygiene findings with path and line context.
+ *
+ */
+function inspectCredentialHygiene(files) {
+  const findings = [];
+  for (const { fileName, content } of files) {
+    const baseName = basename(fileName);
+    if (isCredentialFileName(baseName)) {
+      findings.push({
+        fileName,
+        line: 1,
+        message:
+          "Credential-bearing file is prohibited; keep secrets outside version control.",
+      });
+    }
+    if (!isCredentialTextFile(fileName, baseName)) continue;
+    const lines = content.split(/\r?\n/u);
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index] ?? "";
+      const match = credentialContentPatterns.find(({ pattern }) =>
+        pattern.test(line),
+      );
+      if (match !== undefined) {
+        findings.push({
+          fileName,
+          line: index + 1,
+          message: `Possible committed ${match.category}; use environment variables or secret placeholders.`,
+        });
+        break;
+      }
+    }
+  }
+  return findings;
+}
+
+/**
+ * Validates root Git ignore policy and rejects tracked generated artifacts.
+ *
+ * @remarks
+ * The function is independent of Git command execution so unit tests can pass
+ * explicit ignore content and tracked path inventories.
+ *
+ * @param options - Ignore file contents and working-tree tracked paths.
+ *
+ * @param options.gitIgnore - Root Git ignore file content, when present.
+ *
+ * @param options.trackedPaths - Repository-relative tracked paths to validate.
+ *
+ * @returns Findings for missing ignore rules, broad exclusions, or tracked generated artifacts.
+ *
+ */
+function inspectRepositoryHygiene({ gitIgnore, trackedPaths = [] }) {
+  const findings = [];
+  const entries = new Set(
+    (gitIgnore ?? "")
+      .split(/\r?\n/u)
+      .map((line) => line.trim())
+      .filter((line) => line !== "" && !line.startsWith("#")),
+  );
+
+  if (entries.size === 0) {
+    return [
+      {
+        fileName: gitIgnoreFileName,
+        line: 1,
+        message: "Root .gitignore must declare repository hygiene patterns.",
+      },
+    ];
+  }
+
+  for (const pattern of requiredRepositoryIgnorePatterns) {
+    if (!entries.has(pattern)) {
+      findings.push({
+        fileName: gitIgnoreFileName,
+        line: 1,
+        message: `Root .gitignore must retain required hygiene pattern: ${pattern}`,
+      });
+    }
+  }
+
+  for (const pattern of entries) {
+    if (forbiddenBroadIgnorePatterns.has(pattern)) {
+      findings.push({
+        fileName: gitIgnoreFileName,
+        line: 1,
+        message: `Root .gitignore must not apply broad exclusion that hides intentional assets: ${pattern}`,
+      });
+    }
+  }
+
+  for (const fileName of trackedPaths) {
+    if (
+      forbiddenTrackedArtifactPatterns.some((pattern) => pattern.test(fileName))
+    ) {
+      findings.push({
+        fileName,
+        line: 1,
+        message:
+          "Tracked generated artifact must be removed from version control without rewriting history.",
+      });
+    }
+  }
+
+  return findings;
+}
+
+/**
  * Applies file-level and repository-level quality-integrity checks.
  *
  * @remarks
@@ -3701,28 +4372,59 @@ function inspectRepositoryPolicy(
 
   findings.push(...inspectHooks(contentByPath, packageScripts));
   findings.push(...inspectTestingStrategy(files, repositoryPaths));
+  findings.push(...inspectNexUiConsumption(files));
+  findings.push(...inspectCredentialHygiene(files));
   return findings;
+}
+
+/**
+ * Lists tracked repository paths that still exist in the working tree.
+ *
+ * @remarks
+ * Deleted working-tree files remain in the Git index until the deletion is
+ * committed, so presence in the current worktree distinguishes pending local
+ * removals from active tracked artifacts.
+ *
+ * @param rootDirectory - Repository root whose current tracked files are inspected.
+ *
+ * @returns Repository-relative tracked paths that exist on disk.
+ *
+ */
+function listTrackedWorkingTreePaths(rootDirectory = repositoryRoot) {
+  return execFileSync(
+    gitExecutableName,
+    [gitListFilesCommand, "--cached", "-z"],
+    { cwd: rootDirectory, encoding: "utf8" },
+  )
+    .split("\0")
+    .filter(
+      (fileName) =>
+        fileName !== "" && ts.sys.fileExists(resolve(rootDirectory, fileName)),
+    );
 }
 
 /**
  * Lists Git-visible source and quality-configuration files for inspection.
  *
  * @remarks
- * Cached and unignored untracked files are included, then filtered to known
- * source, manifest, config, workflow, and hook paths.
+ * Cached and unignored untracked files are included, then filtered to existing
+ * worktree paths and known source, manifest, config, workflow, and hook paths.
+ *
+ * @param rootDirectory - Repository root whose current files are inspected.
  *
  * @returns Repository-relative file paths to inspect.
  *
  * @throws {Error} When Git cannot enumerate repository files.
  *
  */
-function listRepositoryFiles() {
+function listRepositoryFiles(rootDirectory = repositoryRoot) {
   return execFileSync(
     gitExecutableName,
     [gitListFilesCommand, "--cached", ...gitUntrackedPathOptions],
-    { cwd: repositoryRoot, encoding: "utf8" },
+    { cwd: rootDirectory, encoding: "utf8" },
   )
     .split("\0")
+    .filter((fileName) => ts.sys.fileExists(resolve(rootDirectory, fileName)))
     .filter((fileName) => {
       const extension = extname(fileName);
       const hasPackageManifest = isPackageManifest(fileName);
@@ -3747,7 +4449,9 @@ function listRepositoryFiles() {
         hasPackageManifest ||
         isQualityConfig ||
         isWorkflow ||
-        isHook
+        isHook ||
+        isCredentialCandidateFile(fileName) ||
+        fileName.startsWith(vendorDirectoryPrefix)
       );
     });
 }
@@ -3777,6 +4481,9 @@ function runCheck() {
 
     return { fileName, content };
   });
+  const trackedPaths = listTrackedWorkingTreePaths();
+  const rootGitIgnore =
+    ts.sys.readFile(resolve(repositoryRoot, gitIgnoreFileName)) ?? "";
   const testingInventory = listTestingStrategyInventory(
     repositoryRoot,
     indexedFiles,
@@ -3788,6 +4495,10 @@ function runCheck() {
     : [
         ...inspectRepositoryPolicy(files, testingInventory.paths),
         ...inspectWorkspaceBoundary(fileNames, rootEntries, repositoryRoot),
+        ...inspectRepositoryHygiene({
+          gitIgnore: rootGitIgnore,
+          trackedPaths,
+        }),
       ];
 
   if (findings.length > 0) {
@@ -3832,15 +4543,19 @@ if (isInvokedDirectly) {
 
 export {
   inspectComments,
+  inspectCredentialHygiene,
+  inspectNexUiConsumption,
   inspectDependencyCruiser,
   inspectFlatEslintConfig,
   inspectJscpdConfig,
   inspectRepositoryPolicy,
+  inspectRepositoryHygiene,
   inspectWorkflow,
   inspectTestCalls,
   inspectTestConfig,
   inspectTestingStrategy,
   listTestingStrategyInventory,
+  listRepositoryFiles,
   inspectTypeScriptConfig,
   listRootDirectoryEntries,
   inspectWorkspaceBoundary,

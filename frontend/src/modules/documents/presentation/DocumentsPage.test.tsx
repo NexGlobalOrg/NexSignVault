@@ -75,7 +75,7 @@ const UPLOAD_LABEL = "secondary:documents.uploadSubmit";
  *
  */
 const DELETE_LABELS = {
-  action: `secondary:documents.deleteAccessible ${DOCUMENT.id}`,
+  action: `secondary:documents.deleteAccessible ${DOCUMENT.name}`,
   cancel: "secondary:documents.cancelDelete",
   confirm: "secondary:documents.confirmDelete",
 } as const;
@@ -96,11 +96,72 @@ const DELETE_ATTEMPTS = 2;
  *
  */
 const RENAME_LABELS = {
-  action: `secondary:documents.renameAccessible ${DOCUMENT.id}`,
-  field: "secondary:documents.renameName",
+  action: `secondary:documents.renameAccessible ${DOCUMENT.name}`,
+  field: `secondary:documents.renameName ${DOCUMENT.name}`,
   save: "secondary:documents.saveName",
   invalid: "secondary:documents.invalidName",
 } as const;
+/**
+ * Accessible label for the row's contextual action menu trigger.
+ *
+ * @remarks
+ * The mocked translator appends the document identifier.
+ *
+ */
+const DOCUMENT_ACTIONS_TRIGGER = `secondary:documents.actionsAccessible ${DOCUMENT.name}`;
+/**
+ * Determines whether any rendered alert contains the network error code.
+ *
+ * @remarks
+ * The mocked translator returns keys directly, so tests inspect alert text for
+ * the normalized error code.
+ *
+ * @param alerts - Rendered alert elements to inspect.
+ *
+ * @returns Whether at least one alert reports the network error code.
+ *
+ */
+function hasNetworkErrorAlert(alerts: readonly HTMLElement[]): boolean {
+  return alerts.some((alert) => {
+    const alertText = alert.textContent;
+    return alertText.includes(frontendErrorCodes.networkError);
+  });
+}
+
+/**
+ * Creates a normalized network failure for document port scenarios.
+ *
+ * @remarks
+ * It matches the shared transport failure shape without field errors.
+ *
+ * @returns A request error carrying the network error code.
+ *
+ */
+function createNetworkError(): DocumentRequestError {
+  return new DocumentRequestError({
+    errorCode: frontendErrorCodes.networkError,
+    fieldErrors: [],
+  });
+}
+
+/**
+ * Opens the contextual document action menu for the fixture document.
+ *
+ * @remarks
+ * The returned menu is already resolved so callers can select an action.
+ *
+ * @param user - Testing user event API.
+ *
+ * @returns The opened menu element.
+ *
+ */
+async function openDocumentActions(user: ReturnType<typeof userEvent.setup>) {
+  const trigger = await screen.findByRole("button", {
+    name: DOCUMENT_ACTIONS_TRIGGER,
+  });
+  await user.click(trigger);
+  return screen.findByRole("menu", { name: DOCUMENT_ACTIONS_TRIGGER });
+}
 
 afterEach(() => {
   cleanup();
@@ -111,13 +172,16 @@ it("validates a name and refreshes the collection after renaming", async () => {
   const documents = createPort();
   const updated = { ...DOCUMENT, name: "updated.pdf" };
   documents.list
-    .mockResolvedValueOnce({ items: [DOCUMENT] })
-    .mockResolvedValue({ items: [updated] });
+    .mockResolvedValueOnce(createDocumentCollectionFixture([DOCUMENT]))
+    .mockResolvedValue(createDocumentCollectionFixture([updated]));
   documents.rename.mockResolvedValue(updated);
   const user = userEvent.setup();
   renderPage(documents);
   await screen.findByText(DOCUMENT.name);
-  await user.click(screen.getByRole("button", { name: RENAME_LABELS.action }));
+  await openDocumentActions(user);
+  await user.click(
+    await screen.findByRole("menuitem", { name: RENAME_LABELS.action }),
+  );
   const input = screen.getByLabelText(RENAME_LABELS.field);
   expect(input).toHaveFocus();
   await user.clear(input);
@@ -140,31 +204,19 @@ it("validates a name and refreshes the collection after renaming", async () => {
 
 it("keeps a failed rename editable and restores focus on cancellation", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [DOCUMENT] });
-  documents.rename.mockRejectedValue(
-    new DocumentRequestError({
-      errorCode: frontendErrorCodes.networkError,
-      fieldErrors: [],
-    }),
-  );
+  documents.list.mockResolvedValue(createDocumentCollectionFixture([DOCUMENT]));
+  documents.rename.mockRejectedValue(createNetworkError());
   const user = userEvent.setup();
   renderPage(documents);
   const renameLabel = RENAME_LABELS.action;
-  await user.click(await screen.findByRole("button", { name: renameLabel }));
+  await openDocumentActions(user);
+  await user.click(await screen.findByRole("menuitem", { name: renameLabel }));
   const input = screen.getByLabelText(RENAME_LABELS.field);
   await user.clear(input);
   await user.type(input, "retry.pdf");
   await user.click(screen.getByRole("button", { name: RENAME_LABELS.save }));
   const alerts = await screen.findAllByRole("alert");
-  expect(
-    alerts.some((alert) => {
-      const alertText = alert.textContent;
-      const hasNetworkError = alertText.includes(
-        frontendErrorCodes.networkError,
-      );
-      return hasNetworkError;
-    }),
-  ).toBe(true);
+  expect(hasNetworkErrorAlert(alerts)).toBe(true);
   expect(input).toHaveValue("retry.pdf");
   await waitFor(() => {
     expect(input).toHaveFocus();
@@ -173,27 +225,38 @@ it("keeps a failed rename editable and restores focus on cancellation", async ()
     screen.getByRole("button", { name: "secondary:documents.cancelRename" }),
   );
   expect(screen.queryByRole("alert")).toBeNull();
-  expect(screen.getByRole("button", { name: renameLabel })).toHaveFocus();
+  expect(
+    screen.getByRole("button", { name: DOCUMENT_ACTIONS_TRIGGER }),
+  ).toHaveFocus();
   expect(documents.list).toHaveBeenCalledTimes(1);
 });
 
 it("requires confirmation and refreshes the collection after deletion", async () => {
   const documents = createPort();
   documents.list
-    .mockResolvedValueOnce({ items: [DOCUMENT] })
+    .mockResolvedValueOnce(createDocumentCollectionFixture([DOCUMENT]))
     .mockResolvedValue(createEmptyDocumentCollection());
   documents.remove.mockResolvedValue(undefined);
   const user = userEvent.setup();
   renderPage(documents);
   await screen.findByText(DOCUMENT.name);
 
-  await user.click(screen.getByRole("button", { name: DELETE_LABELS.action }));
+  await openDocumentActions(user);
+  await user.click(
+    await screen.findByRole("menuitem", { name: DELETE_LABELS.action }),
+  );
   expect(await screen.findByRole("alertdialog")).toBeTruthy();
   expect(documents.remove).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: DELETE_LABELS.cancel }));
   expect(documents.remove).not.toHaveBeenCalled();
+  await waitFor(() => {
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
 
-  await user.click(screen.getByRole("button", { name: DELETE_LABELS.action }));
+  await openDocumentActions(user);
+  await user.click(
+    await screen.findByRole("menuitem", { name: DELETE_LABELS.action }),
+  );
   await user.click(screen.getByRole("button", { name: DELETE_LABELS.confirm }));
 
   await waitFor(() => {
@@ -210,20 +273,16 @@ it("requires confirmation and refreshes the collection after deletion", async ()
 
 it("keeps deletion confirmation open after a recoverable failure", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [DOCUMENT] });
+  documents.list.mockResolvedValue(createDocumentCollectionFixture([DOCUMENT]));
   documents.remove
-    .mockRejectedValueOnce(
-      new DocumentRequestError({
-        errorCode: frontendErrorCodes.networkError,
-        fieldErrors: [],
-      }),
-    )
+    .mockRejectedValueOnce(createNetworkError())
     .mockResolvedValue(undefined);
   const user = userEvent.setup();
   renderPage(documents);
 
+  await openDocumentActions(user);
   await user.click(
-    await screen.findByRole("button", { name: DELETE_LABELS.action }),
+    await screen.findByRole("menuitem", { name: DELETE_LABELS.action }),
   );
   const confirmButton = screen.getByRole("button", {
     name: DELETE_LABELS.confirm,
@@ -268,25 +327,12 @@ it("uploads a selected file and refreshes the workspace collection", async () =>
 it("reports a list failure and retries without substituting demo data", async () => {
   const documents = createPort();
   documents.list
-    .mockRejectedValueOnce(
-      new DocumentRequestError({
-        errorCode: frontendErrorCodes.networkError,
-        fieldErrors: [],
-      }),
-    )
-    .mockResolvedValue({ items: [] });
+    .mockRejectedValueOnce(createNetworkError())
+    .mockResolvedValue(createEmptyDocumentCollection());
   renderPage(documents);
 
   const alerts = await screen.findAllByRole("alert");
-  expect(
-    alerts.some((alert) => {
-      const alertText = alert.textContent;
-      const hasNetworkError = alertText.includes(
-        frontendErrorCodes.networkError,
-      );
-      return hasNetworkError;
-    }),
-  ).toBe(true);
+  expect(hasNetworkErrorAlert(alerts)).toBe(true);
   fireEvent.click(
     screen.getByRole("button", { name: "secondary:documents.retry" }),
   );
@@ -297,7 +343,7 @@ it("reports a list failure and retries without substituting demo data", async ()
 it("filters loaded records and starts a download using the returned bytes", async () => {
   const documents = createPort();
   const content = new Blob([PDF_BYTES], { type: DOCUMENT.contentType });
-  documents.list.mockResolvedValue({ items: [DOCUMENT] });
+  documents.list.mockResolvedValue(createDocumentCollectionFixture([DOCUMENT]));
   documents.download.mockResolvedValue(content);
   const createObjectURL = vi.fn(() => OBJECT_URL);
   const revokeObjectURL = vi.fn();
@@ -310,7 +356,13 @@ it("filters loaded records and starts a download using the returned bytes", asyn
     });
   renderPage(documents, "AGREEMENT");
 
-  fireEvent.click(await screen.findByRole("button", { name: /agreement.pdf/ }));
+  const downloadButtons = await screen.findAllByRole("button", {
+    name: /agreement.pdf/,
+  });
+  const downloadButton = downloadButtons[0];
+  const hasDownloadButton = downloadButton !== undefined;
+  if (!hasDownloadButton) throw new Error("Missing download action button");
+  fireEvent.click(downloadButton);
   await waitFor(() => {
     expect(click).toHaveBeenCalledOnce();
   });
@@ -354,7 +406,7 @@ it("shows a search-specific empty result instead of an unrelated row", async () 
 
 it("aborts an in-flight upload when the library unmounts", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [] });
+  documents.list.mockResolvedValue(createEmptyDocumentCollection());
   documents.upload.mockImplementation(waitForUploadAbort);
   const user = userEvent.setup();
   const view = renderPage(documents);

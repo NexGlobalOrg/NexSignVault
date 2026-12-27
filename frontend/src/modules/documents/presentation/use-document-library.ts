@@ -6,7 +6,10 @@ import type {
   ListDocumentsQuery,
 } from "@nexsignvault/validation/documents";
 
-import type { DocumentPort } from "@/modules/documents/application/document-port.js";
+import {
+  documentQueryKeys,
+  type DocumentPort,
+} from "@/modules/documents/application/index.js";
 
 /**
  * Time allowed for the browser to consume a temporary download URL.
@@ -288,7 +291,7 @@ function useUploadDocuments(
   controllers: MutableRefObject<Set<AbortController>>,
 ) {
   const queryClient = useQueryClient();
-  const queryKey = ["documents", workspaceId] as const;
+  const queryKey = documentQueryKeys.workspace(workspaceId);
   const activeUpload = useRef<AbortController | null>(null);
   const mutation = useMutation({
     mutationFn: async (files: readonly DocumentUploadFile[]) => {
@@ -362,7 +365,7 @@ function useRenameDocument(
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["documents", workspaceId],
+        queryKey: documentQueryKeys.workspace(workspaceId),
       });
     },
   });
@@ -401,7 +404,7 @@ function useDuplicateDocument(
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["documents", workspaceId],
+        queryKey: documentQueryKeys.workspace(workspaceId),
       });
     },
   });
@@ -440,7 +443,7 @@ function useRemoveDocument(
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["documents", workspaceId],
+        queryKey: documentQueryKeys.workspace(workspaceId),
       });
     },
   });
@@ -496,7 +499,7 @@ export function useDocumentLibrary(
   query: ListDocumentsQuery,
 ) {
   const controllers = useRef(new Set<AbortController>());
-  const queryKey = ["documents", workspaceId, query] as const;
+  const queryKey = documentQueryKeys.list(workspaceId, query);
   const list = useQuery({
     queryKey,
     queryFn: ({ signal }) => documents.list(query, signal),

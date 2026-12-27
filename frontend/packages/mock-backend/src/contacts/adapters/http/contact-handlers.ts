@@ -7,9 +7,12 @@ import type {
   createContactController,
 } from "@/contacts/application/contact-controller.js";
 import {
-  createMockRequestLatency,
+  createMockTransportSimulator,
+  withMockTransport,
   type MockLatencyOptions,
-} from "@/envelopes/adapters/http/mock-request-latency.js";
+  type MockTransportOptions,
+  type MockTransportSimulator,
+} from "@/shared/adapters/http/mock-transport-simulation.js";
 
 /**
  * HTTP header used to isolate contact requests by workspace.
@@ -27,14 +30,6 @@ const workspaceHeaderName = "X-Workspace-Id";
  *
  */
 const contentTypeHeaderName = "Content-Type";
-/**
- * Contract value used when a contact status filter is omitted.
- *
- * @remarks
- * The value preserves the production collection endpoint's unfiltered query.
- *
- */
-const defaultStatusFilter = "all";
 /**
  * Route matching the workspace contact collection endpoint.
  *
@@ -72,38 +67,44 @@ function toResponse(result: ContactControllerResponse) {
  *
  * @param controller - Workspace-scoped contact operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns Collection list and creation handlers.
  *
  */
 function createCollectionHandlers(
   controller: ReturnType<typeof createContactController>,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
   return [
-    http.get(contactCollectionRoute, async ({ request }) => {
-      await wait(request);
-      const url = new URL(request.url);
-      return toResponse(
-        await controller.list(
-          request.headers.get(workspaceHeaderName),
-          url.searchParams.get("search") ?? "",
-          url.searchParams.get("status") ?? defaultStatusFilter,
-        ),
-      );
-    }),
-    http.post(contactCollectionRoute, async ({ request }) => {
-      await wait(request);
-      const parsed = parseJson(await request.text());
-      const isRequestBodyValid = parsed.success;
-      return toResponse(
-        await controller.create(
-          request.headers.get(workspaceHeaderName),
-          isRequestBodyValid ? parsed.data : undefined,
-        ),
-      );
-    }),
+    http.get(
+      contactCollectionRoute,
+      withMockTransport(simulate, async ({ request }) => {
+        const url = new URL(request.url);
+        const query: Record<string, string> = Object.fromEntries(
+          url.searchParams.entries(),
+        );
+        return toResponse(
+          await controller.list(
+            request.headers.get(workspaceHeaderName),
+            query,
+          ),
+        );
+      }),
+    ),
+    http.post(
+      contactCollectionRoute,
+      withMockTransport(simulate, async ({ request }) => {
+        const parsed = parseJson(await request.text());
+        const isRequestBodyValid = parsed.success;
+        return toResponse(
+          await controller.create(
+            request.headers.get(workspaceHeaderName),
+            isRequestBodyValid ? parsed.data : undefined,
+          ),
+        );
+      }),
+    ),
   ];
 }
 
@@ -116,35 +117,36 @@ function createCollectionHandlers(
  *
  * @param controller - Workspace-scoped contact operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns Item update and duplicate handlers.
  *
  */
 function createItemHandlers(
   controller: ReturnType<typeof createContactController>,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
   return [
-    http.patch("*/api/v1/contacts/:contactId", async ({ request, params }) => {
-      await wait(request);
-      const contactId = params["contactId"];
-      const isContactIdString = typeof contactId === "string";
-      const id = isContactIdString ? contactId : "";
-      const parsed = parseJson(await request.text());
-      const isRequestBodyValid = parsed.success;
-      return toResponse(
-        await controller.update(
-          request.headers.get(workspaceHeaderName),
-          id,
-          isRequestBodyValid ? parsed.data : undefined,
-        ),
-      );
-    }),
+    http.patch(
+      "*/api/v1/contacts/:contactId",
+      withMockTransport(simulate, async ({ request, params }) => {
+        const contactId = params["contactId"];
+        const isContactIdString = typeof contactId === "string";
+        const id = isContactIdString ? contactId : "";
+        const parsed = parseJson(await request.text());
+        const isRequestBodyValid = parsed.success;
+        return toResponse(
+          await controller.update(
+            request.headers.get(workspaceHeaderName),
+            id,
+            isRequestBodyValid ? parsed.data : undefined,
+          ),
+        );
+      }),
+    ),
     http.post(
       "*/api/v1/contacts/:contactId/copies",
-      async ({ request, params }) => {
-        await wait(request);
+      withMockTransport(simulate, async ({ request, params }) => {
         const contactId = params["contactId"];
         const isContactIdString = typeof contactId === "string";
         const id = isContactIdString ? contactId : "";
@@ -154,13 +156,13 @@ function createItemHandlers(
             id,
           ),
         );
-      },
+      }),
     ),
   ];
 }
 
 /**
- * Registers contact collection and mutation handlers with mock latency.
+ * Registers contact collection and mutation handlers with mock transport.
  *
  * @remarks
  * The handlers preserve the application's HTTP contract and delegate all
@@ -168,18 +170,18 @@ function createItemHandlers(
  *
  * @param controller - Workspace-scoped contact operations.
  *
- * @param latency - Validated mock-only request latency settings.
+ * @param transport - Centralized latency and failure simulation settings.
  *
  * @returns MSW handlers for contact collection and item routes.
  *
  */
 export function createContactHandlers(
   controller: ReturnType<typeof createContactController>,
-  latency: MockLatencyOptions,
+  transport: MockTransportOptions | MockLatencyOptions,
 ) {
-  const wait = createMockRequestLatency(latency);
+  const simulate = createMockTransportSimulator(transport);
   return [
-    ...createCollectionHandlers(controller, wait),
-    ...createItemHandlers(controller, wait),
+    ...createCollectionHandlers(controller, simulate),
+    ...createItemHandlers(controller, simulate),
   ];
 }

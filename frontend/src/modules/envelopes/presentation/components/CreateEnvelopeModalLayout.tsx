@@ -302,7 +302,7 @@ interface ModalFormContentProps {
    */
   readonly isSubmissionInFlight: MutableRefObject<boolean>;
   /**
-   * Contact collection state used by the recipient picker.
+   * Contact capability used by the recipient picker.
    *
    * @remarks
    * The form composes this reusable domain-specific selection control.
@@ -369,7 +369,7 @@ interface ModalFormContentProps {
  *
  * @param root0.form - Creation form controls.
  *
- * @param root0.contactPicker - Contact lookup state and retry callback.
+ * @param root0.contactPicker - Contact lookup capability for the recipient picker.
  *
  * @param root0.onClose - Modal close callback.
  *
@@ -484,7 +484,7 @@ function handleBackdropMouseDown(
  *
  * @param root0.form - Creation form controls.
  *
- * @param root0.contactPicker - Contact lookup state and retry callback.
+ * @param root0.contactPicker - Contact lookup capability for the recipient picker.
  *
  * @param root0.onClose - Modal close callback.
  *

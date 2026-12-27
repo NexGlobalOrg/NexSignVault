@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isValidIanaTimeZone } from "@/time/index.js";
+
 /**
  * Maximum lengths accepted for values returned by the session API.
  *
@@ -89,26 +91,80 @@ export const sessionWorkspaceSchema = z.strictObject({
 });
 
 /**
+ * Validates the authenticated user's automatic or manual timezone preference.
+ *
+ * @remarks
+ * Automatic mode intentionally stores no zone so it can resolve from each
+ * device's current browser timezone. Manual mode accepts only Intl-supported
+ * IANA identifiers, never numeric offsets.
+ *
+ */
+export const timeZonePreferenceSchema = z.discriminatedUnion("mode", [
+  z.strictObject({ mode: z.literal("automatic") }),
+  z.strictObject({
+    mode: z.literal("manual"),
+    zone: z.string().refine(isValidIanaTimeZone, {
+      error: "Expected a valid IANA timezone identifier.",
+    }),
+  }),
+]);
+
+/**
+ * Validated Automatic or Manual IANA timezone preference.
+ *
+ * @remarks Automatic has no stored zone; Manual carries exactly one validated IANA identifier.
+ *
+ */
+export type TimeZonePreference = z.infer<typeof timeZonePreferenceSchema>;
+
+/**
  * Validates preferences that affect application-level presentation.
  *
  * @remarks
- * The locale is restricted to the currently supported resource set.
+ * Language and timezone modes are constrained to the supported user settings.
  *
  */
 export const sessionPreferencesSchema = z.strictObject({
   language: z.enum(["en", "pt-BR"]),
+  timeZone: timeZonePreferenceSchema,
 });
 
 /**
- * Validates the preferences payload accepted by the session update operation.
+ * Validates a partial presentation-preference update request.
  *
  * @remarks
- * It permits updating only presentation language, never transport identity.
+ * At least one supported preference must be provided; omitted values remain
+ * unchanged in the user-scoped preference store.
  *
  */
-export const sessionPreferencesUpdateSchema = z.strictObject({
-  language: z.enum(["en", "pt-BR"]),
-});
+export const sessionPreferencesUpdateSchema = z
+  .strictObject({
+    language: z.enum(["en", "pt-BR"]).optional(),
+    timeZone: timeZonePreferenceSchema.optional(),
+  })
+  .refine(
+    (preferences) =>
+      preferences.language !== undefined || preferences.timeZone !== undefined,
+    { error: "At least one presentation preference must be updated." },
+  );
+
+/**
+ * Validated authenticated user's presentation preferences.
+ *
+ * @remarks Language and timezone are always present after response parsing.
+ *
+ */
+export type SessionPreferences = z.infer<typeof sessionPreferencesSchema>;
+
+/**
+ * Validated partial preference update accepted by the session API.
+ *
+ * @remarks At least one preference field is required in each request.
+ *
+ */
+export type SessionPreferencesUpdate = z.infer<
+  typeof sessionPreferencesUpdateSchema
+>;
 
 /**
  * Validates the authenticated session context for the active workspace.

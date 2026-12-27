@@ -5,6 +5,7 @@ import {
   type DocumentMetadata,
   type ListDocumentsQuery,
 } from "@nexsignvault/validation/documents";
+import { serializeUtcTimestamp } from "@nexsignvault/validation/time";
 
 import type { DocumentStore } from "@/documents/application/ports/document-store.js";
 
@@ -215,7 +216,7 @@ export function createDocumentUseCases(
       name,
       contentType: documentConstraints.contentType,
       size: content.size,
-      createdAt: clock().toISOString(),
+      createdAt: serializeUtcTimestamp(clock()),
     });
     await store.save(workspaceId, { metadata, content });
     return metadata;

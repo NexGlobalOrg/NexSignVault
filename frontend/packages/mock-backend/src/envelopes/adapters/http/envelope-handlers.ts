@@ -2,14 +2,17 @@ import { HttpResponse, http } from "msw";
 
 import { parseJson } from "@nexsignvault/validation/json";
 
-import {
-  createMockRequestLatency,
-  type MockLatencyOptions,
-} from "@/envelopes/adapters/http/mock-request-latency.js";
 import type {
   EnvelopeController,
   EnvelopeControllerResponse,
 } from "@/envelopes/application/controllers/envelope-controller.js";
+import {
+  createMockTransportSimulator,
+  withMockTransport,
+  type MockLatencyOptions,
+  type MockTransportOptions,
+  type MockTransportSimulator,
+} from "@/shared/adapters/http/mock-transport-simulation.js";
 
 /**
  * Header containing the workspace scope required by versioned routes.
@@ -86,31 +89,33 @@ function toMswResponse(result: EnvelopeControllerResponse): Response {
  *
  * @param controller - Controller implementing application-level operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns The GET collection handler.
  *
  */
 function createListHandler(
   controller: EnvelopeController,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
-  return http.get(envelopeCollectionRoute, async ({ request }) => {
-    await wait(request);
-    const url = new URL(request.url);
-    const query: Record<string, string | string[]> = Object.fromEntries(
-      url.searchParams.entries(),
-    );
-    const statuses = url.searchParams.getAll("status");
-    const hasStatusFilters = statuses.length > 0;
-    if (hasStatusFilters) query["status"] = statuses;
-    else delete query["status"];
-    const result = await controller.list({
-      workspaceId: request.headers.get(workspaceHeaderName),
-      query,
-    });
-    return toMswResponse(result);
-  });
+  return http.get(
+    envelopeCollectionRoute,
+    withMockTransport(simulate, async ({ request }) => {
+      const url = new URL(request.url);
+      const query: Record<string, string | string[]> = Object.fromEntries(
+        url.searchParams.entries(),
+      );
+      const statuses = url.searchParams.getAll("status");
+      const hasStatusFilters = statuses.length > 0;
+      if (hasStatusFilters) query["status"] = statuses;
+      else delete query["status"];
+      const result = await controller.list({
+        workspaceId: request.headers.get(workspaceHeaderName),
+        query,
+      });
+      return toMswResponse(result);
+    }),
+  );
 }
 
 /**
@@ -121,25 +126,27 @@ function createListHandler(
  *
  * @param controller - Controller implementing application-level operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns The GET search handler.
  *
  */
 function createSearchHandler(
   controller: EnvelopeController,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
-  return http.get(envelopeSearchRoute, async ({ request }) => {
-    await wait(request);
-    const url = new URL(request.url);
-    const query = Object.fromEntries(url.searchParams.entries());
-    const result = await controller.search({
-      workspaceId: request.headers.get(workspaceHeaderName),
-      query,
-    });
-    return toMswResponse(result);
-  });
+  return http.get(
+    envelopeSearchRoute,
+    withMockTransport(simulate, async ({ request }) => {
+      const url = new URL(request.url);
+      const query = Object.fromEntries(url.searchParams.entries());
+      const result = await controller.search({
+        workspaceId: request.headers.get(workspaceHeaderName),
+        query,
+      });
+      return toMswResponse(result);
+    }),
+  );
 }
 
 /**
@@ -150,26 +157,28 @@ function createSearchHandler(
  *
  * @param controller - Controller implementing application-level operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns The POST creation handler.
  *
  */
 function createCreateHandler(
   controller: EnvelopeController,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
-  return http.post(envelopeCreateRoute, async ({ request }) => {
-    await wait(request);
-    const jsonResult = parseJson(await request.text());
-    const isJsonValid = jsonResult.success;
-    const result = await controller.create({
-      workspaceId: request.headers.get(workspaceHeaderName),
-      body: isJsonValid ? jsonResult.data : undefined,
-      isJsonValid,
-    });
-    return toMswResponse(result);
-  });
+  return http.post(
+    envelopeCreateRoute,
+    withMockTransport(simulate, async ({ request }) => {
+      const jsonResult = parseJson(await request.text());
+      const isJsonValid = jsonResult.success;
+      const result = await controller.create({
+        workspaceId: request.headers.get(workspaceHeaderName),
+        body: isJsonValid ? jsonResult.data : undefined,
+        isJsonValid,
+      });
+      return toMswResponse(result);
+    }),
+  );
 }
 
 /**
@@ -203,7 +212,7 @@ function getEnvelopeId(parameter: unknown): string {
  *
  * @param controller - Controller implementing application-level operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @param action - Lifecycle operation associated with this route.
  *
@@ -212,21 +221,23 @@ function getEnvelopeId(parameter: unknown): string {
  */
 function createTransitionHandler(
   controller: EnvelopeController,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
   action: "send" | "cancel",
 ) {
   const isSendAction = action === "send";
   const route = isSendAction ? envelopeSendRoute : envelopeCancelRoute;
   const transition = isSendAction ? controller.send : controller.cancel;
-  return http.post(route, async ({ request, params }) => {
-    await wait(request);
-    const envelopeId = getEnvelopeId(params["envelopeId"]);
-    const result = await transition({
-      workspaceId: request.headers.get(workspaceHeaderName),
-      envelopeId,
-    });
-    return toMswResponse(result);
-  });
+  return http.post(
+    route,
+    withMockTransport(simulate, async ({ request, params }) => {
+      const envelopeId = getEnvelopeId(params["envelopeId"]);
+      const result = await transition({
+        workspaceId: request.headers.get(workspaceHeaderName),
+        envelopeId,
+      });
+      return toMswResponse(result);
+    }),
+  );
 }
 
 /**
@@ -238,21 +249,21 @@ function createTransitionHandler(
  *
  * @param controller - Controller implementing application-level operations.
  *
- * @param latency - Validated delay policy applied to each intercepted request.
+ * @param transport - Centralized latency and failure simulation settings.
  *
  * @returns Handlers for list, search, create, send, and cancel routes.
  *
  */
 export function createEnvelopeHandlers(
   controller: EnvelopeController,
-  latency: MockLatencyOptions,
+  transport: MockTransportOptions | MockLatencyOptions,
 ) {
-  const wait = createMockRequestLatency(latency);
+  const simulate = createMockTransportSimulator(transport);
   return [
-    createListHandler(controller, wait),
-    createSearchHandler(controller, wait),
-    createCreateHandler(controller, wait),
-    createTransitionHandler(controller, wait, "send"),
-    createTransitionHandler(controller, wait, "cancel"),
+    createListHandler(controller, simulate),
+    createSearchHandler(controller, simulate),
+    createCreateHandler(controller, simulate),
+    createTransitionHandler(controller, simulate, "send"),
+    createTransitionHandler(controller, simulate, "cancel"),
   ];
 }

@@ -1,40 +1,44 @@
-/**
- * Persisted language values supported by the session contract.
- *
- * @remarks These values identify translation resources, not workspace data.
- *
- */
-export type SessionLanguage = "en" | "pt-BR";
+import type {
+  SessionPreferences,
+  SessionPreferencesUpdate,
+} from "@nexsignvault/validation/session";
 
 /**
- * User-scoped persistence for mock session preferences.
+ * User-scoped persistence port for authenticated presentation preferences.
  *
- * @remarks Implementations must not expose one user's preference to another.
+ * @remarks
+ * Implementations key by authenticated user identity, never workspace identity,
+ * and preserve preferences omitted from partial updates.
  *
  */
 export interface SessionPreferenceStore {
   /**
-   * Reads the saved language for one user.
+   * Reads saved preferences for one authenticated user.
    *
-   * @remarks Missing preferences fall back to the session default.
+   * @remarks Missing records return null; legacy language-only records are
+   * normalized to Automatic timezone mode by the persistence adapter.
    *
    * @param userId - Authenticated user identifier.
    *
-   * @returns The stored language, or null when no preference exists.
+   * @returns Complete preferences or null when no user preference is stored.
    *
    */
-  readonly read: (userId: string) => Promise<SessionLanguage | null>;
+  readonly read: (userId: string) => Promise<SessionPreferences | null>;
   /**
-   * Saves the user's selected language.
+   * Merges and saves a validated partial preference update for one user.
    *
-   * @remarks The user identity, rather than workspace identity, is the key.
+   * @remarks Unspecified values remain unchanged; storage completion is awaited
+   * before the API reports success.
    *
    * @param userId - Authenticated user identifier.
    *
-   * @param language - Language accepted by the session contract.
+   * @param update - At least one validated presentation preference.
    *
-   * @returns A promise that resolves after the write commits.
+   * @returns Promise resolving after the write commits.
    *
    */
-  readonly write: (userId: string, language: SessionLanguage) => Promise<void>;
+  readonly write: (
+    userId: string,
+    update: SessionPreferencesUpdate,
+  ) => Promise<void>;
 }

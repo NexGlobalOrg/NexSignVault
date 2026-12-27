@@ -69,7 +69,7 @@ const SECOND_PAGE_FILE_NAME = "file-16.pdf";
  * The test translation stub returns localization keys.
  *
  */
-const NEXT_PAGE_LABEL = "secondary:documents.nextPage";
+const NEXT_PAGE_LABEL = "common:pagination.nextPage";
 /**
  * Accessible label identifying the rows-per-page selector.
  *
@@ -77,7 +77,7 @@ const NEXT_PAGE_LABEL = "secondary:documents.nextPage";
  * Its computed name also contains the currently selected numeric value.
  *
  */
-const PAGE_SIZE_LABEL = /secondary:documents\.pageSize/;
+const PAGE_SIZE_LABEL = /common:pagination\.pageSize/;
 /**
  * Page-size option used to check a smaller visible slice.
  *

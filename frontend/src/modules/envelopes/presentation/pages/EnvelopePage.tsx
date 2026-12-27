@@ -2,7 +2,6 @@ import {
   Button,
   EmptyState,
   PageHeader,
-  Skeleton,
   type DataTableSort,
 } from "@nex-ui/react";
 import { useEffect, useRef } from "react";
@@ -241,79 +240,9 @@ function EnvelopePageHeader({
           {t("envelopes:envelope.list.create")}
         </Button>
       }
-      className="page-heading"
-      eyebrow={t("envelopes:envelope.list.eyebrow")}
       title={t("envelopes:envelope.list.title")}
       description={t("envelopes:envelope.list.description")}
     />
-  );
-}
-
-/**
- * Renders the envelope count summary.
- *
- * @remarks
- * The count is interpolated into localized text.
- *
- * @param root0 - Summary properties.
- *
- * @param root0.count - Number of displayed envelopes.
- *
- * @param root0.hasData - Whether the current collection key has loaded data.
- *
- * @param root0.isPending - Whether the initial collection request is pending.
- *
- * @returns The rendered listing elements.
- *
- */
-function EnvelopeSummary({
-  count,
-  hasData,
-  isPending,
-}: {
-  /**
-   * Number of displayed envelopes.
-   *
-   * @remarks
-   * Shown in the listing summary or pagination.
-   *
-   */
-  readonly count: number;
-  /**
-   * Indicates that the current collection key has loaded server data.
-   *
-   * @remarks
-   * The summary is omitted after an initial request fails.
-   *
-   */
-  readonly hasData: boolean;
-  /**
-   * Whether the current query has not received data yet.
-   *
-   * @remarks
-   * A placeholder replaces the count rather than presenting a false zero.
-   *
-   */
-  readonly isPending: boolean;
-}) {
-  const { t } = useNexSignVaultTranslation();
-
-  if (isPending) {
-    return (
-      <div aria-hidden="true" className="list-summary">
-        <Skeleton height="0.75rem" width="8rem" />
-      </div>
-    );
-  }
-
-  if (!hasData) {
-    return null;
-  }
-
-  return (
-    <div className="list-summary">
-      <span>{t("envelopes:envelope.list.found", { count })}</span>
-    </div>
   );
 }
 
@@ -443,7 +372,7 @@ function EnvelopeResults(props: EnvelopePageProps) {
   } = props;
 
   return (
-    <>
+    <div className="entity-results">
       <EnvelopeResultContent
         envelopes={envelopes}
         hasData={hasData}
@@ -465,7 +394,7 @@ function EnvelopeResults(props: EnvelopePageProps) {
         pageSizeOptions={pageSizeOptions}
         totalItems={totalItems}
       />
-    </>
+    </div>
   );
 }
 
@@ -481,28 +410,28 @@ function EnvelopeResults(props: EnvelopePageProps) {
  *
  */
 export function EnvelopePage(props: EnvelopePageProps) {
+  const { t } = useNexSignVaultTranslation();
   const shouldShowSearchProgress = props.isSearchPending && !props.isPending;
+  const hasResultCount = props.hasData;
+  const countText = hasResultCount
+    ? t("envelopes:envelope.list.found", { count: props.totalItems })
+    : undefined;
 
   return (
-    <div className="page-content listing-page">
+    <div className="page-content workspace-collection-page">
       <EnvelopePageHeader onNew={props.onNew} />
-      <EnvelopeSummary
-        count={props.totalItems}
-        hasData={props.hasData}
-        isPending={props.isPending}
+      <EnvelopeListToolbar
+        count={countText}
+        filter={props.filter}
+        isCountPending={props.isPending}
+        isSearching={shouldShowSearchProgress}
+        statuses={props.statuses}
+        onApplyStatusFilters={props.onApplyStatusFilters}
+        onFilter={props.onFilter}
+        onSearch={props.onSearch}
+        search={props.search}
       />
-      <section className="panel envelope-list-panel">
-        <EnvelopeListToolbar
-          filter={props.filter}
-          isSearching={shouldShowSearchProgress}
-          statuses={props.statuses}
-          onApplyStatusFilters={props.onApplyStatusFilters}
-          onFilter={props.onFilter}
-          onSearch={props.onSearch}
-          search={props.search}
-        />
-        <EnvelopeResults {...props} />
-      </section>
+      <EnvelopeResults {...props} />
       <PageFooter detailKey="envelopes:envelope.list.footer" />
     </div>
   );

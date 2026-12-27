@@ -1,9 +1,9 @@
 import { ErrorCodes, errorCodeCatalog } from "@nexsignvault/contracts";
+import { type EnvelopeCollection } from "@nexsignvault/validation/envelopes";
 import {
   problemDetailsSchema,
-  type EnvelopeCollection,
   type ProblemDetails,
-} from "@nexsignvault/validation/envelopes";
+} from "@nexsignvault/validation/problem-details";
 import { createZodValidator } from "@nexsignvault/validation/zod";
 
 import { MockPersistenceError } from "@/envelopes/application/errors/mock-persistence-error.js";

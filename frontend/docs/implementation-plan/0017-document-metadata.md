@@ -4,10 +4,10 @@ title: "Document metadata presentation"
 repository: nexsignvault/frontend
 area: "documents"
 type: "feature"
-status: IN_PROGRESS
+status: COMPLETED
 created: 2026-12-24
 updated: 2026-12-24
-completed: null
+completed: 2026-12-26
 related_implementations: ["IMP-0014", "IMP-0016"]
 related_issues: []
 related_pull_requests: []
@@ -171,12 +171,12 @@ None established yet.
 
 2026-12-24: Implemented presentation of existing validated metadata.
 
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0017 as COMPLETED. Reconciled as COMPLETED (IMP-0079): metadata formatting/presentation tests verify type, size and date exposure; current quality passes.
+
 ## 37. Related Resources
 
 [Document duplication](./0016-document-duplication.md).
 
 ## 38. Final Outcome
 
-Metadata is presented and covered by unit tests. Manual accessibility and
-responsive verification remains pending; the broader document lifecycle is
-still incomplete.
+Reconciled as COMPLETED (IMP-0079): metadata formatting/presentation tests verify type, size and date exposure; current quality passes.

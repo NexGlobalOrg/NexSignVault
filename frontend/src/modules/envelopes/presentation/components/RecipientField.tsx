@@ -34,9 +34,9 @@ interface RecipientFieldProps {
    */
   readonly form: CreateEnvelopeForm;
   /**
-   * Contact collection state and retry action.
+   * Contact capability for the paginated recipient picker.
    *
-   * @remarks Query errors do not block manual recipient entry.
+   * @remarks Contact lookup errors do not block manual recipient entry.
    *
    */
   readonly contactPicker: RecipientContactPickerState;
@@ -63,7 +63,7 @@ interface RecipientFieldProps {
  *
  * @param props - Form, query state, and localized error behavior.
  *
- * @param props.contactPicker - Active contact results, loading, and retry state.
+ * @param props.contactPicker - Contact lookup capability for the recipient picker.
  *
  * @param props.form - Controlled envelope creation fields and validation state.
  *

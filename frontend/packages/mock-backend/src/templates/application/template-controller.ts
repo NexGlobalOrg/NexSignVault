@@ -1,12 +1,14 @@
 import { ErrorCodes } from "@nexsignvault/contracts";
 import {
   createTemplateSchema,
+  listTemplatesQuerySchema,
   templateCollectionSchema,
   templateConstraints,
   updateTemplateSchema,
   type Template,
 } from "@nexsignvault/validation/templates";
 
+import { createProblemResponse } from "@/envelopes/application/controllers/controller-response.js";
 import {
   createWorkspaceCreateOperation,
   createWorkspaceDuplicateOperation,
@@ -64,14 +66,22 @@ export function createTemplateController(
   createId: () => string = crypto.randomUUID.bind(crypto),
   clock: () => Date = () => new Date(),
 ) {
+  const list = createWorkspaceListOperation({
+    store,
+    unfilteredStatus: "all",
+    getSearchText: (item) => `${item.name} ${item.description}`,
+    getStatus: (item) => item.status,
+    parseCollection: (items) => templateCollectionSchema.parse({ items }),
+  });
   return {
-    list: createWorkspaceListOperation({
-      store,
-      unfilteredStatus: "all",
-      getSearchText: (item) => `${item.name} ${item.description}`,
-      getStatus: (item) => item.status,
-      parseCollection: (items) => templateCollectionSchema.parse({ items }),
-    }),
+    list: async (workspaceId: string | null, input: unknown) => {
+      const query = listTemplatesQuerySchema.safeParse(input);
+      const isQueryValid = query.success;
+      if (!isQueryValid) {
+        return createProblemResponse(ErrorCodes.ValidationFailed);
+      }
+      return list(workspaceId, query.data.search ?? "", query.data.status);
+    },
     create: createCreateOperation(store, createId, clock),
     update: createUpdateOperation(store),
     duplicate: createDuplicateOperation(store, createId, clock),

@@ -4,7 +4,7 @@ title: "Directory name migration"
 repository: nexsignvault/frontend
 area: "repository-structure"
 type: "tooling"
-status: IN_PROGRESS
+status: BLOCKED
 created: 2026-12-24
 updated: 2026-12-24
 completed: null
@@ -191,12 +191,12 @@ repository URLs were preserved.
 2026-12-24: Renamed the directory through an intermediate name, updated exact
 sibling path references, verified frozen installation and passed make quality.
 
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0021 as BLOCKED. Reconciled as BLOCKED (IMP-0079): the repository checkout path is still lowercase frontend workspace directory nex-sign-vault; the acceptance criterion that the checkout directory is NexSignVault cannot be completed from inside repository content without an authorized external workspace move.
+
 ## 37. Related Resources
 
 [NexSignVault repository instructions](../../../AGENTS.md).
 
 ## 38. Final Outcome
 
-The checkout is available at `NexSignVault/` on
-`chore/rename-nexsignvault-directory`. Files and repository configuration remain
-present. No commits or push were created.
+Reconciled as BLOCKED (IMP-0079): the repository checkout path is still lowercase frontend workspace directory nex-sign-vault; the acceptance criterion that the checkout directory is NexSignVault cannot be completed from inside repository content without an authorized external workspace move.

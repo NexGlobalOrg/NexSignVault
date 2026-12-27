@@ -209,6 +209,8 @@ Pending.
 2026-12-24: Focused tests, lint, typecheck and stylelint passed. Full
 `make quality` passed. Graphify was refreshed and preserved all non-code IDs.
 
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0020 as IN_PROGRESS. Reconciled as IN_PROGRESS (IMP-0079): focused tests and recent 390/768px smoke checks pass, but the required full 320–1920px responsive evidence matrix is not recorded.
+
 ## 37. Related Resources
 
 [AppChrome.tsx](../../src/app/components/AppChrome.tsx),
@@ -216,4 +218,4 @@ Pending.
 
 ## 38. Final Outcome
 
-Pending implementation and verification.
+Reconciled as IN_PROGRESS (IMP-0079): focused tests and recent 390/768px smoke checks pass, but the required full 320–1920px responsive evidence matrix is not recorded.

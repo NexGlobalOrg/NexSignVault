@@ -42,9 +42,19 @@ rules.
   regression, screenshot comparison, or acceptance suites without explicit
   user authorization to change this policy.
 - Preserve package and feature boundaries; use public exports for cross-package
-  and cross-feature dependencies.
+  and cross-feature dependencies. Consume Nex UI only as a published, explicitly
+  versioned `@gabrielalmeidaflores/nex-ui` dependency from GitHub Packages and
+  follow
+  [package release consumption](frontend/.github/skills/package-release-consumption/SKILL.md);
+  do not reintroduce vendored tarballs, commit credentials, or require a sibling
+  Nex UI checkout.
 - Keep user-facing behavior accessible, localized, and aligned with existing
   architecture.
+- Use UTC RFC 3339 timestamps with a literal `Z` for absolute instants across
+  contracts, API, persistence, and mocks; preserve date-only `YYYY-MM-DD`
+  calendar values without timezone conversion; render local presentation time
+  only through shared locale + IANA timezone utilities. Follow the
+  [UTC and timezone policy](frontend/docs/engineering/UTC_AND_TIMEZONE.md).
 - Prefer public Nex UI skeleton compositions for predictable pending content.
   NexSignVault owns loading state, accessible labels, and localized copy; do not
   replace cached content during background refresh or expose fake controls.
@@ -53,13 +63,26 @@ rules.
 - Keep randomized response timing inside the mock MSW boundary. Only validated
   mock-mode settings may configure it; production HTTP adapters and deterministic
   unit handlers must not wait.
+- Every asynchronous API operation must expose loading feedback derived from
+  its actual pending promise: skeletons matching loaded geometry for initial
+  reads/new query keys, preserved cached content and busy state for background
+  revalidation, loading indicators and duplicate-submission guards on actions,
+  and distinct loading, success, empty, and error states. Never fabricate
+  loading with frontend timers; follow the mandatory loading-state standard in
+  [async feedback](frontend/docs/engineering/ASYNC_FEEDBACK.md).
 - Preserve the zero-validation-suppression policy and source documentation
   standard in the linked canonical policies.
-- Create or update a frontend-owned implementation record and linked changelog
-  entry before substantive work. Follow
+- Every implementation, bug fix, refactor, documentation change, dependency
+  change, and configuration change follows the
+  [mandatory implementation workflow](frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md).
+  Create and validate a frontend-owned implementation record and linked
+  changelog entry before edits; execute applicable skills, lint, affected unit
+  tests, type checks, and build/architecture checks; correct every finding;
+  record actual results; and create atomic Conventional Commits with the
+  implementation trailer.
+- Follow
   [implementation traceability](frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
-  for frontend changes, commit trailers, and staged/range validation. Root-only
-  commits still use Conventional Commits but do not require a frontend record.
+  for record lifecycle, commit trailers, staged validation, and CI ranges.
 - Documentation comments must explain verified behavior or purpose; a JSDoc
   block, metadata label, or tag alone does not satisfy the standard.
 - Update relevant skills, documentation, tests, and Graphify when their
@@ -79,3 +102,5 @@ rules.
 - [Source code documentation](frontend/docs/engineering/SOURCE_CODE_DOCUMENTATION.md)
 - [Repository hygiene](frontend/docs/engineering/REPOSITORY_HYGIENE.md)
 - [Implementation traceability](frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
+- [UTC and timezone policy](frontend/docs/engineering/UTC_AND_TIMEZONE.md)
+- [Mandatory implementation workflow](frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md)

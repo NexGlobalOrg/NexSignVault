@@ -9,16 +9,14 @@ export enum AppSections {
   /**
    * Identifies the contacts section.
    *
-   * @remarks
-   * Contacts use the shared secondary-page presentation.
+   * @remarks Contacts use their own contract-backed resource page.
    *
    */
   Contacts = "contacts",
   /**
    * Identifies the documents section.
    *
-   * @remarks
-   * Documents use the shared secondary-page presentation.
+   * @remarks Documents use their own contract-backed resource page.
    *
    */
   Documents = "documents",
@@ -39,10 +37,16 @@ export enum AppSections {
    */
   Overview = "overview",
   /**
+   * Identifies the advanced settings section.
+   *
+   * @remarks Settings owns modular application preferences such as language and theme.
+   *
+   */
+  Settings = "settings",
+  /**
    * Identifies the templates section.
    *
-   * @remarks
-   * Templates use the shared secondary-page presentation.
+   * @remarks Templates use their own contract-backed resource page.
    *
    */
   Templates = "templates",
@@ -58,34 +62,74 @@ export enum AppSections {
 export type Section = AppSections;
 
 /**
- * Represents a section other than overview or envelopes.
+ * Canonical paths for the sections currently implemented by the shell.
  *
  * @remarks
- * These sections share the secondary-page presentation.
+ * Planned product destinations are deliberately not advertised as routes.
  *
  */
-export type SecondarySection = Exclude<
+export const sectionPaths: Readonly<Record<Section, string>> = {
+  [AppSections.Overview]: "/dashboard",
+  [AppSections.Settings]: "/settings",
+  [AppSections.Envelopes]: "/envelopes",
+  [AppSections.Documents]: "/documents",
+  [AppSections.Templates]: "/templates",
+  [AppSections.Contacts]: "/contacts",
+};
+
+/**
+ * Resolves a browser pathname without changing its query or fragment.
+ *
+ * @remarks
+ * The application root opens the overview; unknown paths remain unresolved.
+ *
+ * @param pathname - Current browser pathname.
+ *
+ * @returns The matching section, or null for an unsupported path.
+ *
+ */
+export function resolveSection(pathname: string): Section | null {
+  const canTrimSlash = pathname.length > 1;
+  const path = canTrimSlash ? pathname.replace(/\/$/, "") : pathname;
+  const isRoot = path === "/";
+  if (isRoot) return AppSections.Overview;
+  return (
+    Object.values(AppSections).find(
+      (section) => sectionPaths[section] === path,
+    ) ?? null
+  );
+}
+
+/**
+ * Represents a contract-backed resource section.
+ *
+ * @remarks
+ * Resource sections have dedicated domain presentation modules.
+ *
+ */
+export type ResourceSection = Exclude<
   Section,
-  AppSections.Overview | AppSections.Envelopes
+  AppSections.Overview | AppSections.Settings | AppSections.Envelopes
 >;
 
 /**
- * Checks whether a section uses the secondary-page presentation.
+ * Checks whether a section uses resource-management presentation.
  *
  * @remarks
- * Overview and envelopes have dedicated pages.
+ * Documents, templates, and contacts have dedicated resource pages.
  *
  * @param section - Section identifier to classify.
  *
- * @returns Whether the section is neither overview nor envelopes.
+ * @returns Whether the section is a resource section.
  *
  */
-export function isSecondarySection(
+export function isResourceSection(
   section: Section,
-): section is SecondarySection {
+): section is ResourceSection {
   const isOverview = section === AppSections.Overview;
+  const isSettingsSection = section === AppSections.Settings;
   const isEnvelopeSection = section === AppSections.Envelopes;
-  return !isOverview && !isEnvelopeSection;
+  return !isOverview && !isSettingsSection && !isEnvelopeSection;
 }
 
 /**

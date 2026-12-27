@@ -214,9 +214,12 @@ export function createSessionController(store: SessionPreferenceStore) {
       const hasSession = session !== undefined;
       if (!hasSession) return createWorkspaceDeniedResponse();
       try {
-        const language =
-          (await store.read(session.user.id)) ?? session.preferences.language;
-        const updated = { ...session, preferences: { language } };
+        const savedPreferences = await store.read(session.user.id);
+        const preferences = {
+          ...session.preferences,
+          ...savedPreferences,
+        };
+        const updated = { ...session, preferences };
         return {
           body: currentSessionResponseSchema.parse(updated),
           contentType: JSON_MEDIA_TYPE,
@@ -239,7 +242,7 @@ export function createSessionController(store: SessionPreferenceStore) {
       const isInvalidPreference = !parsed.success;
       if (isInvalidPreference) return createInvalidPreferenceResponse();
       try {
-        await store.write(session.user.id, parsed.data.language);
+        await store.write(session.user.id, parsed.data);
         return await this.get(workspaceId);
       } catch {
         return createPersistenceFailureResponse();

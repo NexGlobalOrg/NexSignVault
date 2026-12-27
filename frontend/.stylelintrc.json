@@ -2,6 +2,18 @@
   "extends": ["stylelint-config-standard"],
   "plugins": ["./scripts/semantic-color-stylelint-plugin.mjs"],
   "rules": {
-    "nexsignvault/semantic-color-contract": true
+    "nexsignvault/semantic-color-contract": true,
+    "declaration-property-value-disallowed-list": {
+      "/^(?:padding|margin|gap|row-gap|column-gap)(?:-[a-z-]+)?$/": [
+        "/\\d+(?:\\.\\d+)?(?:px|rem|em|ch|ex|cm|mm|in|pt|pc)\\b/"
+      ],
+      "/^border(?:-(?:top|right|bottom|left))?(?:-(?:start|end))?-radius$/": [
+        "/\\d+(?:\\.\\d+)?(?:px|rem|em|%)/"
+      ],
+      "/^(?:font-size|font-weight|line-height|letter-spacing)$/": [
+        "/^(?!(?:var\\(--nex-|clamp\\(|normal$|inherit$|initial$|unset$|revert$)).*\\d|bold$/"
+      ],
+      "/^text-transform$/": ["/^uppercase$/"]
+    }
   }
 }

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMockRequestLatency,
   type MockLatencyOptions,
-} from "@/envelopes/adapters/http/mock-request-latency.js";
+} from "@/shared/adapters/http/mock-latency.js";
 
 /**
  * Representative mock delay bounds used to test deterministic range sampling.

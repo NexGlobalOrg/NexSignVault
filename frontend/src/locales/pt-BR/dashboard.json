@@ -10,23 +10,17 @@
   "metrics": {
     "pending": {
       "label": "Precisam da sua atenção",
-      "helper": "envelopes em andamento",
-      "trend": "Veja o que está pendente"
+      "helper": "envelopes em andamento"
     },
     "completed": {
       "label": "Concluídos",
-      "helper": "neste espaço de trabalho",
-      "trend": "Acompanhe seus documentos"
+      "helper": "neste espaço de trabalho"
     },
     "drafts": {
       "label": "Rascunhos",
-      "helper": "prontos para continuar",
-      "trend": "Continue de onde parou"
+      "helper": "prontos para continuar"
     }
   },
-  "actionTitle": "Envie seu próximo documento",
-  "actionDescription": "Solicite assinaturas e acompanhe cada etapa.",
-  "createEnvelope": "Criar envelope",
   "recentTitle": "Envelopes recentes",
   "recentDescription": "Uma visão rápida do que está acontecendo.",
   "viewAll": "Ver todos",

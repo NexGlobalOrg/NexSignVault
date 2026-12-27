@@ -1,8 +1,10 @@
+import { ThemeProvider } from "@nex-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { createElement } from "react";
 
 import app from "@/App.js";
+import { nexSignVaultTheme } from "@/theme/nexsignvault-theme.js";
 
 /**
  * Renders the app with an isolated React Query cache.
@@ -19,8 +21,10 @@ export function renderApplication() {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      {createElement(app)}
-    </QueryClientProvider>,
+    <ThemeProvider defaultMode="system" theme={nexSignVaultTheme}>
+      <QueryClientProvider client={queryClient}>
+        {createElement(app)}
+      </QueryClientProvider>
+    </ThemeProvider>,
   );
 }

@@ -22,6 +22,10 @@ between the web app and mock services.
 3. Reuse public `@nexsignvault/contracts` and `@nexsignvault/validation` exports for API
    shapes. Validate untrusted requests and generated responses at the boundary;
    never copy shared schemas into the mock package.
+   Validate timestamps as UTC RFC 3339 with `Z`, serialize with
+   `serializeUtcTimestamp`, preserve date-only calendar values, and store IANA
+   timezone preferences instead of offsets. Follow the
+   [UTC and timezone policy](../../../docs/engineering/UTC_AND_TIMEZONE.md).
 4. Keep deterministic in-memory persistence for tests and workspace-scoped
    browser persistence in versioned IndexedDB. Migrate legacy local-storage
    state only after the IndexedDB transaction commits; retain the old value on
@@ -29,12 +33,14 @@ between the web app and mock services.
 5. Start `@nexsignvault/mock-backend/browser` only for mock API mode in development
    or explicit demo builds. Keep fixtures and MSW out of the production
    application bundle.
-   Apply configured randomized latency only at the shared MSW handler boundary,
-   validate inclusive delay bounds in frontend mock configuration, honor request
-   cancellation, and disable latency in the deterministic test entry point.
+   Apply configured randomized latency and failure simulation only at the
+   shared MSW handler boundary, validate mock-mode settings, honor request
+   cancellation, and disable simulation in the deterministic test entry point.
+   Mock latency must reach the UI only through real pending API promises; never
+   mirror it with frontend timers or fabricated loading state.
 6. Add focused tests for request validation, stable errors, list/query
    behavior, persistence, and state isolation when the changed behavior
-   affects those concerns.
+   affects those concerns, including UTC/date-only timezone behavior.
 
 ## Validation and remediation
 

@@ -33,16 +33,17 @@ describe("AppSidebarNavigation", () => {
     const primaryNavigation = screen.getByRole("navigation", {
       name: "navigation:primaryNav",
     });
-    const envelopes = within(primaryNavigation).getByRole("button", {
+    const envelopes = within(primaryNavigation).getByRole("link", {
       name: "navigation:sections.envelopes3",
     });
 
     expect(envelopes).toHaveAttribute("aria-current", "page");
+    expect(envelopes).toHaveAttribute("href", "/envelopes");
     fireEvent.click(envelopes);
     expect(onNavigate).toHaveBeenCalledWith(AppSections.Envelopes);
   });
 
-  it("omits a zero pending badge and disables unavailable actions", () => {
+  it("omits a zero pending badge and exposes only implemented destinations", () => {
     render(
       <AppSidebarNavigation
         onNavigate={vi.fn()}
@@ -52,14 +53,41 @@ describe("AppSidebarNavigation", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "navigation:sections.envelopes" }),
+      screen.getByRole("link", { name: "navigation:sections.envelopes" }),
     ).not.toHaveTextContent("0");
 
-    expect(
-      screen.getByRole("button", { name: /navigation:bulkSend/ }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: /navigation:settings/ }),
-    ).toBeDisabled();
+    expect(screen.getAllByRole("link")).toHaveLength(
+      Object.values(AppSections).length,
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+});
+
+it("leaves modified clicks to the browser for opening another tab", () => {
+  const onNavigate = vi.fn();
+  render(
+    <AppSidebarNavigation
+      onNavigate={onNavigate}
+      pendingCount={0}
+      section={AppSections.Overview}
+    />,
+  );
+  const link = screen.getByRole("link", {
+    name: "navigation:sections.documents",
+  });
+  const click = new MouseEvent("click", {
+    bubbles: true,
+    cancelable: true,
+    ctrlKey: true,
+  });
+  document.addEventListener(
+    "click",
+    (event) => {
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  fireEvent(link, click);
+  expect(onNavigate).not.toHaveBeenCalled();
+  expect(link).toHaveAttribute("href", "/documents");
 });

@@ -57,6 +57,8 @@ const documentationConfiguration = [
     },
     rules: {
       ...jsdocRules,
+      "jsdoc/informative-docs": "error",
+      "jsdoc/require-description-complete-sentence": "error",
       "jsdoc/require-returns-check": "off",
       "jsdoc/check-tag-names": [
         "error",

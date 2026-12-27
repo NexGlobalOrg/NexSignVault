@@ -21,3 +21,9 @@
   behavior; keep the service worker out of production output.
 - Follow `.github/skills/mock-backend/SKILL.md` for mock API, persistence,
   fixtures, and runtime-isolation changes.
+
+- Validate and serialize absolute timestamps as UTC RFC 3339 with `Z` through
+  shared `@nexsignvault/validation` schemas and `serializeUtcTimestamp`; preserve
+  date-only calendar values without zone conversion and store IANA timezone
+  preferences, never offsets. Follow
+  [UTC and timezone policy](../../docs/engineering/UTC_AND_TIMEZONE.md).

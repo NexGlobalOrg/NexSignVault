@@ -4,9 +4,9 @@ title: "Consolidation and readiness audit"
 repository: nexsignvault/frontend
 area: "engineering-governance"
 type: "governance"
-status: IN_PROGRESS
+status: SUPERSEDED
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 completed: null
 related_implementations: []
 related_issues: []
@@ -40,7 +40,8 @@ The next development phase depends on a trustworthy readiness assessment.
 ## 5. Objectives
 
 Recover requirements, review implementation, run quality gates, correct
-verified defects where authorized, and publish an evidence-based assessment.
+verified defects where authorized, establish permanent UI/UX governance, and
+publish an evidence-based assessment.
 
 ## 6. Non-Objectives
 
@@ -51,11 +52,18 @@ destructive Git operations are excluded.
 
 Preserve the unit-only testing policy, public package boundary, current
 quality thresholds, source documentation standards, and unrelated work.
+Keep Nex UI as the design-system owner, define reusable composition and page
+archetypes without product dependencies, and keep NexSignVault-specific UX
+guidance in the frontend.
 
 ## 8. Acceptance Criteria
 
 Applicable requirements and quality gates are verified, findings are addressed
 or explicitly blocked, and the final readiness classification is supported.
+Agents have actionable UX decision criteria; product pages follow documented
+archetypes and action hierarchy; concrete visual anti-patterns are corrected;
+and manual evidence distinguishes inspected states from open viewport, theme,
+loading, accessibility, and assistive-technology coverage.
 
 ## 9. Existing Implementation Analysis
 
@@ -101,6 +109,19 @@ JavaScript's accurate void-annotation policy is preserved. Further findings
 belong in the dated audit. Startup feedback now uses canonical initial-locale
 resources before awaiting translation initialization; a failed startup
 unmounts its React root before the error alert is written.
+This audit now also records a shared design-governance boundary and product
+UX decision policy. Real 1440-by-1000 screenshots exposed actionable defects
+in contact/template creation, resource-card padding, button hierarchy, and
+document action labels. Targeted remediation and affected-screen reinspection
+are in progress; the five-route screenshot set is not a full responsive
+verification matrix.
+The application composition root routes documents, templates, and contacts to
+their contract-backed pages. Removed the unreachable legacy `SecondaryPage`
+demo fallback and its simulated-success actions so it cannot be accidentally
+reintroduced through `AppPage`. Removed nonfunctional workflow, bulk-send,
+settings, account, workspace-creation, and help affordances because the
+corresponding routes or contracts are absent; the missing capabilities remain
+explicit in the product matrix and are not claimed as implemented.
 
 ## 17. Affected Files and Modules
 
@@ -139,7 +160,10 @@ Review localization without changing the existing locale contract.
 
 ## 25. Theme and UI/UX Considerations
 
-Real layout, theme, motion, and viewport behavior require rendered evidence.
+Nex UI owns generic controls and reusable primitives; NexSignVault owns
+product-specific composition and UX. Reuse PageHeader, Card, Dialog, Button,
+table, and responsive patterns instead of duplicating them. Real layout, theme,
+motion, and viewport behavior require rendered evidence.
 
 ## 26. Error Handling
 
@@ -162,13 +186,20 @@ coverage gates; do not add browser or integration test suites.
 successful `make quality` run passed 319 application tests and the existing
 contracts, validation, mock backend, and lint-plugin coverage suites.
 The updated integrity scanner's focused suite passed 41 tests.
+The latest sequential `make quality` run passed all 496 frontend tests across
+83 test files, with 93.31% statement, 93.43% line, 95.08% function, and
+86.77% branch coverage. Contracts (23), validation (45), mock backend (77),
+and ESLint-plugin (143) coverage suites also passed; the focused UI/routing
+suite passed 85 tests.
 
 ## 30. Quality Gate Results
 
-`make quality` passed on an isolated retry. `make contracts-check` and a
-subsequent contract generation check passed. The build emitted a chunk-size
-warning and the TypeScript resolver emitted a multiple-projects warning.
-Further results and unavailable checks are recorded in the dated audit.
+The latest sequential `make quality` passed governance, semantic-color and
+integrity checks, docs, formatting, typecheck, lint, architecture, duplicate
+and dead-code checks, coverage, and the production build. The build emitted a
+chunk-size warning and the TypeScript resolver emitted a multiple-projects
+warning. `make contracts-check` and a subsequent contract generation check
+also passed. These checks do not replace manual visual verification.
 
 ## 31. Migration and Compatibility
 
@@ -187,7 +218,11 @@ ownership attribution; preserve existing files and avoid staging.
 ## 34. Known Limitations
 
 The complete visual matrix, comprehensive requirement review, and Graphify
-semantic freshness require additional evidence.
+semantic freshness require additional evidence. The screenshots in
+`/tmp/nexsignvault-captures-20261225` predate the final UI corrections, and no
+browser client is currently connected for post-change inspection. Do not treat
+those captures or passing unit tests as final visual evidence; tablet, mobile,
+theme, keyboard, and assistive-technology behavior remain unverified.
 
 ## 35. Implementation Deviations
 
@@ -207,6 +242,14 @@ The audit remains in progress; deviations will be recorded as identified.
   with cleanup and focused pending, failure, and locale tests.
 - Captured fresh quality and contract checks; the complete review and manual
   evidence remain outstanding.
+- 2026-12-25: Extended this active audit to define NexSignVault UX decision
+  criteria, resource-management patterns, page archetypes, and a visual
+  anti-pattern catalog. Corrected confirmed composition defects and removed
+  unreachable placeholder UI. The latest full NexSignVault quality gate and
+  Nex UI quality gate passed; post-correction browser review and the broader
+  application audit remain open.
+
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0010 as SUPERSEDED. Reconciled as SUPERSEDED (IMP-0079): the final comprehensive readiness validation IMP-0076 re-executed the repository-wide gate suite and recorded current evidence, replacing this earlier consolidation audit.
 
 ## 37. Related Resources
 
@@ -216,4 +259,4 @@ The audit remains in progress; deviations will be recorded as identified.
 
 ## 38. Final Outcome
 
-The audit is not complete and does not authorize the next product phase.
+Reconciled as SUPERSEDED (IMP-0079): the final comprehensive readiness validation IMP-0076 re-executed the repository-wide gate suite and recorded current evidence, replacing this earlier consolidation audit.

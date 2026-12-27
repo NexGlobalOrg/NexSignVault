@@ -82,6 +82,6 @@ export function getDemoCurrentSession(
     permissions: canManageWorkspace
       ? ["contacts:manage", "documents:manage", "envelopes:manage"]
       : ["contacts:read", "documents:read", "envelopes:read"],
-    preferences: { language: "en" },
+    preferences: { language: "en", timeZone: { mode: "automatic" } },
   };
 }

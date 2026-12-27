@@ -20,6 +20,7 @@ import {
   type EnvelopeDisplayStatus,
   type EnvelopeFilter,
 } from "@/modules/envelopes/presentation/models/envelope.js";
+import { ListingToolbar } from "@/shared/components/ListingToolbar.js";
 
 /**
  * Maps quick filters to their localized tab labels.
@@ -93,6 +94,22 @@ interface EnvelopeListToolbarProps {
    *
    */
   readonly filter: EnvelopeFilter | null;
+  /**
+   * Localized result count shown in the toolbar count slot.
+   *
+   * @remarks
+   * The count remains absent before the collection response is available.
+   *
+   */
+  readonly count?: string | undefined;
+  /**
+   * Whether the initial result count is still waiting for a response.
+   *
+   * @remarks
+   * A decorative placeholder reserves count geometry during the request.
+   *
+   */
+  readonly isCountPending?: boolean | undefined;
   /**
    * Whether the search field should present its own progress indicator.
    *
@@ -450,15 +467,12 @@ function StatusFilterTrigger({ isOpen, onClick }: StatusFilterTriggerProps) {
     <Button
       aria-controls="envelope-status-filter-panel"
       aria-expanded={isOpen}
-      className="button-filter"
       onClick={onClick}
       variant="secondary"
     >
-      <Icon name="list-filter" size={15} />
+      <Icon name="list-filter" size={16} />
       {t("envelopes:envelope.list.filter")}
-      <span className="filter-caret">
-        <Icon name="chevron-down" size={13} />
-      </span>
+      <Icon name="chevron-down" size={14} />
     </Button>
   );
 }
@@ -487,8 +501,7 @@ function AdvancedStatusFilter({
     null,
   );
   const [isOpen, setIsOpen] = useState(false);
-  const [draftStatuses, setDraftStatuses] =
-    useState<readonly EnvelopeDisplayStatus[]>(statuses);
+  const [draftStatuses, setDraftStatuses] = useState(statuses);
   const activeCount = statuses.length;
   const hasAnchorElement = anchorElement !== null;
 
@@ -548,7 +561,11 @@ function AdvancedStatusFilter({
  *
  * @param root0 - Search state, active filter values, and update callbacks.
  *
+ * @param root0.count - Localized result count text, when available.
+ *
  * @param root0.filter - Selected quick-filter tab, if one matches the state.
+ *
+ * @param root0.isCountPending - Whether the initial result count is loading.
  *
  * @param root0.isSearching - Whether to show progress in the search input.
  *
@@ -566,7 +583,9 @@ function AdvancedStatusFilter({
  *
  */
 export function EnvelopeListToolbar({
+  count,
   filter,
+  isCountPending = false,
   isSearching,
   onApplyStatusFilters,
   onFilter,
@@ -578,13 +597,20 @@ export function EnvelopeListToolbar({
   const searchLabel = t("envelopes:envelope.list.search");
 
   return (
-    <>
-      <div className="list-toolbar">
-        <EnvelopeFilterGroup filter={filter} onFilter={onFilter} />
-        <div className="list-actions">
+    <div className="envelope-list-controls">
+      <ListingToolbar
+        controls={
+          <AdvancedStatusFilter
+            onApplyStatusFilters={onApplyStatusFilters}
+            statuses={statuses}
+          />
+        }
+        count={count}
+        isCountPending={isCountPending}
+        leading={<EnvelopeFilterGroup filter={filter} onFilter={onFilter} />}
+        search={
           <SearchInput
             aria-describedby="envelope-search-description"
-            className="list-search"
             clearLabel={t("envelopes:envelope.list.clearSearch")}
             id="envelope-list-search"
             isPending={isSearching}
@@ -595,12 +621,8 @@ export function EnvelopeListToolbar({
             placeholder={searchLabel}
             value={search}
           />
-          <AdvancedStatusFilter
-            onApplyStatusFilters={onApplyStatusFilters}
-            statuses={statuses}
-          />
-        </div>
-      </div>
+        }
+      />
       <p className="sr-only" id="envelope-search-description">
         {t("envelopes:envelope.list.searchDescription")}
       </p>
@@ -608,6 +630,6 @@ export function EnvelopeListToolbar({
         onApplyStatusFilters={onApplyStatusFilters}
         statuses={statuses}
       />
-    </>
+    </div>
   );
 }

@@ -4,12 +4,14 @@ import {
   ESLintUtils,
 } from "@typescript-eslint/utils";
 
+import { getDocumentationDeclarationName } from "@/utils/documentation-declaration-name.js";
 import {
   hasBlockTag,
   hasMeaningfulSummary,
   hasPlaceholderDocumentation,
   hasTagDescription,
   isMetadataOnlyDocumentation,
+  isRepetitiveDocumentationSummary,
 } from "@/utils/documentation-text.js";
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
@@ -270,7 +272,8 @@ type DocumentationMessageId =
   | "missingDocumentation"
   | "missingRemarks"
   | "missingRemarksDescription"
-  | "placeholder";
+  | "placeholder"
+  | "repetitive";
 
 /**
  * ESLint context specialized for documentation diagnostics.
@@ -313,16 +316,25 @@ function inspectDeclarationSummary(
     return true;
   }
 
-  if (hasSummary) {
+  if (!hasSummary) {
+    const isMetadataOnly = isMetadataOnlyDocumentation(commentText);
+
+    context.report({
+      node,
+      messageId: isMetadataOnly ? "metadataOnly" : "missingDescription",
+    });
+
     return false;
   }
 
-  const isMetadataOnly = isMetadataOnlyDocumentation(commentText);
+  const declarationName = getDocumentationDeclarationName(node);
+  const isRepetitive =
+    declarationName !== null &&
+    isRepetitiveDocumentationSummary(commentText, declarationName);
 
-  context.report({
-    node,
-    messageId: isMetadataOnly ? "metadataOnly" : "missingDescription",
-  });
+  if (isRepetitive) {
+    context.report({ node, messageId: "repetitive" });
+  }
 
   return false;
 }
@@ -442,6 +454,8 @@ export const documentationRemarksRule = createRule({
         "Explain relevant behavior or constraints in the @remarks block.",
       placeholder:
         "Replace placeholder documentation with an accurate explanation.",
+      repetitive:
+        "Explain the declaration's responsibility or behavior instead of repeating its name.",
     },
   },
   create(context) {

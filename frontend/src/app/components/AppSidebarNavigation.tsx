@@ -1,17 +1,8 @@
-import { Button, Icon, type IconName } from "@nex-ui/react";
+import { Icon, type IconName } from "@nex-ui/react";
 
 import { appSectionTranslationKeys } from "@/app/navigation-translation-keys.js";
-import { AppSections, type Section } from "@/app/navigation.js";
+import { AppSections, sectionPaths, type Section } from "@/app/navigation.js";
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
-
-/**
- * Translation key for actions that are not yet available.
- *
- * @remarks
- * Planned actions share this localized accessibility label.
- *
- */
-const unavailableTranslationKey = "navigation:unavailable";
 
 /**
  * Lists the primary navigation sections and icons.
@@ -43,6 +34,7 @@ const primaryNavigation: {
   { label: AppSections.Documents, icon: "file-text" },
   { label: AppSections.Templates, icon: "folder-open" },
   { label: AppSections.Contacts, icon: "users" },
+  { label: AppSections.Settings, icon: "settings" },
 ];
 
 /**
@@ -65,7 +57,7 @@ interface SidebarNavigationProps {
    * Currently selected section.
    *
    * @remarks
-   * The matching navigation button receives active styling.
+   * The matching navigation link receives active styling.
    *
    */
   readonly section: Section;
@@ -113,22 +105,32 @@ function MainNavigation({
           const hasPendingItems = pendingCount > 0;
           const shouldShowPendingCount = isEnvelopeSection && hasPendingItems;
           return (
-            <Button
+            <a
               aria-current={isActiveSection ? "page" : undefined}
               className={`nav-item ${isActiveSection ? "nav-item-active" : ""}`}
-              contentLayout="custom"
+              href={sectionPaths[label]}
               key={label}
-              onClick={() => {
+              onClick={(event) => {
+                const shouldUseBrowserNavigation =
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey;
+                if (shouldUseBrowserNavigation) {
+                  return;
+                }
+                event.preventDefault();
                 onNavigate(label);
               }}
-              variant="ghost"
             >
-              <Icon name={icon} size={17} strokeWidth={1.8} />
+              <Icon name={icon} size={18} strokeWidth={1.8} />
               <span>{t(appSectionTranslationKeys[label])}</span>
               {shouldShowPendingCount && (
                 <span className="nav-count">{pendingCount}</span>
               )}
-            </Button>
+            </a>
           );
         })}
       </nav>
@@ -137,109 +139,7 @@ function MainNavigation({
 }
 
 /**
- * Renders planned workflow actions in the sidebar.
- *
- * @remarks
- * The workflow and bulk-send destinations remain disabled until their
- * contracted behavior is implemented.
- *
- * @returns The workflow navigation group.
- *
- */
-function PlannedAutomationNavigation() {
-  const { t } = useNexSignVaultTranslation();
-  const workflowLabel = t("navigation:workflow");
-  const bulkSendLabel = t("navigation:bulkSend");
-  const unavailableLabel = t(unavailableTranslationKey);
-
-  return (
-    <>
-      <span className="nav-caption nav-caption-spaced">
-        {t("navigation:automation")}
-      </span>
-      <nav aria-label={t("navigation:automationNav")} className="primary-nav">
-        <Button
-          aria-label={`${workflowLabel} — ${unavailableLabel}`}
-          className="nav-item planned-item"
-          contentLayout="custom"
-          disabled
-          variant="ghost"
-        >
-          <Icon name="workflow" size={17} strokeWidth={1.8} />
-          <span>{workflowLabel}</span>
-          <span className="planned-label">{t("navigation:comingSoon")}</span>
-        </Button>
-        <Button
-          aria-label={`${bulkSendLabel} — ${unavailableLabel}`}
-          className="nav-item planned-item"
-          contentLayout="custom"
-          disabled
-          variant="ghost"
-        >
-          <Icon name="mail" size={17} strokeWidth={1.8} />
-          <span>{bulkSendLabel}</span>
-        </Button>
-      </nav>
-    </>
-  );
-}
-
-/**
- * Renders the planned settings action in the sidebar.
- *
- * @remarks
- * The settings destination remains disabled until its contracted workflows
- * are implemented.
- *
- * @returns The settings navigation group.
- *
- */
-function PlannedManagementNavigation() {
-  const { t } = useNexSignVaultTranslation();
-  const settingsLabel = t("navigation:settings");
-  const unavailableLabel = t(unavailableTranslationKey);
-
-  return (
-    <>
-      <span className="nav-caption nav-caption-spaced">
-        {t("navigation:manage")}
-      </span>
-      <nav aria-label={t("navigation:settingsNav")} className="primary-nav">
-        <Button
-          aria-label={`${settingsLabel} — ${unavailableLabel}`}
-          className="nav-item planned-item"
-          contentLayout="custom"
-          disabled
-          variant="ghost"
-        >
-          <Icon name="settings" size={17} strokeWidth={1.8} />
-          <span>{settingsLabel}</span>
-        </Button>
-      </nav>
-    </>
-  );
-}
-
-/**
- * Renders the sidebar's planned navigation groups.
- *
- * @remarks
- * Planned destinations remain explicitly disabled until implemented.
- *
- * @returns The planned workflow and settings groups.
- *
- */
-function PlannedNavigation() {
-  return (
-    <>
-      <PlannedAutomationNavigation />
-      <PlannedManagementNavigation />
-    </>
-  );
-}
-
-/**
- * Renders primary and planned sidebar navigation.
+ * Renders the implemented sidebar navigation.
  *
  * @remarks
  * The supplied callbacks are passed to the corresponding navigation groups.
@@ -257,7 +157,6 @@ export function AppSidebarNavigation(props: SidebarNavigationProps) {
         pendingCount={props.pendingCount}
         section={props.section}
       />
-      <PlannedNavigation />
     </div>
   );
 }

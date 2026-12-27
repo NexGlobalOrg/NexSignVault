@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import type { Contact } from "@nexsignvault/validation/contacts";
 
+import { usePendingAction } from "@/shared/hooks/use-pending-action.js";
+
 /**
  * Keeps the single active contact editor and its values across list changes.
  *
@@ -13,9 +15,11 @@ import type { Contact } from "@nexsignvault/validation/contacts";
  */
 export function useContactEdit() {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingItem, setEditingItem] = useState<Contact | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const action = usePendingAction();
 
   /**
    * Selects a contact and initializes its editable fields.
@@ -30,12 +34,14 @@ export function useContactEdit() {
    */
   function startEditing(item: Contact): void {
     setEditingId(item.id);
+    setEditingItem(item);
     setName(item.name);
     setEmail(item.email);
     setCompany(item.company);
   }
   return {
     editingId,
+    editingItem,
     setEditingId,
     name,
     setName,
@@ -44,6 +50,7 @@ export function useContactEdit() {
     company,
     setCompany,
     startEditing,
+    action,
   };
 }
 

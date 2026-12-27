@@ -1,9 +1,25 @@
 # Quality gates
 
+Every change type follows the
+[mandatory implementation workflow](./IMPLEMENTATION_WORKFLOW.md). The sections
+below define the repository-specific commands that implement its mandatory
+validation steps.
+
 `frontend/` is the only pnpm workspace. Run pnpm commands from that directory;
 the root `Makefile` provides repository-level delegates and
 `make repository-check` validates root-only instruction and tooling changes.
-`pnpm quality` is the canonical frontend quality pipeline. It runs suppression
+
+## Canonical commands
+
+- `pnpm lint` — governance, custom plugin build, workspace dependency build, full zero-warning ESLint, and Stylelint.
+- `pnpm lint:affected` — graph-backed affected lint via `scripts/affected-validation.mjs lint`.
+- `pnpm test` — workspace and web unit tests.
+- `pnpm test:affected` — affected unit tests via `scripts/affected-validation.mjs test`.
+- `pnpm typecheck` — workspace dependency build and recursive TypeScript checking.
+- `pnpm quality` — comprehensive frontend quality pipeline below; mandatory before closure, merge, or release.
+- `pnpm quality:affected` — affected lint, typecheck, tests, and architecture via `scripts/affected-validation.mjs quality`.
+
+`pnpm validate:affected` and the `*:incremental` scripts remain compatibility helpers and reuse the same validation cache and affected script. `pnpm quality` is the canonical frontend quality pipeline. It runs suppression
 scanner tests, zero-validation-suppression checks, source documentation,
 AGENTS and skill-system validation, zero-warning ESLint, formatting,
 TypeScript, style and dependency architecture checks, duplicate-code and
@@ -34,10 +50,12 @@ test configuration.
 
 `pnpm lint` begins with `pnpm lint:governance`, which validates frontend
 implementation records and their `[Unreleased]` changelog links.
-`pnpm implementation:validate -- --staged` reads the Git index for frontend
-changes in the root pre-commit hook. `commit-msg` always runs Commitlint and
-verifies the implementation trailer only when the commit changes frontend
-paths. Pre-push retains the existing quality check; outgoing range validation
+`pnpm implementation:validate -- --staged` reads the Git index in the root
+pre-commit hook for every commit; that hook also runs `pnpm lint:affected` and
+`pnpm test:affected` when frontend files are staged. Pre-push and CI run
+comprehensive `pnpm quality`. `commit-msg` always runs Commitlint and
+verifies the implementation trailer and staged record update for every commit;
+use `pnpm implementation:validate` or `--staged` for the exact snapshot. Pre-push retains the existing quality check; outgoing range validation
 requires frontend records only for commits that modify `frontend/`.
 GitHub Actions fetches full history,
 validates the incoming range in the `quality` job, and then runs
@@ -57,8 +75,12 @@ tokens, and theme-specific selectors/media queries, alongside the source and
 declaration-documentation rules.
 `pnpm docs:check`
 also validates the registered `AGENTS.md` boundaries, instruction placement,
-local documentation and skill references, and the skill catalog, activation
+local documentation and skill references, the skill catalog, activation
 matrix, metadata, required workflow sections, and 200-physical-line limit.
+`pnpm design:check` validates that the canonical UX design governance documents
+keep the design quality requirements, the acceptable and unacceptable
+composition examples, the existing-pattern inspection step, and the visual
+self-review boundary; it does not certify rendered visual quality.
 The [instruction-governance policy](AGENT_INSTRUCTION_GOVERNANCE.md) documents
 the registry and inheritance model. The pre-commit and pre-push hooks and the
 CI quality workflow run `docs:check`; those hooks also run the broader
@@ -100,3 +122,20 @@ imports instead.
 No mandatory check may use optional execution, `continue-on-error`, command
 fallbacks, or an ignore mechanism designed to hide findings. See
 [ZERO_VALIDATION_SUPPRESSION.md](./ZERO_VALIDATION_SUPPRESSION.md).
+
+## Affected-module validation
+
+Use `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` (optionally `pnpm quality:affected -- --base <ref>`) during frontend development. `pnpm validate:affected` is a compatibility alias for the quality mode. The command resolves a base (`--base`, `origin/main`, `main`, or `HEAD`) and unions committed branch changes, staged changes, unstaged changes, and untracked files. Changed paths map to workspace packages through package manifests, expanding to all transitive workspace dependents. Root `contracts/` paths map to `@nexsignvault/contracts`; frontend paths outside the packages map to the web application.
+
+The targeted command runs:
+
+- ESLint on the affected package directories (web `src`/`scripts`/`tests` when present).
+- Incremental Stylelint validation when CSS files changed.
+- Incremental workspace TypeScript checking (`pnpm typecheck`), including workspace dependency builds.
+- Full unit tests for directly affected workspace packages and all transitive packages.
+- Full web unit tests when a shared package change affects web consumers; otherwise Vitest `related` tests for changed web source files plus directly changed test files.
+- The full dependency-cruiser architecture check (`pnpm lint:architecture`).
+
+The command falls back to comprehensive `pnpm quality` when changes touch ESLint/custom-rule configuration, shared TypeScript config, package manifests, lockfiles, dependency versions, validation/tooling scripts, hooks/CI, governance or documentation ownership paths, or unmapped paths; it also falls back when Git or workspace graph inspection fails. When an affected module cannot be determined reliably, comprehensive validation runs instead of skipping checks.
+
+Limitations: workspace graph expansion is reliable for declared package dependencies but cannot see dynamic imports, external package internals, generated code, or every semantic public API effect. `vitest related` cannot see tests without a static module edge. The affected command is for development feedback only; comprehensive `pnpm quality` remains mandatory before final implementation closure, merge, or release.

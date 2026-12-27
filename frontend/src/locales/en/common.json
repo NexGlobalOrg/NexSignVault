@@ -4,11 +4,11 @@
     "close": "Close",
     "retry": "Try again"
   },
-  "unavailable": "Unavailable",
   "language": {
     "label": "Language",
     "portugueseBrazil": "Português (Brasil)",
-    "english": "English"
+    "english": "English",
+    "updating": "Updating language"
   },
   "theme": {
     "label": "Theme preference",
@@ -29,41 +29,65 @@
     "retryingEnvelopeQuery": "Retrying envelope request…",
     "searchingEnvelopes": "Searching envelopes…",
     "waitingForConnection": "Waiting for a connection…",
+    "notFoundTitle": "Page not found",
+    "notFoundDetail": "This page does not exist or is not available.",
+    "goToDashboard": "Go to dashboard",
     "starting": "Preparing NexSignVault…",
-    "startupError": "NexSignVault could not start. Check the application configuration."
+    "startupError": "NexSignVault could not start. Please try again.",
+    "searching": "Searching…",
+    "startupStages": {
+      "preferences": "Loading preferences…",
+      "configuration": "Validating configuration…",
+      "translations": "Loading translations…",
+      "infrastructure": "Preparing workspace services…",
+      "session": "Restoring your session…",
+      "workspace": "Loading workspace context…"
+    },
+    "loadingPage": "Loading page…"
   },
   "footer": {
     "brand": "NexSignVault"
   },
   "toast": {
     "close": "Close notification",
-    "markedRead": "Everything marked as read.",
-    "createWorkspace": "Workspace creation is planned for a future step.",
-    "profilePreferences": "Account preferences are planned for a future step.",
     "createDraftSuccess": "Draft created. You can continue editing it later.",
-    "workflow": "Workflow builder is planned for a future step.",
-    "bulkSend": "Bulk sending is planned for a future step.",
-    "settings": "Workspace settings are planned for a future step.",
     "languageChangeFailed": "The language could not be changed."
   },
   "workspace": {
     "current": "Current workspace",
-    "spaces": "YOUR WORKSPACES",
-    "create": "Create new workspace",
+    "spaces": "Your workspaces",
     "scope": "Active workspace scope",
     "loading": "Loading workspace"
   },
   "profile": {
-    "myProfile": "My profile",
-    "help": "Help center",
-    "signOut": "End session",
     "loading": "Loading profile",
     "loadError": "Profile could not be loaded",
     "loadErrorDetail": "Check your connection and try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "retrying": "Retrying session"
   },
   "time": {
     "now": "Now",
     "today": "Today"
+  },
+  "fileSize": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB"
+  },
+  "fileTypes": {
+    "file": "File",
+    "pdf": "PDF"
+  },
+  "pagination": {
+    "currentPage": "Page {{page}} of {{total}}",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "nextPage": "Next page",
+    "page": "Page {{page}}",
+    "pageSize": "Items per page",
+    "previousPage": "Previous page",
+    "range": "Showing {{from}}–{{to}} of {{total}}"
   }
 }

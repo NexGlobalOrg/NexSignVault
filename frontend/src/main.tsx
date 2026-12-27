@@ -1,36 +1,16 @@
-import { applyInitialTheme, ThemeProvider } from "@nex-ui/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionProvider, ThemeProvider } from "@nex-ui/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createElement, StrictMode } from "react";
 import reactDom from "react-dom/client";
 
 import app from "@/App";
-import { StartupSkeleton } from "@/app/components/StartupSkeleton.js";
-import { apiModes } from "@/config/app-config-schema.js";
-import { getAppConfig } from "@/config/app-config.js";
-import { i18nReady, startupMessages } from "@/i18n.js";
+import { ApplicationStartup } from "@/app/components/ApplicationStartup.js";
+import { appDependencies } from "@/app/composition/app-dependencies.js";
+import { createApplicationInitialization } from "@/app/initialization/application-initialization.js";
+import { createApplicationQueryClient } from "@/app/query/application-query-client.js";
 import { nexSignVaultTheme } from "@/theme/nexsignvault-theme.js";
 
 import type { Root } from "react-dom/client";
-
-import "@/styles.css";
-
-/**
- * Configures the application-wide cache for API server state.
- *
- * @remarks
- * Failed requests are retried once; successful results remain fresh briefly.
- *
- */
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      staleTime: 30_000,
-    },
-  },
-});
-
-applyInitialTheme({ defaultMode: "system", theme: nexSignVaultTheme });
 
 /**
  * Locates the DOM element used to mount the application.
@@ -46,40 +26,30 @@ applyInitialTheme({ defaultMode: "system", theme: nexSignVaultTheme });
 function getRootElement(): HTMLElement {
   const rootElement = document.getElementById("root");
   const isRootElementMissing = rootElement === null;
-
   if (isRootElementMissing) {
     throw new Error("The application root element is missing.");
   }
-
   return rootElement;
 }
 
 /**
- * Completes initialization and mounts the React application.
+ * Renders the provider tree and observable startup container.
  *
  * @remarks
- * The independent mock backend starts only in development or demo builds.
- * Initialization, worker, and mounting errors can reject.
+ * Composition creates the query client and initialization coordinator once,
+ * then mounts the observable startup container inside the required providers.
  *
- * @param reactRoot - Existing root showing the startup status.
+ * @param reactRoot - React root that owns the application.
  *
- * @returns A promise that resolves after rendering is requested.
+ * @returns Nothing; schedules the initial render and starts observation.
  *
  */
-async function initializeApplication(reactRoot: Root): Promise<void> {
-  await i18nReady;
-  const config = getAppConfig();
-  const isMockApiMode = config.apiMode === apiModes.mock;
-  const canStartMockBackend =
-    import.meta.env.DEV || import.meta.env.MODE === "demo";
-  const shouldStartMockBackend = isMockApiMode && canStartMockBackend;
-
-  if (shouldStartMockBackend) {
-    const { startMockBackend } =
-      await import("@nexsignvault/mock-backend/browser");
-    await startMockBackend(config.mockLatency);
-  }
-
+function renderApplicationRoot(reactRoot: Root): void {
+  const queryClient = createApplicationQueryClient();
+  const coordinator = createApplicationInitialization({
+    getCurrentSession: appDependencies.getCurrentSession,
+    queryClient,
+  });
   reactRoot.render(
     createElement(
       StrictMode,
@@ -88,9 +58,16 @@ async function initializeApplication(reactRoot: Root): Promise<void> {
         ThemeProvider,
         { defaultMode: "system", theme: nexSignVaultTheme },
         createElement(
-          QueryClientProvider,
-          { client: queryClient },
-          createElement(app),
+          MotionProvider,
+          null,
+          createElement(
+            QueryClientProvider,
+            { client: queryClient },
+            createElement(ApplicationStartup, {
+              coordinator,
+              renderApplication: () => createElement(app),
+            }),
+          ),
         ),
       ),
     ),
@@ -98,43 +75,18 @@ async function initializeApplication(reactRoot: Root): Promise<void> {
 }
 
 /**
- * Displays localized startup feedback and initializes the application.
+ * Starts the application root and connects it to the real initialization plan.
  *
  * @remarks
- * A failed initialization unmounts the loading view before error reporting.
+ * The root element lookup runs before rendering so a missing mount point
+ * fails the bootstrap explicitly.
  *
- * @returns A promise that resolves after rendering is requested.
+ * @returns Nothing; creates the React root and schedules the initial render.
  *
  */
-async function bootstrap(): Promise<void> {
+function bootstrap(): void {
   const reactRoot = reactDom.createRoot(getRootElement());
-  reactRoot.render(
-    createElement(StartupSkeleton, {
-      label: startupMessages.starting,
-    }),
-  );
-  await initializeApplication(reactRoot).catch((error: unknown) => {
-    reactRoot.unmount();
-    throw error;
-  });
+  renderApplicationRoot(reactRoot);
 }
 
-/**
- * Reports a startup failure and replaces the root contents with an error.
- *
- * @remarks
- * Writes to the console and DOM; locating the root can itself throw.
- *
- * @param error - Failure caught from application startup.
- *
- * @returns No value; the failure is logged and announced in the root element.
- *
- */
-function showStartupError(error: unknown): void {
-  console.error("NexSignVault failed to start.", error);
-  const rootElement = getRootElement();
-  rootElement.textContent = startupMessages.startupError;
-  rootElement.setAttribute("role", "alert");
-}
-
-void bootstrap().catch(showStartupError);
+bootstrap();

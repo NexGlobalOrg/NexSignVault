@@ -4,6 +4,7 @@ import {
   templateSchema,
   type Template,
 } from "@nexsignvault/validation/templates";
+import { serializeUtcTimestamp } from "@nexsignvault/validation/time";
 
 import type { TemplateStore } from "@/templates/application/template-store.js";
 
@@ -196,7 +197,7 @@ export class DexieTemplateStore implements TemplateStore {
         const next = templateSchema.parse({
           ...record.template,
           ...changes,
-          updatedAt: new Date().toISOString(),
+          updatedAt: serializeUtcTimestamp(new Date()),
         });
         await this.database.templates.put({ ...record, template: next });
         return next;

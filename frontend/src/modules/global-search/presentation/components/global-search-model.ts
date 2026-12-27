@@ -337,6 +337,13 @@ interface GlobalSearchGroupInput<TPage> {
    */
   readonly language: NexSignVaultLanguage;
   /**
+   * Explicit IANA timezone used for absolute timestamps.
+   *
+   * @remarks Search result dates match the selected global preference.
+   *
+   */
+  readonly timeZone: string;
+  /**
    * Translation function for the result group headings and statuses.
    *
    * @remarks UI copy remains owned by the application locale resources.
@@ -360,9 +367,9 @@ interface GlobalSearchGroupInput<TPage> {
 export function createGlobalSearchGroups<TPage>(
   input: GlobalSearchGroupInput<TPage>,
 ): readonly CommandSearchGroup<GlobalSearchSelection<TPage>>[] {
-  const { envelopes, language, pages, t } = input;
+  const { envelopes, language, pages, t, timeZone } = input;
   const envelopeItems = envelopes.map((envelope) => {
-    const viewModel = mapEnvelopeListItem(envelope, language);
+    const viewModel = mapEnvelopeListItem(envelope, language, timeZone);
 
     return {
       id: `envelope-${envelope.id}`,

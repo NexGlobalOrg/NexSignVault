@@ -1,7 +1,15 @@
 import { ErrorCodes, type ErrorCode } from "@nexsignvault/contracts";
-import { workspaceIdSchema } from "@nexsignvault/validation/envelopes";
+import { serializeUtcTimestamp } from "@nexsignvault/validation/time";
+import { workspaceIdSchema } from "@nexsignvault/validation/workspace";
 
 import { createProblemResponse } from "@/envelopes/application/controllers/controller-response.js";
+import {
+  matchesCollectionSearch,
+  paginateCollectionItems,
+  sortCollectionItems,
+  type PaginatedItems,
+  type PaginatedListQuery,
+} from "@/shared/application/collection-query.js";
 
 /**
  * HTTP response returned by a workspace resource controller.
@@ -145,6 +153,183 @@ interface WorkspaceListOptions<Entity extends object> {
    *
    */
   readonly parseCollection: (items: Entity[]) => object;
+}
+
+/**
+ * Minimal identity contract required by paginated workspace resources.
+ *
+ * @remarks
+ * Shared pagination helpers sort ties by this identifier.
+ *
+ */
+interface IdentifiableWorkspaceEntity {
+  /**
+   * Workspace-local resource identifier.
+   *
+   * @remarks
+   * It breaks sort ties deterministically.
+   *
+   */
+  id: string;
+}
+
+/**
+ * Normalized query fields with an optional status filter.
+ *
+ * @remarks
+ * Feature endpoints may omit the status filter to list every status.
+ *
+ */
+interface StatusFilteredListQuery extends PaginatedListQuery {
+  /**
+   * Optional status filter accepted by the feature endpoint.
+   *
+   * @remarks
+   * Absent or sentinel values disable status filtering.
+   *
+   */
+  readonly status?: string | undefined;
+}
+
+/**
+ * Configuration for a paginated workspace-scoped collection query.
+ *
+ * @remarks
+ * Feature controllers validate their own query schema, filters, sort selector,
+ * and response schema while the shared operation owns search, ordering,
+ * pagination, workspace checks, and response transport metadata.
+ *
+ * @typeParam Entity - Validated resource returned by the owning feature.
+ *
+ * @typeParam Query - Normalized query shape accepted by the feature endpoint.
+ *
+ */
+interface WorkspacePaginatedListOptions<
+  Entity extends IdentifiableWorkspaceEntity,
+  Query extends StatusFilteredListQuery,
+> {
+  /**
+   * Persistence used to load every workspace record before querying.
+   *
+   * @remarks
+   * The store enforces tenant isolation.
+   *
+   */
+  readonly store: Pick<WorkspaceResourceStore<Entity>, "list">;
+  /**
+   * Validates untrusted request query values.
+   *
+   * @remarks
+   * Null rejects the request with a validation problem response.
+   *
+   */
+  readonly parseQuery: (input: unknown) => Query | null;
+  /**
+   * Provides searchable fields for normalized matching.
+   *
+   * @remarks
+   * Matching ignores case and accents.
+   *
+   */
+  readonly getSearchText: (entity: Entity) => string;
+  /**
+   * Returns the contract status filter value for a resource.
+   *
+   * @remarks
+   * It is compared with the normalized query status.
+   *
+   */
+  readonly getStatus: (entity: Entity) => string;
+  /**
+   * Status sentinel meaning no status filter is active.
+   *
+   * @remarks
+   * It matches the collection endpoint query contract.
+   *
+   */
+  readonly unfilteredStatus: string;
+  /**
+   * Selects the primary sortable value for the query's sort field.
+   *
+   * @remarks
+   * The feature maps its sort field to a resource value.
+   *
+   */
+  readonly getSortValue: (entity: Entity, query: Query) => string | number;
+  /**
+   * Validates and shapes the paginated collection response.
+   *
+   * @remarks
+   * The response is checked before it leaves the controller.
+   *
+   */
+  readonly parseCollection: (collection: PaginatedItems<Entity>) => object;
+}
+
+/**
+ * Creates a validated, paginated workspace collection operation.
+ *
+ * @remarks
+ * Query validation, status/search filtering, deterministic sorting, page
+ * slicing, workspace access checks and response validation run in one shared
+ * flow for every paginated mock resource.
+ *
+ * @typeParam Entity - Validated resource returned by the owning feature.
+ *
+ * @typeParam Query - Normalized query shape accepted by the feature endpoint.
+ *
+ * @param options - Persistence, query, filtering, sorting, and validation hooks.
+ *
+ * @returns An operation producing a validated paginated collection response.
+ *
+ */
+export function createWorkspacePaginatedListOperation<
+  Entity extends IdentifiableWorkspaceEntity,
+  Query extends StatusFilteredListQuery,
+>(options: WorkspacePaginatedListOptions<Entity, Query>) {
+  return async (
+    workspaceId: string | null,
+    input: unknown,
+  ): Promise<WorkspaceResourceResponse> => {
+    const resolvedWorkspace = resolveWorkspaceId(workspaceId);
+    const isWorkspaceUnavailable = resolvedWorkspace === null;
+    if (isWorkspaceUnavailable)
+      return createProblemResponse(ErrorCodes.WorkspaceAccessDenied);
+    const query = options.parseQuery(input);
+    const isQueryInvalid = query === null;
+    if (isQueryInvalid) {
+      return createProblemResponse(ErrorCodes.ValidationFailed);
+    }
+    const records = await options.store.list(resolvedWorkspace);
+    const matchingRecords = records.filter((record) => {
+      const matchesSearch = matchesCollectionSearch(
+        options.getSearchText(record),
+        query.search,
+      );
+      const selectedStatus = query.status;
+      const shouldFilterStatus =
+        selectedStatus !== undefined &&
+        selectedStatus !== options.unfilteredStatus;
+      const matchesStatus =
+        !shouldFilterStatus || options.getStatus(record) === selectedStatus;
+      return matchesSearch && matchesStatus;
+    });
+    const sortedRecords = sortCollectionItems(matchingRecords, {
+      getItemId: (record) => record.id,
+      getSortValue: (record) => options.getSortValue(record, query),
+      sortOrder: query.sortOrder,
+    });
+    const collection = paginateCollectionItems(
+      sortedRecords,
+      query.page,
+      query.pageSize,
+    );
+    return {
+      status: 200,
+      contentType: "application/json",
+      body: options.parseCollection(collection),
+    };
+  };
 }
 
 /**
@@ -331,7 +516,7 @@ export function createWorkspaceCreateOperation<Input, Entity extends object>(
     const isRequestBodyInvalid = input === null;
     if (isRequestBodyInvalid)
       return createProblemResponse(ErrorCodes.ValidationFailed);
-    const timestamp = options.clock().toISOString();
+    const timestamp = serializeUtcTimestamp(options.clock());
     const entity = options.buildEntity(input, options.createId(), timestamp);
     await options.store.create(resolvedWorkspace, entity);
     return {
@@ -416,7 +601,7 @@ export function createWorkspaceDuplicateOperation<Entity extends object>(
     const wasSourceNotFound = source === null;
     if (wasSourceNotFound)
       return createProblemResponse(options.notFoundErrorCode);
-    const timestamp = options.clock().toISOString();
+    const timestamp = serializeUtcTimestamp(options.clock());
     const copy = options.buildCopy(source, options.createId(), timestamp);
     await options.store.create(resolvedWorkspace, copy);
     return {

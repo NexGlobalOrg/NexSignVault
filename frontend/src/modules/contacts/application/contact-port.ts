@@ -1,6 +1,7 @@
 import type {
   Contact,
   ContactCollection,
+  ListContactsQuery,
 } from "@nexsignvault/validation/contacts";
 
 import type { ApiFailure } from "@/shared/errors/api-failure.js";
@@ -39,23 +40,21 @@ export class ContactRequestError extends Error {
  */
 export interface ContactPort {
   /**
-   * Lists contacts matching the workspace query.
+   * Lists contacts matching the standardized paginated workspace query.
    *
    * @remarks
-   * The adapter enforces workspace scope and returns validated API records.
+   * The adapter enforces workspace scope and returns validated paginated API
+   * records; search, status filtering, sorting and pagination are server-owned.
    *
-   * @param search - Text query applied by the server.
-   *
-   * @param status - Contract status filter or `all`.
+   * @param query - Normalized search, filter, sort and pagination parameters.
    *
    * @param signal - Request cancellation signal.
    *
-   * @returns The matching contact collection.
+   * @returns The validated paginated contact collection.
    *
    */
   readonly list: (
-    search: string,
-    status: string,
+    query: ListContactsQuery,
     signal: AbortSignal,
   ) => Promise<ContactCollection>;
   /**

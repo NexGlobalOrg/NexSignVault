@@ -34,6 +34,14 @@
     "./errors": {
       "types": "./src/generated/error-codes.generated.ts",
       "import": "./dist/generated/error-codes.generated.js"
+    },
+    "./pagination": {
+      "types": "./src/pagination/index.ts",
+      "import": "./dist/pagination/index.js"
+    },
+    "./workspace-constraints": {
+      "types": "./src/workspace/workspace-constraints.ts",
+      "import": "./dist/workspace/workspace-constraints.js"
     }
   },
   "scripts": {

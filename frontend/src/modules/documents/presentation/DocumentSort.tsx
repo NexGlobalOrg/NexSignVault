@@ -216,6 +216,7 @@ export function DocumentSort({
   const { t } = useNexSignVaultTranslation();
   return (
     <Select
+      className="listing-toolbar-control"
       label={t("secondary:documents.sortBy")}
       onValueChange={(nextValue) => {
         const hasSelectedOrder = nextValue !== "";

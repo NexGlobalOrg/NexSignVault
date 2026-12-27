@@ -8,7 +8,6 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  DashboardActionStrip,
   DashboardHeading,
   DashboardMetrics,
 } from "@/modules/dashboard/presentation/components/DashboardIntro.js";
@@ -33,6 +32,55 @@ const METRICS_REGION_LABEL = "dashboard:metricsLabel";
  *
  */
 const METRIC_CARD_COUNT = 3;
+/**
+ * Local hours selected for greeting period assertions.
+ *
+ * @remarks
+ * Values represent morning, afternoon and evening periods.
+ *
+ */
+const MORNING_HOUR = 8;
+/**
+ * Afternoon hour used by greeting assertions.
+ *
+ * @remarks
+ * It is after noon but before the evening boundary.
+ *
+ */
+const AFTERNOON_HOUR = 14;
+/**
+ * Evening hour used by greeting assertions.
+ *
+ * @remarks
+ * It is after the evening boundary.
+ *
+ */
+const EVENING_HOUR = 20;
+/**
+ * Year used by the fake clock.
+ *
+ * @remarks
+ * A fixed date keeps greeting expectations deterministic.
+ *
+ */
+const TEST_YEAR = 2026;
+/**
+ * Zero-based month index for December.
+ *
+ * @remarks
+ * Date months are zero-based.
+ *
+ */
+const TEST_MONTH = 11;
+/**
+ * Day used by the fake clock.
+ *
+ * @remarks
+ * The specific day does not affect greeting selection.
+ *
+ */
+const TEST_DAY = 26;
+
 vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
   useNexSignVaultTranslation: () => ({
     language: "en",
@@ -40,7 +88,10 @@ vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
   }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("DashboardHeading", () => {
   it("shows the localized greeting and requests envelope creation", () => {
@@ -71,6 +122,7 @@ it("formats validated metric counts with the expected padding", () => {
       completedCount={4}
       draftCount={0}
       hasData
+      isFetching={false}
       isLoading={false}
       onFilter={onFilter}
       pendingCount={12}
@@ -94,6 +146,7 @@ it("selects the corresponding server filter when each metric is activated", () =
       completedCount={4}
       draftCount={0}
       hasData
+      isFetching={false}
       isLoading={false}
       onFilter={onFilter}
       pendingCount={12}
@@ -134,6 +187,7 @@ it("distinguishes unavailable, initial loading, and cached metric values", () =>
       completedCount={0}
       draftCount={0}
       hasData={false}
+      isFetching={false}
       isLoading={false}
       onFilter={onFilter}
       pendingCount={0}
@@ -147,6 +201,7 @@ it("distinguishes unavailable, initial loading, and cached metric values", () =>
       completedCount={0}
       draftCount={0}
       hasData={false}
+      isFetching={false}
       isLoading
       onFilter={onFilter}
       pendingCount={0}
@@ -163,6 +218,7 @@ it("distinguishes unavailable, initial loading, and cached metric values", () =>
       completedCount={4}
       draftCount={0}
       hasData
+      isFetching
       isLoading
       onFilter={onFilter}
       pendingCount={12}
@@ -174,14 +230,33 @@ it("distinguishes unavailable, initial loading, and cached metric values", () =>
   expect(screen.queryByText("—")).not.toBeInTheDocument();
 });
 
-it("requests envelope creation from the dashboard action strip", () => {
-  const onNew = vi.fn();
-
-  render(<DashboardActionStrip onNew={onNew} />);
-
-  fireEvent.click(
-    screen.getByRole("button", { name: /dashboard:createEnvelope/ }),
-  );
-
-  expect(onNew).toHaveBeenCalledOnce();
-});
+it.each([
+  [
+    MORNING_HOUR,
+    "dashboard:greetingMorning",
+    "dashboard:greetingMorningGeneric",
+  ],
+  [
+    AFTERNOON_HOUR,
+    "dashboard:greetingAfternoon",
+    "dashboard:greetingAfternoonGeneric",
+  ],
+  [
+    EVENING_HOUR,
+    "dashboard:greetingEvening",
+    "dashboard:greetingEveningGeneric",
+  ],
+])(
+  "selects the %s-hour greeting with and without a session name",
+  (hour, namedKey, genericKey) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(TEST_YEAR, TEST_MONTH, TEST_DAY, hour, 0, 0));
+    const { unmount } = render(
+      <DashboardHeading firstName="Alex" onNew={vi.fn()} />,
+    );
+    expect(screen.getByRole("heading", { name: namedKey })).toBeTruthy();
+    unmount();
+    render(<DashboardHeading onNew={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: genericKey })).toBeTruthy();
+  },
+);

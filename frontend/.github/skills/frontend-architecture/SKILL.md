@@ -42,12 +42,26 @@ behavior across presentation, application, domain, and adapter layers.
    preserve 44px interactive targets where practical, and wrap or stack content
    rather than compressing primary actions or supporting text. Manually inspect
    responsive previews; automated testing remains unit-only.
-   Follow `docs/engineering/ASYNC_FEEDBACK.md` for query and mutation
-   lifecycles, including cancellation and cached-data preservation.
+   Render absolute timestamps only through shared locale + IANA timezone
+   formatting helpers, preserve date-only values, and use UTC RFC 3339 `Z` on
+   wire boundaries; follow
+   [UTC and timezone policy](../../../docs/engineering/UTC_AND_TIMEZONE.md).
+   Follow the mandatory loading-state standard in
+   `docs/engineering/ASYNC_FEEDBACK.md` for every asynchronous read and
+   mutation: actual pending-state skeletons/buttons/busy regions, preserved
+   filters/search/sort/pagination and cached rows during revalidation,
+   duplicate-submission prevention, distinct loading/success/empty/error
+   states, Nex UI feedback components, and no timer-fabricated delays.
    Keep feature-specific composition in the frontend. Use neutral tokens for
    ordinary content, primary/accent for brand and selection, and status tokens
    only for real states; Stylelint rejects literals, unknown package tokens,
    and app-specific theme-mode CSS.
+   Never edit persisted business entities directly inside listing rows, cards,
+   or other read-only presentation containers. Open a dedicated Dialog for a
+   short, focused edit or a dedicated page for complex or extensive forms;
+   populate current entity data, provide explicit Save and Cancel actions,
+   prevent accidental loss of unsaved changes, show validation and pending
+   feedback inside the editor, and refresh affected content after success.
    Every new asynchronous content component requires a contextual Nex UI
    skeleton unless a different representation is explicitly justified. Define
    initial loading, refresh, success, empty and error states for every page;
@@ -58,6 +72,11 @@ behavior across presentation, application, domain, and adapter layers.
    or dependency relationships change. Register a new module boundary only
    when it has a distinct domain/application responsibility, following
    `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md`.
+8. Treat the browser URL as navigation authority. Preserve the requested path,
+   query and fragment through startup and pending session/workspace resolution;
+   never let a splash decide navigation. Support history and direct links,
+   show an explicit state for invalid routes, keep sensitive state out of URLs,
+   and test routing regressions without backend-specific UI behavior.
 
 ## Validation and remediation
 

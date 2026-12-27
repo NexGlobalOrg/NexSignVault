@@ -1,158 +1,123 @@
-import { useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useState } from "react";
 
 import type { Template } from "@nexsignvault/validation/templates";
 
-import type { TemplatePort } from "@/modules/templates/application/template-port.js";
-import { useScopedCollectionQuery } from "@/shared/hooks/use-scoped-collection-query.js";
+import {
+  templateQueryKeys,
+  type TemplateListQuery,
+  type TemplatePort,
+} from "@/modules/templates/application/index.js";
+import { revalidateQueryKeys } from "@/shared/query/revalidate-query-keys.js";
 
 /**
  * Inputs required to load and mutate the active template collection.
  *
  * @remarks
- * Search, status, and workspace changes each trigger an abortable list request.
+ * Search, status, and workspace changes each produce a new query key.
  *
  */
 interface UseTemplateCollectionProps {
   /**
    * Application port for template operations.
    *
-   * @remarks It keeps presentation independent of concrete transport adapters.
+   * @remarks
+   * The presentation layer invokes template requests only through this port.
    *
    */
   readonly templates: TemplatePort;
   /**
    * Current user-entered search expression.
    *
-   * @remarks Changes cancel and replace the active collection query.
+   * @remarks
+   * Search text becomes part of the collection query key.
    *
    */
   readonly search: string;
   /**
-   * Current lifecycle filter value.
+   * Current lifecycle filter value including the all sentinel.
    *
-   * @remarks The port translates the value into the HTTP query contract.
+   * @remarks
+   * The selected filter becomes part of the collection query key.
    *
    */
   readonly status: string;
   /**
    * Identifier of the active workspace.
    *
-   * @remarks It prevents stale workspace requests from updating the view.
+   * @remarks
+   * Workspace changes select a separate cached collection scope.
    *
    */
   readonly workspaceId: string;
 }
 
 /**
- * Collection state and mutations for the templates page.
+ * Coordinates a template mutation with centralized server-state revalidation.
  *
  * @remarks
- * Recoverable request failures are represented explicitly for the UI.
+ * Mutation failure is tracked separately from query/refetch failure. A failed
+ * refetch remains visible on the collection query and does not turn successful
+ * mutation completion into failure.
+ *
+ * @param workspaceId - Workspace whose template queries are revalidated.
+ *
+ * @returns Mutation runner and independent mutation-error state.
  *
  */
-interface TemplateCollectionState {
-  /**
-   * Current records matching the query.
-   *
-   * @remarks The array is replaced only after a successful list response.
-   *
-   */
-  readonly items: readonly Template[];
-  /**
-   * Whether the current collection request is pending.
-   *
-   * @remarks Initial and replacement requests use the same pending state.
-   *
-   */
-  readonly isPending: boolean;
-  /**
-   * Whether a successful collection response has been received.
-   *
-   * @remarks An empty response is also usable data during refresh.
-   *
-   */
-  readonly hasData: boolean;
-  /**
-   * Whether the latest collection request failed.
-   *
-   * @remarks Cancellation does not set this recoverable error state.
-   *
-   */
-  readonly hasError: boolean;
-  /**
-   * Reloads records and optionally observes a caller signal.
-   *
-   * @remarks An aborted request does not replace state or report an error.
-   *
-   */
-  readonly reload: (signal?: AbortSignal) => Promise<void>;
-  /**
-   * Runs a mutation and refreshes records on success.
-   *
-   * @remarks Failed mutations retain the collection and expose an error state.
-   *
-   */
-  readonly mutate: (
-    operation: (signal: AbortSignal) => Promise<Template>,
-  ) => Promise<boolean>;
-}
-
-/**
- * Runs template mutations and retains query-scoped failure feedback.
- *
- * @remarks
- * Successful mutations refresh the current filtered collection.
- *
- * @param reload - Refreshes the current query.
- *
- * @param reportError - Associates a failed mutation with its query.
- *
- * @returns A mutation runner that reports whether the operation succeeded.
- *
- */
-function useTemplateMutation(
-  reload: TemplateCollectionState["reload"],
-  reportError: () => void,
-) {
-  return useCallback(
-    async (operation: (signal: AbortSignal) => Promise<Template>) => {
+function useTemplateMutation(workspaceId: string) {
+  const queryClient = useQueryClient();
+  const [hasMutationError, setHasMutationError] = useState(false);
+  const mutate = useCallback(
+    async (
+      operation: (signal: AbortSignal) => Promise<Template>,
+    ): Promise<boolean> => {
+      setHasMutationError(false);
       try {
         await operation(new AbortController().signal);
-        await reload();
-        return true;
       } catch {
-        reportError();
+        setHasMutationError(true);
         return false;
       }
+      await revalidateQueryKeys(queryClient, [
+        templateQueryKeys.workspace(workspaceId),
+      ]);
+      return true;
     },
-    [reload, reportError],
+    [queryClient, workspaceId],
   );
+  return { hasMutationError, mutate };
 }
 
 /**
- * Owns abortable template queries and collection mutation feedback.
+ * Owns abortable template queries and centralized mutation revalidation.
  *
  * @remarks
- * This hook depends only on the application port, not HTTP or mock storage.
+ * React Query stores each workspace/search/status collection separately and
+ * preserves cached rows while affected template queries refetch.
  *
  * @param props - Port and active collection query inputs.
  *
- * @returns Current template records and their asynchronous state.
+ * @returns Current template records and asynchronous operation state.
  *
  */
-export function useTemplateCollection(
-  props: UseTemplateCollectionProps,
-): TemplateCollectionState {
+export function useTemplateCollection(props: UseTemplateCollectionProps) {
   const { templates, search, status, workspaceId } = props;
-  const queryKey = JSON.stringify([workspaceId, search, status]);
-  const load = useCallback(
-    (signal: AbortSignal) => templates.list(search, status, signal),
-    [search, status, templates],
-  );
-  const collection = useScopedCollectionQuery(queryKey, load);
-  const mutate = useTemplateMutation(collection.reload, collection.reportError);
+  const listQuery: TemplateListQuery = { search, status };
+  const collectionQuery = useQuery({
+    queryKey: templateQueryKeys.list(workspaceId, listQuery),
+    queryFn: ({ signal }) => templates.list(search, status, signal),
+  });
+  const mutation = useTemplateMutation(workspaceId);
+  const hasQueryError = collectionQuery.isError;
   return {
-    ...collection,
-    mutate,
+    hasData: collectionQuery.data !== undefined,
+    hasError: hasQueryError || mutation.hasMutationError,
+    hasMutationError: mutation.hasMutationError,
+    hasQueryError,
+    isFetching: collectionQuery.isFetching,
+    isPending: collectionQuery.isPending,
+    items: collectionQuery.data?.items ?? [],
+    mutate: mutation.mutate,
   };
 }

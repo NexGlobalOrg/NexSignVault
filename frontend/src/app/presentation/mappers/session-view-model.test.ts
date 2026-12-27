@@ -25,5 +25,6 @@ it("maps only display-ready session identity and workspace labels", () => {
       initials: workspace.initials,
       organizationName: workspace.organizationName,
     })),
+    preferences: CURRENT_SESSION_FIXTURE.preferences,
   });
 });

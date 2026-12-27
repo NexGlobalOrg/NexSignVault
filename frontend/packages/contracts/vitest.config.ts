@@ -23,9 +23,13 @@ export default defineConfig({
       "@nexsignvault/contracts/global-search-constraints": fileURLToPath(
         new URL("./src/search/global-search-constraints.ts", import.meta.url),
       ),
+      "@nexsignvault/contracts/workspace-constraints": fileURLToPath(
+        new URL("./src/workspace/workspace-constraints.ts", import.meta.url),
+      ),
     },
   },
   test: {
+    maxWorkers: "50%",
     include: ["tests/**/*.test.{mjs,ts}"],
     coverage: {
       provider: "v8",

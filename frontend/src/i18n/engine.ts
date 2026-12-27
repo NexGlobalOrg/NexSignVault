@@ -100,14 +100,17 @@ export function getStoredLanguage(): NexSignVaultLanguage | null {
  * A supported stored preference takes precedence over the configured locale,
  * followed by the application default.
  *
- * @returns The initial language.
+ * @returns Resolved application language used for startup translations.
  *
  */
 function getInitialLanguage(): NexSignVaultLanguage {
-  const storedLanguage = getStoredLanguage();
-  const hasStoredLanguage = storedLanguage !== null;
-
-  if (hasStoredLanguage) {
+  let storedLanguage: NexSignVaultLanguage | null = null;
+  try {
+    storedLanguage = getStoredLanguage();
+  } catch {
+    storedLanguage = null;
+  }
+  if (storedLanguage !== null) {
     return storedLanguage;
   }
 
@@ -164,6 +167,8 @@ const initialLanguage = getInitialLanguage();
  *
  */
 export const startupMessages = {
+  retry: nexSignVaultResources[initialLanguage].common.actions.retry,
+  stages: nexSignVaultResources[initialLanguage].common.app.startupStages,
   starting: nexSignVaultResources[initialLanguage].common.app.starting,
   startupError: nexSignVaultResources[initialLanguage].common.app.startupError,
 };

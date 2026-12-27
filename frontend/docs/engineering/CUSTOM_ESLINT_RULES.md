@@ -58,6 +58,28 @@ the NexSignVault repository root.
 - `nexsignvault/no-unauthorized-test-frameworks` rejects imports from browser
   automation frameworks; isolated unit runners and component-testing tools
   remain permitted.
+- `nexsignvault/no-simulated-async-delay` rejects `setTimeout` and `setInterval`
+  inside inline Promise executors in frontend source. Loading state must come
+  from real API promises; UI debounce, toast, URL-cleanup, and timeout timers
+  outside Promise executors remain allowed.
+- `nexsignvault/no-inline-style-overrides` rejects inline `style` attributes and
+  hardcoded color literals on application JSX elements so visual values remain
+  in semantic tokens or public Nex UI component APIs.
+- `nexsignvault/no-unsupported-component-variants` validates static variant,
+  size, and status values against the public Nex UI component contract for
+  named, aliased, and namespace imports.
+- `nexsignvault/no-timezone-bypass` rejects direct host-local `Date` accessors
+  and formatting methods (`getHours`, `toLocaleString`, `toLocaleDateString`,
+  explicit local setters) plus `toISOString`/`toJSON` serialization and direct
+  `Intl.DateTimeFormat` construction outside approved shared formatting,
+  timezone-calculation, and UTC-serialization files. Epoch/UTC arithmetic and
+  approved shared modules remain valid. The rule's narrow allowlist lives in
+  `packages/eslint-plugin-nexsignvault/src/rules/no-timezone-bypass.ts` and is
+  documented in [UTC and timezone policy](./UTC_AND_TIMEZONE.md).
+- `nexsignvault/no-timezone-offset-identifier` rejects numeric UTC offset
+  literals assigned to object properties named `timeZone` or `zone`; offsets
+  remain valid as arithmetic, search, and display metadata. IANA names are not
+  affected.
 
 The rules are separate modules in `packages/eslint-plugin-nexsignvault/src/rules/`.
 Shared JSDoc parsing and return-behavior analysis live in focused support

@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import { ErrorCodes } from "@nexsignvault/contracts";
+import type { SessionPreferences } from "@nexsignvault/validation/session";
 
 import { createSessionController } from "@/session/application/session-controller.js";
 import type { SessionPreferenceStore } from "@/session/application/session-preference-store.js";
@@ -78,9 +79,15 @@ it("denies requests with no workspace scope", async () => {
 });
 
 it("persists a supported session language preference and rejects unsupported values", async () => {
+  const savedPreferences: SessionPreferences = {
+    language: "en",
+    timeZone: { mode: "automatic" },
+  };
   const store: SessionPreferenceStore = {
-    read: vi.fn().mockResolvedValue("pt-BR"),
-    write: vi.fn().mockResolvedValue(undefined),
+    read: vi.fn().mockResolvedValue(savedPreferences),
+    write: vi.fn().mockImplementation(async (_userId, update) => {
+      Object.assign(savedPreferences, update);
+    }),
   };
   const subject = createSessionController(store);
   const updated = await subject.updatePreferences(DEMO_WORKSPACE_ID, {
@@ -98,7 +105,51 @@ it("persists a supported session language preference and rejects unsupported val
     language: "fr",
   });
   expect(invalid.status).toBe(422);
-  expect(store.write).toHaveBeenCalledWith("user-alex-morgan", "pt-BR");
+  expect(store.write).toHaveBeenCalledWith(AUTHENTICATED_USER, {
+    language: "pt-BR",
+  });
+});
+
+/**
+ * Manual IANA zone persisted by the session preference fixture.
+ *
+ * @remarks The canonicalized spelling is accepted and returned unchanged by the contract.
+ *
+ */
+const KATHMANDU_ZONE = "Asia/Kathmandu";
+/**
+ * Authenticated user identifier used by controller assertions.
+ *
+ * @remarks Store calls must be scoped to this user identity.
+ *
+ */
+const AUTHENTICATED_USER = "user-alex-morgan";
+
+it("persists a manual timezone preference without replacing language", async () => {
+  const preferences: SessionPreferences = {
+    language: "pt-BR",
+    timeZone: { mode: "automatic" },
+  };
+  const store: SessionPreferenceStore = {
+    read: vi.fn().mockResolvedValue(preferences),
+    write: vi.fn().mockImplementation(async (_userId, update) => {
+      Object.assign(preferences, update);
+    }),
+  };
+  const subject = createSessionController(store);
+  const updated = await subject.updatePreferences(DEMO_WORKSPACE_ID, {
+    timeZone: { mode: "manual", zone: KATHMANDU_ZONE },
+  });
+  expect(updated.status).toBe(200);
+  expect(updated.body).toMatchObject({
+    preferences: {
+      language: "pt-BR",
+      timeZone: { mode: "manual", zone: KATHMANDU_ZONE },
+    },
+  });
+  expect(store.write).toHaveBeenCalledWith(AUTHENTICATED_USER, {
+    timeZone: { mode: "manual", zone: KATHMANDU_ZONE },
+  });
 });
 
 it("returns a stable error when preference persistence fails", async () => {

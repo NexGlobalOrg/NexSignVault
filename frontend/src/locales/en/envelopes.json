@@ -1,6 +1,6 @@
 {
   "detail": {
-    "eyebrow": "ENVELOPE DETAILS",
+    "eyebrow": "Envelope details",
     "back": "Back",
     "close": "Close",
     "participant": "Participant",
@@ -17,9 +17,12 @@
   "envelope": {
     "create": {
       "description": "Prepare a document to send and track signatures in one place.",
-      "eyebrow": "NEW DOCUMENT",
+      "eyebrow": "New document",
       "chooseRecipientContact": "Choose a saved contact (optional)",
       "loadingRecipientContacts": "Loading saved contacts…",
+      "searchRecipientContacts": "Search saved contacts",
+      "searchRecipientContactsPlaceholder": "Search by name, email, or company",
+      "loadingMoreRecipientContacts": "Loading more contacts…",
       "noRecipientContacts": "No active contacts are available.",
       "recipientEmailLabel": "First participant's email",
       "recipientEmailPlaceholder": "name@example.test",
@@ -48,17 +51,17 @@
       "in_review": "In review"
     },
     "table": {
-      "document": "DOCUMENT",
-      "participant": "PARTICIPANT",
-      "status": "STATUS",
-      "updated": "UPDATED",
+      "document": "Document",
+      "participant": "Participant",
+      "status": "Status",
+      "updated": "Updated",
       "actions": "Actions",
       "viewDocument": "View {{title}}"
     },
     "list": {
-      "eyebrow": "WORKSPACE · DOCUMENTS",
-      "workspace": "WORKSPACE",
-      "documents": "DOCUMENTS",
+      "eyebrow": "Workspace · Documents",
+      "workspace": "Workspace",
+      "documents": "Documents",
       "title": "Envelopes",
       "description": "Manage requests, participants, and signatures.",
       "create": "New envelope",
@@ -79,19 +82,12 @@
       "activeStatusCount_other": "{{count}} statuses selected",
       "activeFilters": "Active envelope status filters",
       "removeStatus": "Remove {{status}} filter",
-      "firstPage": "First page",
-      "lastPage": "Last page",
-      "previousPage": "Previous page",
-      "nextPage": "Next page",
-      "page": "Page {{page}}",
-      "pageSize": "Rows per page",
       "paginationNavigation": "Envelope pagination",
       "searchDescription": "Search by envelope title, recipient email, or identifier.",
       "noResults": "No results found",
       "noEnvelopes": "Nothing here yet",
       "searchHint": "Try searching for another name or envelope number.",
       "createHint": "Create an envelope to start a new request.",
-      "pagination": "Showing {{from}}–{{to}} of {{total}}",
       "footer": "Documents and participants are fictional."
     }
   },

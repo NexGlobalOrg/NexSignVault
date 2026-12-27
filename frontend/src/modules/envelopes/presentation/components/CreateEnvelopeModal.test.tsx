@@ -12,8 +12,9 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { ErrorCodes } from "@nexsignvault/contracts";
+import { ErrorCodes, paginationConstraints } from "@nexsignvault/contracts";
 import type { ValidationIssue } from "@nexsignvault/validation";
+import type { Contact } from "@nexsignvault/validation/contacts";
 
 import type { ContactPort } from "@/modules/contacts/application/index.js";
 import type {
@@ -103,6 +104,29 @@ const RECIPIENT_EMAIL = "person@example.com";
 const WORKSPACE_ID = "workspace-a";
 
 /**
+ * Creates an empty paginated contact collection matching the list port.
+ *
+ * @remarks
+ * The contact list port returns pagination metadata alongside its items, so
+ * modal tests must resolve the same validated response shape as the server.
+ *
+ * @param items - Contact records included on the single response page.
+ *
+ * @returns A paginated collection whose totals match the supplied contacts.
+ *
+ */
+function createContactCollectionFixture(items: readonly Contact[]) {
+  const hasItems = items.length > 0;
+  return {
+    items: [...items],
+    page: paginationConstraints.defaultPage,
+    pageSize: paginationConstraints.defaultPageSize,
+    totalItems: items.length,
+    totalPages: hasItems ? 1 : 0,
+  };
+}
+
+/**
  * Creates a deterministic contact list capability for modal rendering.
  *
  * @remarks
@@ -112,7 +136,9 @@ const WORKSPACE_ID = "workspace-a";
  *
  */
 function createContactList() {
-  return vi.fn<ContactPort["list"]>().mockResolvedValue({ items: [] });
+  return vi
+    .fn<ContactPort["list"]>()
+    .mockResolvedValue(createContactCollectionFixture([]));
 }
 
 /**
@@ -172,6 +198,28 @@ function rejectedResult(
     error: {
       errorCode: ErrorCodes.ValidationFailed,
       fieldErrors: issues,
+    },
+  };
+}
+
+/**
+ * Builds a successful creation result for modal tests.
+ *
+ * @remarks
+ * The success payload matches the canonical draft response contract.
+ *
+ * @returns A created draft envelope matching the canonical response contract.
+ *
+ */
+function createdResult(): EnvelopeCreationResult {
+  return {
+    success: true,
+    data: {
+      createdAt: "2026-12-26T12:00:00.000Z",
+      id: "NX-2025-999",
+      recipientEmail: RECIPIENT_EMAIL,
+      status: "draft",
+      title: DOCUMENT_TITLE,
     },
   };
 }
@@ -404,4 +452,23 @@ it("keeps the form open during creation and allows dismissal after failure", asy
   await waitFor(() => {
     expect(onClose).toHaveBeenCalledOnce();
   });
+});
+
+it("closes the modal after a successful creation request", async () => {
+  const onClose = vi.fn();
+  const onCreate = createEnvelopeMock(createdResult());
+  renderCreateEnvelopeModal({ onClose, onCreate });
+  fireEvent.change(screen.getByLabelText(DOCUMENT_TITLE_LABEL), {
+    target: { value: DOCUMENT_TITLE },
+  });
+  fireEvent.change(screen.getByLabelText(RECIPIENT_EMAIL_LABEL), {
+    target: { value: RECIPIENT_EMAIL },
+  });
+
+  fireEvent.click(screen.getByRole("button", { name: /Criar rascunho/ }));
+
+  await waitFor(() => {
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

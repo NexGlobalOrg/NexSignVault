@@ -1,8 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { it, expect, vi } from "vitest";
+import { afterEach, it, expect, vi } from "vitest";
 
+import { paginationConstraints } from "@nexsignvault/contracts";
 import type { Contact } from "@nexsignvault/validation/contacts";
 
 import type { ContactPort } from "@/modules/contacts/application/index.js";
@@ -76,6 +83,29 @@ const SAVED_CONTACT: Contact = {
 };
 
 /**
+ * Creates a paginated contact collection matching the list port response.
+ *
+ * @remarks
+ * Contact lookup returns pagination metadata with its items; the picker reads
+ * the page and total page count to expose incremental loading correctly.
+ *
+ * @param items - Contact records included on the single response page.
+ *
+ * @returns A paginated collection whose totals match the supplied contacts.
+ *
+ */
+function createContactCollectionFixture(items: readonly Contact[]) {
+  const hasItems = items.length > 0;
+  return {
+    items: [...items],
+    page: paginationConstraints.defaultPage,
+    pageSize: paginationConstraints.defaultPageSize,
+    totalItems: items.length,
+    totalPages: hasItems ? 1 : 0,
+  };
+}
+
+/**
  * Renders envelope creation with a deterministic query client.
  *
  * @remarks
@@ -103,23 +133,30 @@ function renderRecipientModal(listContacts: ContactPort["list"]) {
   );
 }
 
+afterEach(cleanup);
+
 it("loads active workspace contacts and copies a selected email into the form", async () => {
   const listContacts = vi
     .fn<ContactPort["list"]>()
-    .mockResolvedValue({ items: [SAVED_CONTACT] });
+    .mockResolvedValue(createContactCollectionFixture([SAVED_CONTACT]));
   const user = userEvent.setup();
   renderRecipientModal(listContacts);
+  await user.click(
+    screen.getByRole("button", { name: /Escolha um contato salvo/u }),
+  );
 
   await waitFor(() => {
     expect(listContacts).toHaveBeenCalledWith(
-      "",
-      ACTIVE_CONTACT_STATUS,
+      {
+        page: paginationConstraints.defaultPage,
+        pageSize: paginationConstraints.defaultPageSize,
+        sortBy: "updatedAt",
+        sortOrder: paginationConstraints.defaultSortOrder,
+        status: ACTIVE_CONTACT_STATUS,
+      },
       expect.any(AbortSignal),
     );
   });
-  await user.click(
-    screen.getByRole("combobox", { name: /Escolha um contato salvo/u }),
-  );
   await user.click(
     screen.getByRole("option", {
       name: `${SAVED_CONTACT.name} (${SAVED_CONTACT.email})`,
@@ -135,9 +172,13 @@ it("keeps manual email entry available and retries a failed contact request", as
   const listContacts = vi
     .fn<ContactPort["list"]>()
     .mockRejectedValueOnce(new Error("Contact lookup failed."))
-    .mockResolvedValueOnce({ items: [] });
+    .mockResolvedValueOnce(createContactCollectionFixture([]));
+  const user = userEvent.setup();
   renderRecipientModal(listContacts);
 
+  await user.click(
+    screen.getByRole("button", { name: /Escolha um contato salvo/u }),
+  );
   expect(await screen.findByText(CONTACT_LOOKUP_ERROR)).toBeInTheDocument();
   const recipientEmail = screen.getByLabelText(RECIPIENT_EMAIL_LABEL);
   fireEvent.change(recipientEmail, {

@@ -1,7 +1,9 @@
-import { Pagination, Skeleton } from "@nex-ui/react";
+import { Pagination } from "@nex-ui/react";
 import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
+import { CollectionPaginationPlaceholder } from "@/shared/components/CollectionPaginationPlaceholder.js";
+import { createCollectionPaginationLabels } from "@/shared/formatting/pagination-labels.js";
 
 /**
  * Translation key shared by the pagination group and its navigation controls.
@@ -115,7 +117,7 @@ export function EnvelopePagination({
   pageSizeOptions,
   totalItems,
 }: EnvelopePaginationProps) {
-  const { t } = useNexSignVaultTranslation();
+  const { language, t } = useNexSignVaultTranslation();
   const paginationElement = useRef<HTMLDivElement | null>(null);
   const setPaginationElement = useCallback(
     (element: HTMLDivElement | null) => {
@@ -135,18 +137,9 @@ export function EnvelopePagination({
     <div ref={setPaginationElement}>
       <Pagination
         className="pagination"
-        labels={{
-          firstPage: t("envelopes:envelope.list.firstPage"),
-          lastPage: t("envelopes:envelope.list.lastPage"),
-          navigation: t(PAGINATION_NAVIGATION_KEY),
-          nextPage: t("envelopes:envelope.list.nextPage"),
-          page: (pageNumber) =>
-            t("envelopes:envelope.list.page", { page: pageNumber }),
-          pageSize: t("envelopes:envelope.list.pageSize"),
-          previousPage: t("envelopes:envelope.list.previousPage"),
-          range: ({ from, to, total }) =>
-            t("envelopes:envelope.list.pagination", { from, to, total }),
-        }}
+        labels={createCollectionPaginationLabels(t, language, {
+          navigation: PAGINATION_NAVIGATION_KEY,
+        })}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
         page={page}
@@ -154,27 +147,6 @@ export function EnvelopePagination({
         pageSizeOptions={pageSizeOptions}
         totalItems={totalItems}
       />
-    </div>
-  );
-}
-
-/**
- * Reserves the pagination area while the current query has no validated data.
- *
- * @remarks
- * Decorative placeholders do not expose old ranges or actionable controls.
- *
- * @returns Inert geometry matching the page navigation area.
- *
- */
-function PaginationPlaceholder() {
-  return (
-    <div aria-hidden="true" className="pagination pagination-placeholder">
-      <Skeleton height="0.75rem" width="8rem" />
-      <div className="pagination-placeholder-controls">
-        <Skeleton height="var(--nex-control-height-sm)" width="7rem" />
-        <Skeleton height="var(--nex-control-height-sm)" width="10rem" />
-      </div>
     </div>
   );
 }
@@ -240,7 +212,7 @@ export function EnvelopeResultPagination(
       role="group"
       tabIndex={-1}
     >
-      {shouldShowPlaceholder && <PaginationPlaceholder />}
+      {shouldShowPlaceholder && <CollectionPaginationPlaceholder />}
       {canShowPagination && (
         <EnvelopePagination
           {...props}

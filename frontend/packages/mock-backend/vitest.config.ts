@@ -20,6 +20,7 @@ export default defineConfig({
     },
   },
   test: {
+    maxWorkers: "50%",
     environment: "jsdom",
     include: ["tests/**/*.test.ts"],
     coverage: {

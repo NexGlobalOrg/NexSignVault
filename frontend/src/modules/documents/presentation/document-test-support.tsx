@@ -16,31 +16,21 @@ import { DocumentsPage } from "@/modules/documents/presentation/DocumentsPage.js
  */
 interface TranslationValues {
   /**
-   * Identifier supplied by an individual document action.
+   * Visible document name supplied by a document-scoped label.
    *
    * @remarks
    * Translation keys without this value remain unchanged.
    *
    */
-  readonly id?: string;
-  /**
-   * Formatted byte count for a document size label.
-   *
-   * @remarks
-   * Values without a byte count remain unchanged.
-   *
-   */
-  readonly size?: string;
+  readonly name?: string;
 }
 
 vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
   useNexSignVaultTranslation: () => ({
     language: "en",
     t: (key: string, values?: TranslationValues) => {
-      const hasIdentifier = values?.id !== undefined;
-      const hasSize = values?.size !== undefined;
-      if (hasIdentifier) return `${key} ${values.id}`;
-      return hasSize ? `${key} ${values.size}` : key;
+      const hasName = values?.name !== undefined;
+      return hasName ? `${key} ${values.name}` : key;
     },
     translateErrorCode: (code: string) => code,
   }),

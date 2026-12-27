@@ -6,7 +6,9 @@ import { documentConstraints } from "@nexsignvault/validation/documents";
 
 import { DocumentRequestError } from "@/modules/documents/application/document-port.js";
 import {
+  createDocumentCollectionFixture as createCollection,
   createDocumentTestPort as createPort,
+  createEmptyDocumentCollection as createEmptyCollection,
   documentFixture as DOCUMENT,
   renderDocumentTestPage as renderPage,
   waitForUploadAbort,
@@ -21,6 +23,15 @@ import { frontendErrorCodes } from "@/shared/errors/client-error-codes.js";
  *
  */
 const PDF_BYTES = "%PDF-";
+
+/**
+ * File name used by upload queue cancellation tests.
+ *
+ * @remarks
+ * The same pending file is selected and inspected after cancellation.
+ *
+ */
+const PENDING_FILE_NAME = "pending.pdf";
 
 /**
  * Translated accessible name for the file input.
@@ -104,7 +115,7 @@ afterEach(() => {
 
 it("reports upload failures and allows the same file to be selected again", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [] });
+  documents.list.mockResolvedValue(createEmptyCollection());
   documents.upload
     .mockRejectedValueOnce(
       new DocumentRequestError({
@@ -138,8 +149,8 @@ it("uploads dropped PDFs while excluding files rejected by local validation", as
     name: DOCUMENT.name,
   };
   documents.list
-    .mockResolvedValueOnce({ items: [] })
-    .mockResolvedValue({ items: [DOCUMENT, secondDocument] });
+    .mockResolvedValueOnce(createEmptyCollection())
+    .mockResolvedValue(createCollection([DOCUMENT, secondDocument]));
   documents.upload.mockImplementation((file) =>
     Promise.resolve({ ...DOCUMENT, id: file.name, name: file.name }),
   );
@@ -171,7 +182,7 @@ it("uploads dropped PDFs while excluding files rejected by local validation", as
 
 it("accepts the contract maximum and rejects files above the size limit", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [] });
+  documents.list.mockResolvedValue(createEmptyCollection());
   documents.upload.mockResolvedValue(DOCUMENT);
   const user = userEvent.setup();
   renderPage(documents);
@@ -202,7 +213,7 @@ it("accepts the contract maximum and rejects files above the size limit", async 
 
 it("retries only files that failed in a partially successful batch", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [DOCUMENT] });
+  documents.list.mockResolvedValue(createCollection([DOCUMENT]));
   documents.upload
     .mockResolvedValueOnce(DOCUMENT)
     .mockRejectedValueOnce(
@@ -237,7 +248,7 @@ it("retries only files that failed in a partially successful batch", async () =>
 
 it("cancels an active batch and retains unconfirmed files after partial success", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [] });
+  documents.list.mockResolvedValue(createEmptyCollection());
   documents.upload
     .mockResolvedValueOnce(DOCUMENT)
     .mockImplementation(waitForUploadAbort);
@@ -278,11 +289,11 @@ it("cancels an active batch and retains unconfirmed files after partial success"
 
 it("refreshes the collection after cancellation even without confirmed uploads", async () => {
   const documents = createPort();
-  documents.list.mockResolvedValue({ items: [] });
+  documents.list.mockResolvedValue(createEmptyCollection());
   documents.upload.mockImplementation(waitForUploadAbort);
   const user = userEvent.setup();
   renderPage(documents);
-  const file = new File([PDF_BYTES], "pending.pdf", {
+  const file = new File([PDF_BYTES], PENDING_FILE_NAME, {
     type: DOCUMENT.contentType,
   });
   await user.upload(screen.getByLabelText(PICKER_LABEL), file);
@@ -296,4 +307,23 @@ it("refreshes the collection after cancellation even without confirmed uploads",
   expect(screen.getByText(file.name)).toBeTruthy();
   expect(screen.queryByText(UPLOAD_SUCCESS_LABEL)).toBeNull();
   expect(documents.list).toHaveBeenCalledTimes(UPLOAD_ATTEMPTS);
+});
+
+it("keeps cancel before the primary upload action and omits the redundant page eyebrow", async () => {
+  const documents = createPort();
+  documents.list.mockResolvedValue(createEmptyCollection());
+  const user = userEvent.setup();
+  renderPage(documents);
+  expect(screen.queryByText("secondary:documents.eyebrow")).toBeNull();
+  await user.upload(
+    screen.getByLabelText(PICKER_LABEL),
+    new File([PDF_BYTES], PENDING_FILE_NAME, { type: DOCUMENT.contentType }),
+  );
+  const cancel = screen.getByRole("button", {
+    name: UPLOAD_CANCELLATION_LABELS.action,
+  });
+  const upload = screen.getByRole("button", { name: UPLOAD_LABEL });
+  expect(
+    cancel.compareDocumentPosition(upload) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });

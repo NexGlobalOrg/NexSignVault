@@ -249,12 +249,14 @@ it("omits empty result groups and builds selectable page and envelope groups", (
   const emptyGroups = createGlobalSearchGroups({
     envelopes: [],
     language: testLanguage,
+    timeZone: "UTC",
     pages: [],
     t,
   });
   const populatedGroups = createGlobalSearchGroups({
     envelopes: [envelopeSearchResult],
     language: testLanguage,
+    timeZone: "UTC",
     pages: [documentPage],
     t,
   });

@@ -1,4 +1,4 @@
-import { Button, Icon, Popover, ThemeSwitcher } from "@nex-ui/react";
+import { Button, Icon, Popover } from "@nex-ui/react";
 
 import type { SessionViewModel } from "@/app/presentation/models/session-view-model.js";
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
@@ -60,6 +60,14 @@ interface ProfilePopoverProps {
    */
   readonly isSessionError: boolean;
   /**
+   * Whether the current-session request is actively fetching.
+   *
+   * @remarks
+   * The retry action shows loading state and rejects duplicate activation.
+   *
+   */
+  readonly isSessionFetching: boolean;
+  /**
    * Callback retrying a failed session request.
    *
    * @remarks
@@ -68,13 +76,14 @@ interface ProfilePopoverProps {
    */
   readonly onRetrySession: () => void;
   /**
-   * Updates the persisted session language preference.
+   * Opens the dedicated settings page.
    *
    * @remarks
-   * The callback reaches the HTTP-backed session adapter.
+   * The profile popup no longer owns preference controls; it only links to
+   * the modular settings page.
    *
    */
-  readonly updateLanguage: (language: "en" | "pt-BR") => Promise<boolean>;
+  readonly onOpenSettings: () => void;
 }
 
 /**
@@ -109,140 +118,89 @@ function getProfileDisplayName(
 }
 
 /**
- * Renders the localized theme preference selector for the profile menu.
+ * Renders the profile menu heading from the loaded session identity.
  *
  * @remarks
- * Theme state and persistence are owned by the independent Nex UI provider.
+ * The heading is separated from the popover markup so fallback label selection
+ * stays independent from the menu composition.
  *
- * @returns The accessible theme preference control.
+ * @param props - Session identity and session loading state.
+ *
+ * @param props.isSessionError - Whether session loading failed.
+ *
+ * @param props.session - Current session presentation model.
+ *
+ * @returns The heading with avatar, display name, and email address.
  *
  */
-function ProfileThemeSwitcher() {
+function ProfileMenuHeading({
+  isSessionError,
+  session,
+}: Pick<ProfilePopoverProps, "isSessionError" | "session">) {
   const { t } = useNexSignVaultTranslation();
-
   return (
-    <ThemeSwitcher
-      className="profile-theme-switcher"
-      label={t("common:theme.label")}
-      labels={{
-        dark: t("common:theme.dark"),
-        light: t("common:theme.light"),
-        system: t("common:theme.system"),
-      }}
-    />
-  );
-}
-
-/**
- * Presents the two supported session language preferences.
- *
- * @remarks
- * The update is HTTP-backed and only changes i18n after server success.
- *
- * @param props - Session update callback and current language.
- *
- * @param props.updateLanguage - HTTP-backed session preference callback.
- *
- * @returns Accessible language controls.
- *
- */
-function ProfileLanguageSwitcher({
-  updateLanguage,
-}: Pick<ProfilePopoverProps, "updateLanguage">) {
-  const { changeLanguage, language, t } = useNexSignVaultTranslation();
-  /**
-   * Persists and applies one supported session language.
-   *
-   * @remarks
-   * i18n changes only after the HTTP-backed preference update succeeds.
-   *
-   * @param nextLanguage - Supported language selected in the profile menu.
-   *
-   * @returns Nothing; language state changes inside the i18n engine.
-   *
-   */
-  const setLanguage = async (nextLanguage: "en" | "pt-BR") => {
-    const wasUpdated = await updateLanguage(nextLanguage);
-    const didUpdatePreference = wasUpdated;
-    if (didUpdatePreference) await changeLanguage(nextLanguage);
-  };
-  const isEnglishSelected = language === "en";
-  const isPortugueseSelected = language === "pt-BR";
-  return (
-    <div className="profile-language-switcher" role="group">
-      <span>{t("common:language.label")}</span>
-      <Button
-        disabled={isEnglishSelected}
-        onClick={() => {
-          void setLanguage("en");
-        }}
-        size="sm"
-        variant={isEnglishSelected ? "primary" : "secondary"}
-      >
-        {t("common:language.english")}
-      </Button>
-      <Button
-        disabled={isPortugueseSelected}
-        onClick={() => {
-          void setLanguage("pt-BR");
-        }}
-        size="sm"
-        variant={isPortugueseSelected ? "primary" : "secondary"}
-      >
-        {t("common:language.portugueseBrazil")}
-      </Button>
+    <div className="profile-menu-heading">
+      <span className="profile-avatar">{session?.user.initials ?? "—"}</span>
+      <div>
+        <strong id="profile-popover-title">
+          {getProfileDisplayName(session, isSessionError, t)}
+        </strong>
+        <small>{session?.user.email ?? ""}</small>
+      </div>
     </div>
   );
 }
 
 /**
- * Renders unavailable profile actions with localized labels and icons.
+ * Renders the settings shortcut inside the profile popup.
  *
  * @remarks
- * The menu action list remains separate from the popover layout.
+ * Preference controls live on the dedicated settings page; this popup only
+ * links to it without owning configuration state.
  *
- * @returns The profile action buttons.
+ * @param props - Settings navigation callback.
+ *
+ * @param props.onOpenSettings - Callback opening the settings page.
+ *
+ * @returns A full-width navigation action labelled for settings.
  *
  */
-function ProfileMenuActions() {
+function ProfileSettingsLink({
+  onOpenSettings,
+}: {
+  /**
+   * Callback opening the settings page.
+   *
+   * @remarks
+   * The application shell closes the popup and navigates to `/settings`.
+   *
+   */
+  readonly onOpenSettings: () => void;
+}) {
   const { t } = useNexSignVaultTranslation();
-  const profileMenuItems = [
-    {
-      icon: "users",
-      label: t("common:profile.myProfile"),
-    },
-    {
-      icon: "circle-help",
-      label: t("common:profile.help"),
-    },
-    {
-      icon: "arrow-down-to-line",
-      label: t("common:profile.signOut"),
-    },
-  ] as const;
-
-  return profileMenuItems.map(({ icon, label }) => (
+  return (
     <Button
-      aria-label={`${label} — ${t("common:unavailable")}`}
-      className="profile-menu-item"
-      disabled
-      key={label}
+      className="profile-settings-link"
+      contentLayout="custom"
+      onClick={onOpenSettings}
       size="sm"
       type="button"
       variant="ghost"
     >
-      <Icon name={icon} size={15} /> {label}
+      <Icon aria-hidden="true" name="settings" size={16} />
+      <span>{t("navigation:sections.settings")}</span>
     </Button>
-  ));
+  );
 }
 
 /**
  * Renders the profile menu popover.
  *
  * @remarks
- * Profile, help, and sign-out controls show demonstration messages.
+ * The popup presents session identity, recovery, and a shortcut to the
+ * dedicated settings page; it does not host preference controls.
  *
- * @param props - Popover closure and toast callbacks.
+ * @param props - Popover closure and navigation callbacks.
  *
  * @param props.anchorElement - Button that opened the profile menu.
  *
@@ -254,11 +212,13 @@ function ProfileMenuActions() {
  *
  * @param props.isSessionError - Whether session loading failed.
  *
+ * @param props.isSessionFetching - Whether the session request is fetching.
+ *
+ * @param props.onOpenSettings - Callback opening the dedicated settings page.
+ *
  * @param props.onRetrySession - Callback retrying session loading.
  *
  * @param props.session - Session presentation data for the profile heading.
- *
- * @param props.updateLanguage - HTTP-backed session language callback.
  *
  * @returns The rendered profile menu.
  *
@@ -266,12 +226,13 @@ function ProfileMenuActions() {
 export function ProfilePopover({
   anchorElement,
   isSessionError,
+  isSessionFetching,
   isOpen,
   onClose,
   onExitComplete,
+  onOpenSettings,
   onRetrySession,
   session,
-  updateLanguage,
 }: ProfilePopoverProps) {
   const { t } = useNexSignVaultTranslation();
 
@@ -286,19 +247,13 @@ export function ProfilePopover({
       onExitComplete={onExitComplete}
       open={isOpen}
     >
-      <div className="profile-menu-heading">
-        <span className="profile-avatar">{session?.user.initials ?? "—"}</span>
-        <div>
-          <strong id="profile-popover-title">
-            {getProfileDisplayName(session, isSessionError, t)}
-          </strong>
-          <small>{session?.user.email ?? ""}</small>
-        </div>
-      </div>
+      <ProfileMenuHeading isSessionError={isSessionError} session={session} />
       {isSessionError && (
         <div className="profile-session-error" role="alert">
           <span>{t("common:profile.loadErrorDetail")}</span>
           <Button
+            loading={isSessionFetching}
+            loadingLabel={t("common:profile.retrying")}
             onClick={onRetrySession}
             size="sm"
             type="button"
@@ -308,9 +263,7 @@ export function ProfilePopover({
           </Button>
         </div>
       )}
-      <ProfileThemeSwitcher />
-      <ProfileLanguageSwitcher updateLanguage={updateLanguage} />
-      <ProfileMenuActions />
+      <ProfileSettingsLink onOpenSettings={onOpenSettings} />
     </Popover>
   );
 }

@@ -12,6 +12,13 @@ import { mapEnvelopeListItem } from "@/modules/envelopes/presentation/mappers/en
  *
  */
 const EMAIL_WITH_EMPTY_LOCAL_PART = "@example.com";
+/**
+ * Explicit UTC timezone used by mapper date formatting assertions.
+ *
+ * @remarks The formatter must not depend on the machine-local timezone.
+ *
+ */
+const UTC_TIME_ZONE = "UTC";
 
 /**
  * Valid list item shared by the mapper cases.
@@ -30,8 +37,8 @@ const BASE_ITEM: EnvelopeListItem = {
 };
 
 it("maps stable API statuses, locale-aware recipient initials, and display dates", () => {
-  const portugueseView = mapEnvelopeListItem(BASE_ITEM, "pt-BR");
-  const englishView = mapEnvelopeListItem(BASE_ITEM, "en");
+  const portugueseView = mapEnvelopeListItem(BASE_ITEM, "pt-BR", UTC_TIME_ZONE);
+  const englishView = mapEnvelopeListItem(BASE_ITEM, "en", UTC_TIME_ZONE);
 
   expect(portugueseView).toMatchObject({
     id: BASE_ITEM.id,
@@ -45,29 +52,43 @@ it("maps stable API statuses, locale-aware recipient initials, and display dates
     new Intl.DateTimeFormat("pt-BR", {
       dateStyle: "medium",
       timeStyle: "short",
+      timeZone: UTC_TIME_ZONE,
     }).format(new Date(BASE_ITEM.updatedAt)),
   );
 });
 
 it.each([
+  ["cancelled", "cancelled"],
   ["completed", "completed"],
   ["draft", "draft"],
+  ["expired", "expired"],
   ["expiring_soon", "expiring_soon"],
   ["in_review", "in_review"],
 ] satisfies readonly [EnvelopeListItem["status"], string][])(
   "maps API status %s without changing its stable value",
   (status, expectedStatus) => {
-    expect(mapEnvelopeListItem({ ...BASE_ITEM, status }, "en").status).toBe(
-      expectedStatus,
-    );
+    expect(
+      mapEnvelopeListItem({ ...BASE_ITEM, status }, "en", UTC_TIME_ZONE).status,
+    ).toBe(expectedStatus);
   },
 );
 
 it("falls back to the original email when its local part has no display text", () => {
   const item = { ...BASE_ITEM, recipientEmail: EMAIL_WITH_EMPTY_LOCAL_PART };
 
-  expect(mapEnvelopeListItem(item, "en")).toMatchObject({
+  expect(mapEnvelopeListItem(item, "en", UTC_TIME_ZONE)).toMatchObject({
     recipient: EMAIL_WITH_EMPTY_LOCAL_PART,
     initials: "@",
   });
+});
+
+it("rejects unsupported API statuses instead of mislabelling them", () => {
+  const item = {
+    ...BASE_ITEM,
+    status: "unsupported" as EnvelopeListItem["status"],
+  };
+
+  expect(() => mapEnvelopeListItem(item, "en", UTC_TIME_ZONE)).toThrow(
+    "unsupported status",
+  );
 });

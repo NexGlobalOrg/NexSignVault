@@ -8,7 +8,7 @@ import {
   type DocumentCollection,
   type DocumentMetadata,
 } from "@nexsignvault/validation/documents";
-import { workspaceIdSchema } from "@nexsignvault/validation/envelopes";
+import { workspaceIdSchema } from "@nexsignvault/validation/workspace";
 
 import { DocumentPersistenceError } from "@/documents/application/errors/document-persistence-error.js";
 import type { DocumentStore } from "@/documents/application/ports/document-store.js";

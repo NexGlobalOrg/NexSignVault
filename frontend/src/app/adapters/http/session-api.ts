@@ -9,6 +9,7 @@ import type {
 } from "@/app/contracts/session-port.js";
 import { SessionRequestError } from "@/app/contracts/session-request-error.js";
 import { getAppConfig } from "@/config/app-config.js";
+import { frontendErrorCodes } from "@/shared/errors/client-error-codes.js";
 import { createWorkspaceJsonTransport } from "@/shared/http/workspace-json-transport.js";
 
 /**
@@ -36,6 +37,14 @@ const HTTP_OK_STATUS = 200;
 const SESSION_URL = "/api/v1/session";
 
 /**
+ * Maximum time allowed for current-session restoration.
+ *
+ * @remarks A stalled request must eventually expose the retry experience.
+ *
+ */
+const SESSION_TIMEOUT_MS = 30_000;
+
+/**
  * Workspace-aware transport for current-session requests.
  *
  * @remarks
@@ -48,7 +57,7 @@ const { invalid, request, readJson } = createWorkspaceJsonTransport(
 );
 
 /**
- * Parses a session response and verifies the active workspace scope.
+ * Parses a session response and verifies any configured workspace scope.
  *
  * @remarks
  * GET and PATCH share the same status, schema and workspace invariants.
@@ -68,9 +77,11 @@ async function parseSessionResponse(response: Response, signal: AbortSignal) {
   );
   const hasSuccessfulStatus = response.status === HTTP_OK_STATUS;
   const hasParsedSession = parsed.success;
+  const requestedWorkspaceId = getAppConfig().workspaceId;
   const isActiveWorkspaceCorrect =
     hasParsedSession &&
-    parsed.data.activeWorkspace.id === getAppConfig().workspaceId;
+    (requestedWorkspaceId === undefined ||
+      parsed.data.activeWorkspace.id === requestedWorkspaceId);
   const isResponseValid = hasSuccessfulStatus && isActiveWorkspaceCorrect;
   const isInvalidResponse = !isResponseValid;
   if (isInvalidResponse) {
@@ -89,10 +100,23 @@ async function parseSessionResponse(response: Response, signal: AbortSignal) {
  */
 export const sessionApi: SessionPort = {
   async getCurrentSession(signal) {
-    const response = await request(SESSION_URL, signal, {
-      method: "GET",
-    });
-    return parseSessionResponse(response, signal);
+    const deadline = AbortSignal.timeout(SESSION_TIMEOUT_MS);
+    const requestSignal = AbortSignal.any([signal, deadline]);
+    try {
+      const response = await request(SESSION_URL, requestSignal, {
+        method: "GET",
+      });
+      return await parseSessionResponse(response, requestSignal);
+    } catch (error) {
+      const didTimeOut = deadline.aborted && !signal.aborted;
+      if (didTimeOut) {
+        throw new SessionRequestError({
+          errorCode: frontendErrorCodes.requestTimeout,
+          fieldErrors: [],
+        });
+      }
+      throw error;
+    }
   },
   async updatePreferences(preferences: SessionPreferencesUpdate, signal) {
     const parsedPreferences =

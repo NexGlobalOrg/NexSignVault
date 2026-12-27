@@ -4,9 +4,9 @@ import { EnvelopeIdentifierPattern, ErrorCodes } from "@nexsignvault/contracts";
 import {
   createEnvelopeRequestSchema,
   listEnvelopesQuerySchema,
-  workspaceIdSchema,
 } from "@nexsignvault/validation/envelopes";
 import { globalSearchQuerySchema } from "@nexsignvault/validation/search";
+import { workspaceIdSchema } from "@nexsignvault/validation/workspace";
 import { createZodValidator } from "@nexsignvault/validation/zod";
 
 import { createProblemResponse } from "@/envelopes/application/controllers/controller-response.js";

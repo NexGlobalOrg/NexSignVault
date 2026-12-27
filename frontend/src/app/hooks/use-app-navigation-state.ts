@@ -1,19 +1,45 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
-import { AppSections, type Overlay, type Section } from "@/app/navigation.js";
+import {
+  AppSections,
+  resolveSection,
+  sectionPaths,
+  type Overlay,
+  type Section,
+} from "@/app/navigation.js";
 import type { Envelope } from "@/modules/envelopes/presentation/index.js";
+import {
+  NAVIGATION_EVENT,
+  subscribeToLocation,
+} from "@/shared/navigation/browser-location.js";
 
 /**
- * Owns navigation, selected-envelope, and overlay state.
+ * Reads the current browser pathname for the navigation store.
  *
  * @remarks
- * The application state coordinates section changes with server-list filters.
+ * Query parameters and fragments remain untouched by route resolution.
+ *
+ * @returns The browser pathname.
+ *
+ */
+function getPathname(): string {
+  return window.location.pathname;
+}
+
+/**
+ * Derives navigation from browser history and owns transient overlay state.
+ *
+ * @remarks
+ * The application state coordinates section changes with server-list filters;
+ * the URL remains authoritative for the active section.
  *
  * @returns Navigation values and actions for the application shell.
  *
  */
 export function useAppNavigationState() {
-  const [section, setSection] = useState<Section>(AppSections.Overview);
+  const pathname = useSyncExternalStore(subscribeToLocation, getPathname);
+  const resolvedSection = resolveSection(pathname);
+  const section = resolvedSection ?? AppSections.Overview;
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [selectedEnvelope, setSelectedEnvelope] = useState<Envelope | null>(
     null,
@@ -32,7 +58,13 @@ export function useAppNavigationState() {
    *
    */
   function changeSection(nextSection: Section): void {
-    setSection(nextSection);
+    const destination = sectionPaths[nextSection];
+    const isDifferentSection =
+      resolveSection(window.location.pathname) !== nextSection;
+    if (isDifferentSection) {
+      window.history.pushState(null, "", destination);
+      window.dispatchEvent(new Event(NAVIGATION_EVENT));
+    }
     setSidebarOpen(false);
   }
 
@@ -78,6 +110,7 @@ export function useAppNavigationState() {
   return {
     changeSection,
     isSidebarOpen,
+    isNotFound: resolvedSection === null,
     openEnvelope,
     overlay,
     section,

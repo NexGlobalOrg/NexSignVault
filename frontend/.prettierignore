@@ -8,3 +8,4 @@ public/mockServiceWorker.js
 packages/contracts/src/generated/error-codes.generated.ts
 packages/contracts/src/generated/envelopes.generated.ts
 graphify-out
+.cache

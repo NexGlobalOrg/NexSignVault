@@ -1,4 +1,4 @@
-import { Button, Card, Icon, IconButton, useTheme } from "@nex-ui/react";
+import { Button, Icon, IconButton, Skeleton, useTheme } from "@nex-ui/react";
 
 import { AppSidebarNavigation } from "@/app/components/AppSidebarNavigation.js";
 import { popoverElementIds } from "@/app/components/TopbarActions.js";
@@ -74,14 +74,6 @@ export interface SidebarPartsProps {
    */
   readonly onNavigate: (section: Section) => void;
   /**
-   * Callback displaying a toast for planned actions.
-   *
-   * @remarks
-   * The shell owns the feedback surface used by sidebar actions.
-   *
-   */
-  readonly onToast: (message: string) => void;
-  /**
    * Callback requesting sidebar closure.
    *
    * @remarks
@@ -92,7 +84,118 @@ export interface SidebarPartsProps {
 }
 
 /**
- * Renders the workspace switcher.
+ * Preserves compact identity geometry while session data is unavailable.
+ *
+ * @remarks
+ * The parent control supplies the localized accessible loading label.
+ *
+ * @param props - Placeholder shape and copy layout.
+ *
+ * @param props.profile - Whether the avatar represents a person.
+ *
+ * @returns Decorative placeholders for an avatar and two text lines.
+ *
+ */
+function SessionIdentityPlaceholder({
+  profile,
+}: {
+  /**
+   * Whether this placeholder represents a person.
+   *
+   * @remarks
+   * Person avatars use the circular skeleton shape.
+   *
+   */
+  readonly profile: boolean;
+}) {
+  return (
+    <>
+      <Skeleton
+        height="32px"
+        shape={profile ? "circular" : "rectangular"}
+        width="32px"
+      />
+      <span className={profile ? "profile-copy" : "workspace-copy"}>
+        <Skeleton className="identity-skeleton-line" width="85%" />
+        <Skeleton
+          className="identity-skeleton-line identity-skeleton-line-secondary"
+          width="65%"
+        />
+      </span>
+    </>
+  );
+}
+
+/**
+ * Shows the current workspace or its pending placeholder.
+ *
+ * @remarks
+ * The parent owns session status and accessible labelling.
+ *
+ * @param props - Session data and pending state.
+ *
+ * @param props.session - Current session, when available.
+ *
+ * @param props.isPending - Whether session data is being loaded.
+ *
+ * @param props.loadingLabel - Localized fallback for missing workspace data.
+ *
+ * @param props.scopeLabel - Localized organization fallback.
+ *
+ * @returns Workspace identity or decorative placeholders.
+ *
+ */
+function WorkspaceSwitcherContent({
+  isPending,
+  loadingLabel,
+  scopeLabel,
+  session,
+}: {
+  /**
+   * Current session data, when available.
+   *
+   * @remarks The workspace details originate from this validated session.
+   *
+   */
+  readonly session: SessionViewModel | undefined;
+  /**
+   * Whether session data is pending.
+   *
+   * @remarks Pending content uses decorative placeholders.
+   *
+   */
+  readonly isPending: boolean;
+  /**
+   * Localized missing-workspace label.
+   *
+   * @remarks Used if no workspace data is available after loading.
+   *
+   */
+  readonly loadingLabel: string;
+  /**
+   * Localized missing-organization label.
+   *
+   * @remarks Used if no organization data is available after loading.
+   *
+   */
+  readonly scopeLabel: string;
+}) {
+  if (isPending) return <SessionIdentityPlaceholder profile={false} />;
+  return (
+    <>
+      <span className="workspace-avatar">
+        {session?.activeWorkspace.initials ?? "—"}
+      </span>
+      <span className="workspace-copy">
+        <strong>{session?.activeWorkspace.name ?? loadingLabel}</strong>
+        <small>{session?.activeWorkspace.organizationName ?? scopeLabel}</small>
+      </span>
+    </>
+  );
+}
+
+/**
+ * Shows the active workspace identity and requests workspace selection.
  *
  * @remarks
  * Its expanded state reflects whether the workspace popover is open.
@@ -100,6 +203,8 @@ export interface SidebarPartsProps {
  * @param props - Switcher state and callback.
  *
  * @param props.isOpen - Whether the workspace popover is open.
+ *
+ * @param props.isSessionError - Whether session loading failed.
  *
  * @param props.onToggle - Popover toggle callback.
  *
@@ -110,6 +215,7 @@ export interface SidebarPartsProps {
  */
 function WorkspaceSwitcher({
   isOpen,
+  isSessionError,
   onToggle,
   session,
 }: {
@@ -121,6 +227,14 @@ function WorkspaceSwitcher({
    *
    */
   readonly isOpen: boolean;
+  /**
+   * Whether the session request failed rather than remaining pending.
+   *
+   * @remarks
+   * Failed requests retain the existing fallback instead of a skeleton.
+   *
+   */
+  readonly isSessionError: boolean;
   /**
    * Callback toggling the workspace popover.
    *
@@ -139,9 +253,13 @@ function WorkspaceSwitcher({
   readonly session: SessionViewModel | undefined;
 }) {
   const { t } = useNexSignVaultTranslation();
+  const isPending = session === undefined && !isSessionError;
+  const loadingLabel = t("common:workspace.loading");
 
   return (
     <Button
+      aria-busy={isPending}
+      aria-label={isPending ? loadingLabel : undefined}
       aria-controls={isOpen ? popoverElementIds.workspace : undefined}
       aria-expanded={isOpen}
       aria-haspopup="dialog"
@@ -152,46 +270,14 @@ function WorkspaceSwitcher({
       }}
       variant="ghost"
     >
-      <span className="workspace-avatar">
-        {session?.activeWorkspace.initials ?? "—"}
-      </span>
-      <span className="workspace-copy">
-        <strong>
-          {session?.activeWorkspace.name ?? t("common:workspace.loading")}
-        </strong>
-        <small>
-          {session?.activeWorkspace.organizationName ??
-            t("common:workspace.scope")}
-        </small>
-      </span>
+      <WorkspaceSwitcherContent
+        isPending={isPending}
+        loadingLabel={loadingLabel}
+        scopeLabel={t("common:workspace.scope")}
+        session={session}
+      />
       <Icon className="workspace-chevron" name="chevrons-up-down" size={15} />
     </Button>
-  );
-}
-
-/**
- * Renders the sidebar's support link.
- *
- * @remarks
- * The link retains its existing demonstration-only presentation.
- *
- * @returns The support card.
- *
- */
-function SidebarHelpCard() {
-  const { t } = useNexSignVaultTranslation();
-
-  return (
-    <Card className="help-card">
-      <span className="help-icon">
-        <Icon name="circle-help" size={16} />
-      </span>
-      <div>
-        <strong>{t("navigation:helpPrompt")}</strong>
-        <span>{t("navigation:helpCenter")}</span>
-      </div>
-      <Icon name="arrow-up-right" size={14} />
-    </Card>
   );
 }
 
@@ -211,7 +297,7 @@ function SidebarHelpCard() {
  *
  * @param props.isSessionError - Whether session loading failed.
  *
- * @returns The profile button.
+ * @returns Interactive profile trigger that exposes account and preference controls.
  *
  */
 function SidebarProfileButton({
@@ -255,9 +341,12 @@ function SidebarProfileButton({
 }) {
   const { t } = useNexSignVaultTranslation();
   const profile = getSidebarProfilePresentation(session, isSessionError, t);
+  const isPending = session === undefined && !isSessionError;
 
   return (
     <Button
+      aria-busy={isPending}
+      aria-label={isPending ? profile.displayName : undefined}
       aria-controls={isOpen ? popoverElementIds.profile : undefined}
       aria-expanded={isOpen}
       aria-haspopup="dialog"
@@ -268,11 +357,17 @@ function SidebarProfileButton({
       }}
       variant="ghost"
     >
-      <span className="profile-avatar">{profile.initials}</span>
-      <span className="profile-copy">
-        <strong>{profile.displayName}</strong>
-        <small>{profile.email}</small>
-      </span>
+      {isPending ? (
+        <SessionIdentityPlaceholder profile />
+      ) : (
+        <>
+          <span className="profile-avatar">{profile.initials}</span>
+          <span className="profile-copy">
+            <strong>{profile.displayName}</strong>
+            <small>{profile.email}</small>
+          </span>
+        </>
+      )}
       <Icon name="more-horizontal" size={18} />
     </Button>
   );
@@ -405,7 +500,6 @@ function SidebarFooter({
 }) {
   return (
     <div className="sidebar-bottom">
-      <SidebarHelpCard />
       <SidebarProfileButton
         isOpen={isOpen}
         isSessionError={isSessionError}
@@ -420,8 +514,8 @@ function SidebarFooter({
  * Renders the sidebar brand and collapse control.
  *
  * @remarks
- * The symbol follows the resolved theme and the wordmark remains accessible
- * text.
+ * The horizontal logo follows the resolved theme and names the brand link
+ * surface for assistive technology.
  *
  * @param props - Brand state and callbacks.
  *
@@ -448,14 +542,12 @@ function SidebarBrand({
   return (
     <div className="brand-row">
       <img
-        alt=""
-        aria-hidden="true"
-        className="brand-mark"
-        height={24}
-        src={`/branding/nexsignvault-symbol-${resolvedTheme}.svg`}
-        width={24}
+        alt="NexSignVault"
+        className="brand-logo"
+        height={33}
+        src={`/branding/nexsignvault-logo-${resolvedTheme}.svg`}
+        width={132}
       />
-      <span className="brand-name">NexSignVault</span>
       <IconButton
         label={t("common:app.collapseMenu")}
         className="sidebar-collapse"
@@ -496,6 +588,7 @@ export function SidebarContents(props: SidebarPartsProps) {
       <SidebarBrand onClose={onCloseSidebar} />
       <WorkspaceSwitcher
         isOpen={isWorkspaceOpen}
+        isSessionError={isSessionError}
         session={session}
         onToggle={(anchorElement) => {
           onToggleOverlay("workspace", anchorElement);

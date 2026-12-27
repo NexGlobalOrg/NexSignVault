@@ -24,3 +24,5 @@ validation only when staged or outgoing commits change `frontend/`.
 - Do not bypass, suppress, stage, or discard validation results.
 - Keep application-specific commands behind the root `Makefile` when an
   interactive or CI entry point is needed.
+
+- Enforce the [mandatory implementation workflow](../frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md): staged plan/changelog validation, formatting, documentation/agent/skill checks, Commitlint, implementation trailer validation, and full quality on pre-push. Every change type uses the same plan and trailer contract.

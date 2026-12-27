@@ -291,7 +291,7 @@ vi.mock("@/app/components/AppMenuPopovers.js", () => ({
 }));
 
 vi.mock("@/modules/envelopes/presentation/index.js", () => ({
-  ["CreateEnvelopeModal"]: mockCreateModal,
+  ["lazyCreateEnvelopeModal"]: mockCreateModal,
   ["EnvelopeDetailModal"]: mockDetailModal,
   ["EnvelopeDisplayStatuses"]: {
     ["AwaitingSignature"]: "awaiting_signature",
@@ -332,6 +332,7 @@ function createOverlayProps(
     anchorElement: trigger,
     session: undefined,
     isSessionError: false,
+    isSessionFetching: false,
     onRetrySession: vi.fn(),
     overlay,
     selectedEnvelope: envelope,
@@ -343,8 +344,6 @@ function createOverlayProps(
     listContacts: vi.fn().mockResolvedValue({ items: [] }),
     onNavigate: vi.fn(),
     onSwitchWorkspace: vi.fn(),
-    updateLanguage: vi.fn().mockResolvedValue(true),
-    onToast: vi.fn(),
     workspaceId: "workspace-a",
   };
 }
@@ -442,15 +441,15 @@ it("renders the selected envelope in its detail modal", () => {
   );
 });
 
-it("renders and closes the new-envelope modal", () => {
+it("renders and closes the new-envelope modal", async () => {
   const onClose = vi.fn();
   render(<AppOverlayLayers {...createOverlayProps(onClose, "new")} />);
 
   fireEvent.click(
-    screen.getByRole("button", { name: closeCreateModalButtonLabel }),
+    await screen.findByRole("button", { name: closeCreateModalButtonLabel }),
   );
   expect(onClose).toHaveBeenCalledOnce();
-  expect(screen.getByTestId(createModalTestId)).toBeInTheDocument();
+  expect(await screen.findByTestId(createModalTestId)).toBeInTheDocument();
 });
 
 it("keeps a toast visible until its exit transition completes", () => {

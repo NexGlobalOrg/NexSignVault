@@ -60,7 +60,6 @@ export function AppSidebarRegion({
         state.setSidebarOpen(false);
       }}
       onNavigate={state.changeSection}
-      onToast={state.showToast}
       onToggleOverlay={toggleOverlay}
       overlay={state.overlay}
       pendingCount={state.pendingCount}
@@ -117,14 +116,13 @@ export function AppOverlayRegion({
       onCreate={state.createEnvelope}
       onDismissToast={state.clearToast}
       onNavigate={state.changeSection}
-      onToast={state.showToast}
       overlay={state.overlay}
       selectedEnvelope={state.selectedEnvelope}
       session={state.session}
       isSessionError={state.isSessionError}
+      isSessionFetching={state.isSessionFetching}
       onRetrySession={state.retrySessionQuery}
       onSwitchWorkspace={state.switchWorkspace}
-      updateLanguage={state.updateLanguage}
       toast={state.toast}
       workspaceId={state.workspaceId}
     />

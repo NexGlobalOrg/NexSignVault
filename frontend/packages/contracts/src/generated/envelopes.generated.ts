@@ -88,7 +88,7 @@ export interface paths {
         };
         /**
          * List workspace documents
-         * Returns document metadata in reverse creation order for one workspace.
+         * Returns filtered, sorted and paginated document metadata for one workspace.
          */
         get: operations["listDocuments"];
         put?: never;
@@ -240,7 +240,7 @@ export interface paths {
         };
         /**
          * List workspace contacts
-         * Returns workspace contacts matched by search text and lifecycle status.
+         * Returns workspace contacts matched by server search, lifecycle status, sorting and one-based pagination.
          */
         get: operations["listContacts"];
         put?: never;
@@ -364,13 +364,13 @@ export interface components {
              */
             status: "draft" | "published" | "archived";
             /**
-             * Timestamp when the template was created.
+             * Timestamp when the template was created. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            createdAt: string;
+            createdAt: components["schemas"]["UtcTimestamp"];
             /**
-             * Timestamp when the template was last changed.
+             * Timestamp when the template was last changed. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            updatedAt: string;
+            updatedAt: components["schemas"]["UtcTimestamp"];
         };
         /**
          * Matching workspace templates.
@@ -437,22 +437,38 @@ export interface components {
              */
             status: "active" | "archived";
             /**
-             * Timestamp when the contact was created.
+             * Timestamp when the contact was created. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            createdAt: string;
+            createdAt: components["schemas"]["UtcTimestamp"];
             /**
-             * Timestamp when the contact was last changed.
+             * Timestamp when the contact was last changed. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            updatedAt: string;
+            updatedAt: components["schemas"]["UtcTimestamp"];
         };
         /**
-         * Matching workspace contacts.
+         * Paginated workspace contact page, matching-item totals and page boundaries.
          */
         ContactCollection: {
             /**
-             * Contact records matching the current workspace query.
+             * Contact records included in the requested page after filtering and sorting.
              */
             items: components["schemas"]["Contact"][];
+            /**
+             * One-based page number actually returned; it is bounded by the available page count.
+             */
+            page: number;
+            /**
+             * Requested number of contacts per page.
+             */
+            pageSize: number;
+            /**
+             * Number of contacts matching the filters before pagination.
+             */
+            totalItems: number;
+            /**
+             * Number of pages required to contain all matching contacts at the requested page size.
+             */
+            totalPages: number;
         };
         /**
          * Fields used to create a workspace contact.
@@ -523,18 +539,34 @@ export interface components {
              */
             size: number;
             /**
-             * Time the document was stored, expressed as an RFC 3339 date-time.
+             * Time the document was stored, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            createdAt: string;
+            createdAt: components["schemas"]["UtcTimestamp"];
         };
         /**
-         * Document metadata available in the selected workspace.
+         * Paginated document metadata available in the selected workspace.
          */
         DocumentCollection: {
             /**
-             * Workspace documents in reverse creation order, with no file content embedded.
+             * Workspace documents matching the query for the current page, with no file content embedded.
              */
             items: components["schemas"]["DocumentMetadata"][];
+            /**
+             * One-based page number actually returned; it is bounded by the available page count.
+             */
+            page: number;
+            /**
+             * Requested number of document records per page.
+             */
+            pageSize: number;
+            /**
+             * Number of document records matching the query before pagination.
+             */
+            totalItems: number;
+            /**
+             * Number of pages required to contain all matching documents at the requested page size.
+             */
+            totalPages: number;
         };
         /**
          * Fields required to create an unsent envelope draft.
@@ -570,9 +602,9 @@ export interface components {
              */
             status: "draft";
             /**
-             * Time the envelope draft was created, expressed as an RFC 3339 date-time.
+             * Time the envelope draft was created, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            createdAt: string;
+            createdAt: components["schemas"]["UtcTimestamp"];
         };
         /**
          * Envelope fields shown in collection and search results.
@@ -595,13 +627,13 @@ export interface components {
              */
             status: components["schemas"]["EnvelopeStatus"];
             /**
-             * Time the envelope was created, expressed as an RFC 3339 date-time.
+             * Time the envelope was created, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            createdAt: string;
+            createdAt: components["schemas"]["UtcTimestamp"];
             /**
-             * Time the envelope was most recently updated, expressed as an RFC 3339 date-time.
+             * Time the envelope was most recently updated, expressed as an RFC 3339 date-time. The API representation is canonical UTC RFC 3339 and ends with `Z`.
              */
-            updatedAt: string;
+            updatedAt: components["schemas"]["UtcTimestamp"];
         };
         /**
          * Business lifecycle state of an envelope. `awaiting_signature` is waiting for a recipient, `cancelled` was stopped before completion, `completed` has finished signing, `draft` has not been sent, `expired` exceeded its signing deadline, `expiring_soon` is approaching its deadline, and `in_review` is awaiting an internal review step.
@@ -671,14 +703,45 @@ export interface components {
             hasMore: boolean;
         };
         /**
-         * Presentation preferences that may be updated through session.
+         * Absolute instant represented as RFC 3339 / ISO 8601 UTC. All API and persisted absolute timestamps MUST use the UTC designator `Z`; numeric offsets and timezone-less date-times are not accepted. Date-only values use a separate calendar-date schema and are never timezone converted.
+         */
+        UtcTimestamp: string;
+        /**
+         * Date-only Gregorian calendar value in ISO 8601 `YYYY-MM-DD` form. It is not an instant, has no timezone, and must not be shifted by timezone conversion.
+         */
+        CalendarDate: string;
+        /**
+         * Named IANA timezone validated against the server's timezone database. Fixed UTC offsets are not valid timezone identifiers.
+         */
+        IanaTimeZoneIdentifier: string;
+        /**
+         * User preference for resolving local date and time presentation.
+         */
+        TimeZonePreference: {
+            /**
+             * Follow the current browser's validated IANA timezone.
+             */
+            mode: "automatic";
+        } | {
+            /**
+             * Use the explicitly selected IANA timezone.
+             */
+            mode: "manual";
+            zone: components["schemas"]["IanaTimeZoneIdentifier"];
+        };
+        /**
+         * Partial presentation preferences updated for the authenticated user.
          */
         SessionPreferencesUpdate: {
             /**
              * Preferred BCP 47 language tag.
              */
-            language: "en" | "pt-BR";
-        };
+            language?: "en" | "pt-BR";
+            /**
+             * Automatic browser-based or manually selected IANA timezone preference.
+             */
+            timeZone?: components["schemas"]["TimeZonePreference"];
+        } | unknown | unknown;
         /**
          * Authenticated user and selected workspace context.
          */
@@ -774,6 +837,10 @@ export interface components {
              * Preferred BCP 47 language tag.
              */
             language: "en" | "pt-BR";
+            /**
+             * User-scoped automatic or manual timezone preference.
+             */
+            timeZone: components["schemas"]["TimeZonePreference"];
         };
         /**
          * Machine-readable error envelope following the Problem Details format, extended with a NexSignVault error code and optional validation details.
@@ -892,9 +959,31 @@ export interface operations {
                 };
             };
             /**
+             * The supplied workspace identifier is malformed or inaccessible.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
              * A syntactically valid request contains fields that violate the envelope constraints.
              */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * The envelope draft could not be persisted.
+             */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1121,7 +1210,32 @@ export interface operations {
     };
     listDocuments: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * Optional case-insensitive filename search.
+                 */
+                search?: string;
+                /**
+                 * Optional stored-size range filter; an empty value includes every documented size.
+                 */
+                sizeRange?: "" | "small" | "medium" | "large";
+                /**
+                 * One-based page number; defaults to 1 and is limited to 1000.
+                 */
+                page?: number;
+                /**
+                 * Number of document records requested per page; defaults to 25 and must be between 1 and 100.
+                 */
+                pageSize?: number;
+                /**
+                 * Field used to order matching documents before pagination.
+                 */
+                sortBy?: "name" | "createdAt" | "size";
+                /**
+                 * Direction applied to the selected document sort field.
+                 */
+                sortOrder?: "asc" | "desc";
+            };
             header: {
                 /**
                  * Workspace whose document metadata is requested. Production APIs must verify access for the authenticated principal. The value must contain 1 to 128 characters and at least one non-whitespace character.
@@ -1148,6 +1262,17 @@ export interface operations {
              * The workspace identifier is absent or inaccessible.
              */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * A document search, size range, pagination, or sort value violates the accepted constraints.
+             */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1572,6 +1697,17 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /**
+             * Template search or status query values violate the accepted constraints.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     createTemplate: {
@@ -1599,6 +1735,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Template"];
+                };
+            };
+            /**
+             * The workspace identifier is absent or inaccessible.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /**
@@ -1652,6 +1799,17 @@ export interface operations {
                 };
             };
             /**
+             * The workspace identifier is absent or inaccessible.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
              * The template does not exist in the selected workspace.
              */
             404: {
@@ -1694,19 +1852,57 @@ export interface operations {
                     "application/json": components["schemas"]["Template"];
                 };
             };
+            /**
+             * The workspace identifier is absent or inaccessible.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * The source template does not exist in the selected workspace.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     listContacts: {
         parameters: {
             query?: {
                 /**
-                 * Case-insensitive text matched against contact names, email addresses, and companies.
+                 * Optional case-insensitive text matched against contact names, email addresses, and companies. At most 120 characters are accepted.
                  */
                 search?: string;
                 /**
-                 * Lifecycle status used to filter the contact collection.
+                 * Lifecycle status used to filter the contact collection; `all` disables status filtering.
                  */
                 status?: "all" | "active" | "archived";
+                /**
+                 * One-based page number; defaults to 1. Values below 1 or above the JavaScript safe-integer limit are rejected.
+                 */
+                page?: number;
+                /**
+                 * Number of matching contacts requested per page; defaults to 25 and must be between 1 and 100.
+                 */
+                pageSize?: number;
+                /**
+                 * Field used to order matching contacts before pagination; defaults to updatedAt.
+                 */
+                sortBy?: "name" | "email" | "company" | "updatedAt" | "createdAt";
+                /**
+                 * Direction applied to the selected sort field; accepts `asc` or `desc` and defaults to `desc`.
+                 */
+                sortOrder?: "asc" | "desc";
             };
             header: {
                 /**
@@ -1720,7 +1916,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /**
-             * Matching workspace contacts.
+             * Matching workspace contacts and pagination totals.
              */
             200: {
                 headers: {
@@ -1728,6 +1924,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactCollection"];
+                };
+            };
+            /**
+             * The workspace identifier is absent or the caller cannot access that workspace.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * A list filter, page, page size, or sort value violates the accepted constraints.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * An unexpected server failure prevented retrieval of the contact collection.
+             */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -1757,6 +1986,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Contact"];
+                };
+            };
+            /**
+             * The workspace identifier is absent or inaccessible.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * The contact request violates accepted constraints.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -1799,9 +2050,31 @@ export interface operations {
                 };
             };
             /**
+             * The workspace identifier is absent or inaccessible.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
              * The contact does not exist in the selected workspace.
              */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * The contact update violates accepted constraints.
+             */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1839,6 +2112,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Contact"];
+                };
+            };
+            /**
+             * The workspace identifier is absent or inaccessible.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
+             * The source contact does not exist in the selected workspace.
+             */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

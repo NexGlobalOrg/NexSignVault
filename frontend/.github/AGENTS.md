@@ -15,3 +15,4 @@
 - Use the [instruction-governance policy](../docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md)
   when adding, moving, or consolidating skill guidance.
 - Update linked skills when their procedures or enforcement tools change.
+- Skills and instructions implement the [mandatory implementation workflow](../docs/engineering/IMPLEMENTATION_WORKFLOW.md); keep catalog, activation matrix, and skill procedures in sync when it changes.

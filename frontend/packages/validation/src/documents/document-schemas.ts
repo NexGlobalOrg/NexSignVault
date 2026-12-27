@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { utcTimestampSchema } from "@/time/index.js";
+
 /**
  * Maximum one-based page accepted by the document collection contract.
  *
@@ -55,7 +57,7 @@ export const documentMetadataSchema = z.strictObject({
     .int()
     .min(documentConstraints.minimumSize)
     .max(documentConstraints.maximumSize),
-  createdAt: z.iso.datetime(),
+  createdAt: utcTimestampSchema,
 });
 
 /**
@@ -83,10 +85,10 @@ export const renameDocumentSchema = z.strictObject({
  */
 export const documentCollectionSchema = z.strictObject({
   items: z.array(documentMetadataSchema),
-  page: z.number().int().min(1).max(MAX_DOCUMENT_PAGE).optional(),
-  pageSize: z.number().int().min(1).max(MAX_DOCUMENT_PAGE_SIZE).optional(),
-  totalItems: z.number().int().min(0).optional(),
-  totalPages: z.number().int().min(0).optional(),
+  page: z.number().int().min(1).max(MAX_DOCUMENT_PAGE),
+  pageSize: z.number().int().min(1).max(MAX_DOCUMENT_PAGE_SIZE),
+  totalItems: z.number().int().min(0),
+  totalPages: z.number().int().min(0),
 });
 
 /**

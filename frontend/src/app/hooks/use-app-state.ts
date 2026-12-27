@@ -1,15 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { AppDependencies } from "@/app/contracts/app-dependencies.js";
 import { useAppNavigationState } from "@/app/hooks/use-app-navigation-state.js";
 import { useCurrentSessionQuery } from "@/app/hooks/use-current-session-query.js";
-import { useEnvelopeState } from "@/app/hooks/use-envelope-state.js";
 import { useToastState } from "@/app/hooks/use-toast-state.js";
 import { AppSections, type Section } from "@/app/navigation.js";
+import type { SessionViewModel } from "@/app/presentation/models/session-view-model.js";
 import { getAppConfig, setRuntimeWorkspaceId } from "@/config/app-config.js";
 import type { NexSignVaultLanguage } from "@/i18n/resources.js";
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
-import { EnvelopeFilters } from "@/modules/envelopes/presentation/index.js";
+import {
+  EnvelopeFilters,
+  useEnvelopeState,
+} from "@/modules/envelopes/presentation/index.js";
 
 /**
  * Describes the complete application state exposed to the UI composition.
@@ -72,6 +75,61 @@ type AppState = ReturnType<typeof useEnvelopeState> &
   };
 
 /**
+ * Adopts the authorized session workspace when configuration omitted a scope.
+ *
+ * @remarks
+ * Existing configured scopes are never replaced by session initialization.
+ *
+ * @param session - Validated session presentation, when available.
+ *
+ * @param setWorkspaceId - Updates the application query scope.
+ *
+ * @returns Nothing; synchronizes runtime configuration and query scope.
+ *
+ */
+function useWorkspaceResolution(
+  session: SessionViewModel | undefined,
+  setWorkspaceId: (workspaceId: string) => void,
+): void {
+  const needsWorkspaceResolution = getAppConfig().workspaceId === undefined;
+  const restoredWorkspaceId = session?.activeWorkspace.id;
+
+  useEffect(() => {
+    const canResolveWorkspace =
+      needsWorkspaceResolution && restoredWorkspaceId !== undefined;
+    if (canResolveWorkspace) {
+      setRuntimeWorkspaceId(restoredWorkspaceId);
+      setWorkspaceId(restoredWorkspaceId);
+    }
+  }, [needsWorkspaceResolution, restoredWorkspaceId, setWorkspaceId]);
+}
+
+/**
+ * Checks that session context authorizes the current workspace.
+ *
+ * @remarks Cached sessions are rejected after explicit access failures.
+ *
+ * @param sessionState - Session query result.
+ *
+ * @param workspaceId - Current workspace scope.
+ *
+ * @returns Whether workspace requests can proceed.
+ *
+ */
+function isWorkspaceAuthorized(
+  sessionState: ReturnType<typeof useCurrentSessionQuery>,
+  workspaceId: string,
+): boolean {
+  const isAccessFailure =
+    sessionState.sessionErrorCode === "UNAUTHENTICATED" ||
+    sessionState.sessionErrorCode === "PERMISSION_DENIED" ||
+    sessionState.sessionErrorCode === "WORKSPACE_NOT_FOUND";
+  return (
+    sessionState.session?.activeWorkspace.id === workspaceId && !isAccessFailure
+  );
+}
+
+/**
  * Composes navigation, overlay, toast, and envelope server state.
  *
  * @remarks
@@ -92,6 +150,12 @@ export function useAppState(dependencies: AppDependencies): AppState {
     getAppConfig().workspaceId ?? "unconfigured-workspace",
   );
 
+  const sessionState = useCurrentSessionQuery({
+    getCurrentSession: dependencies.getCurrentSession,
+    updatePreferences: dependencies.updateSessionPreferences,
+    workspaceId,
+  });
+  useWorkspaceResolution(sessionState.session, setWorkspaceId);
   const envelopeState = useEnvelopeState(
     dependencies,
     {
@@ -101,13 +165,8 @@ export function useAppState(dependencies: AppDependencies): AppState {
       showToast: toast.showToast,
       t,
     },
-    { workspaceId },
+    { workspaceId, enabled: isWorkspaceAuthorized(sessionState, workspaceId) },
   );
-  const sessionState = useCurrentSessionQuery({
-    getCurrentSession: dependencies.getCurrentSession,
-    updatePreferences: dependencies.updateSessionPreferences,
-    workspaceId,
-  });
 
   /**
    * Changes the active workspace used by all workspace-scoped HTTP ports.

@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import { paginationConstraints } from "@nexsignvault/contracts";
+
+import { utcTimestampSchema } from "@/time/index.js";
+
 /**
  * Shared limits and runtime validation for workspace templates.
  *
@@ -23,6 +27,23 @@ export const templateConstraints = {
 export const templateStatusSchema = z.enum(["draft", "published", "archived"]);
 
 /**
+ * Validates normalized search and lifecycle filters for the template collection.
+ *
+ * @remarks
+ * The template listing is not paginated; only server-side search and status
+ * filtering are part of the canonical contract.
+ *
+ */
+export const listTemplatesQuerySchema = z.strictObject({
+  search: z
+    .string()
+    .trim()
+    .max(paginationConstraints.maximumSearchLength)
+    .optional(),
+  status: z.enum(["all", "draft", "published", "archived"]).default("all"),
+});
+
+/**
  * Validates template metadata returned by template operations.
  *
  * @remarks
@@ -38,8 +59,8 @@ export const templateSchema = z.strictObject({
     .regex(/\S/u),
   description: z.string().max(templateConstraints.maximumDescriptionLength),
   status: templateStatusSchema,
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
+  createdAt: utcTimestampSchema,
+  updatedAt: utcTimestampSchema,
 });
 
 /**
@@ -113,3 +134,11 @@ export type Template = z.infer<typeof templateSchema>;
  *
  */
 export type TemplateCollection = z.infer<typeof templateCollectionSchema>;
+/**
+ * Normalized search and lifecycle filters for a template collection request.
+ *
+ * @remarks
+ * Defaults are applied before the template controller evaluates the query.
+ *
+ */
+export type ListTemplatesQuery = z.output<typeof listTemplatesQuerySchema>;

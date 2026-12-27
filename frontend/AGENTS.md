@@ -1,75 +1,113 @@
 # Web application instructions
 
+## Architecture and ownership
+
 - `frontend/` is the sole pnpm workspace. Canonical API sources remain in
   repository-root `../contracts/`; generated TypeScript belongs in
-  `packages/contracts/`.
+  `packages/contracts/`. Read the owning `AGENTS.md` at each boundary.
 - Use `@/` for application-owned imports and `@nexsignvault/*` for public
   workspace package exports. Do not use relative imports or private package
   paths in application source.
 - Keep React presentation free of direct HTTP and persistence code. Bind
   application ports to concrete adapters only in `src/app/composition/`.
-- Keep API records separate from feature display models. Presentation models
-  are UI contracts, not domain entities. Cross-feature imports must use the
-  target feature's public application or presentation index.
-- Keep application and domain code independent of infrastructure adapters;
-  verify dependency direction with `pnpm lint:architecture`.
-- Consume Nex UI only through public `@nex-ui/react` exports; do not import
-  sibling source, deep paths, or icon vendors directly. The current private
-  tarball is an unpublished integration artifact, not permission to consume
-  sibling source or use an unrelated registry package. A coordinated task may
-  pack a verified Nex UI build into a newly versioned vendor artifact; this
-  does not authorize publication or commits.
-- Use Nex UI primitives and semantic CSS tokens where their contracts fit.
-  Keep ordinary content neutral, use primary/accent for brand and selection,
-  and reserve info/success/warning/danger for real semantic states. Avoid
-  per-record decorative colors.
-- Do not add a second generic component library or browser-native title
-  tooltips to interactive controls. Use the public Nex UI API with explicit
-  accessible labels and descriptions; feature-owned components are for
-  genuinely domain-specific composition.
-- Keep translations in locale resources; preserve keyboard, responsive, and
-  screen-reader behavior when changing the interface.
-- Keep mock and production configuration explicitly separated. Follow
-  `docs/engineering/ASYNC_FEEDBACK.md` for query and mutation feedback.
-- Use Nex UI's structured skeletons for predictable page, table, list, grid,
-  search, and async-option content. Keep labels and query state in the frontend,
-  preserve cached results during refetch, and never expose placeholders as
-  selectable or actionable controls.
-- Every new asynchronous content component must provide a contextual skeleton
-  unless another representation is explicitly justified. Every new page must
-  define initial loading, background refresh, success, empty, and error states;
-  unfinished loading behavior prevents feature completion.
-- Approved product interactions require working end-to-end behavior through
-  application ports and HTTP contracts; do not hide missing functionality,
-  add empty callbacks, or report simulated success. Record unimplemented and
-  unverified behavior honestly in the feature coverage inventory.
-- Configure randomized latency only through validated mock-mode environment
-  settings passed to the development/demo MSW startup. Never delay production
-  HTTP adapters or unit-test handlers.
+- Keep API records separate from feature display models. Presentation models are
+  UI contracts, not domain entities. Cross-feature imports must use the target
+  feature's public application or presentation index.
+- Keep application and domain code independent of infrastructure adapters; verify
+  dependency direction with `pnpm lint:architecture`.
+- Consume Nex UI only through its public package contract and follow
+  [package release consumption](.github/skills/package-release-consumption/SKILL.md).
+  The canonical published dependency is `@gabrielalmeidaflores/nex-ui` from
+  GitHub Packages with an exact version pin. The existing `@nex-ui/react` and
+  `frontend/vendor/` baseline is a migration-blocked exception only. Do not add
+  or refresh vendor archives, import sibling source or deep paths, use an
+  unrelated registry package, or require a sibling Nex UI checkout.
+- Use `.github/skills/frontend-architecture/SKILL.md` for feature ownership,
+  dependency direction, shared UI, and application composition changes.
+
+## Product behavior and UI quality
+
+- Use Nex UI primitives and semantic CSS tokens where their contracts fit. Keep
+  ordinary content neutral, use primary/accent for brand and selection, and
+  reserve info/success/warning/danger for real semantic states. Do not add a
+  second generic component library, native title tooltips, or browser-default
+  controls.
+- Preserve keyboard, responsive, and screen-reader behavior. Keep translations
+  in locale resources. Configure table alignment once at the column contract and
+  let headers, cells, sortable controls, composite content, and skeletons inherit
+  it; never override header/cell alignment or padding in page CSS. Shared
+  pagination owns its padding and minimum height; use matching loading tokens.
+- Keep mock and production configuration separated. Randomized latency belongs
+  only at the validated mock-mode MSW startup boundary; never delay production
+  adapters or unit-test handlers.
+- Preserve UTC RFC 3339 `Z` absolute timestamps at contracts and persistence
+  boundaries, date-only `YYYY-MM-DD` calendar values without timezone shifting,
+  and user-scoped IANA presentation timezone. Use shared UTC/timezone formatting
+  and validation helpers; never store fixed offsets as timezone identities.
+  Follow [UTC and timezone policy](docs/engineering/UTC_AND_TIMEZONE.md).
+- Before visible UI/style changes, read [UX guidance](docs/ux/README.md), the
+  measurable visual standards and AI-generated UI anti-patterns in
+  [UX guidelines](docs/ux/GUIDELINES.md) and
+  [anti-patterns](docs/ux/ANTI_PATTERNS.md), and activate
+  [visual quality](.github/skills/visual-quality/SKILL.md). Reuse existing design
+  patterns and public Nex UI components; use
+  [product completeness](.github/skills/product-completeness/SKILL.md) for
+  capability or journey changes and record the chosen composition before editing.
+- The visual quality gate and visual self-review are mandatory before declaring
+  UI work complete. Inspect the rendered interface for typography, spacing,
+  alignment, proportions, hierarchy, color, responsiveness, states, loading, and
+  themes. When browser inspection is available, capture before-and-after
+  screenshots and compare rendered components against approved Storybook
+  examples. Passing lint, type checks, builds, or unit tests alone is not enough
+  evidence. If inspection is unavailable, report the implementation as visually
+  unverified and list uninspected states.
+- Approved interactions must use real application ports and HTTP contracts; do
+  not hide missing functionality, use empty callbacks, or report simulated
+  success. Record unimplemented and unverified behavior honestly.
+
+## Loading, navigation, and domain behavior
+
+- Loading and async feedback requirements are owned by
+  [async feedback](docs/engineering/ASYNC_FEEDBACK.md). Every asynchronous read
+  or mutation exposes real pending state, preserves cached controls and rows
+  during revalidation, prevents duplicate submissions, and distinguishes loading,
+  success, empty, and error states. Never fabricate request completion with
+  frontend timers. Use structured Nex UI skeleton compositions where they fit;
+  never expose placeholders as selectable or actionable controls.
+- Treat the browser URL as navigation authority: preserve valid destinations
+  through bootstrap, pending session/workspace initialization, history, and deep
+  links; never redirect unknown paths silently. Keep splash behavior independent
+  of navigation and mocked/real backends. Shareable non-sensitive view state
+  belongs in URLs when supported, with navigation regression tests.
+- Business behavior, data transformations, and feature state remain independently
+  testable; do not move a component monolith into a monolithic hook. Use
+  `.github/skills/mock-backend/SKILL.md` for mock API or persistence changes.
+
+## Source, testing, and governance
+
 - `packages/eslint-plugin-nexsignvault/` is the canonical owner of custom
-  JavaScript and TypeScript source rules. Reuse maintained ESLint rules first,
-  keep source enforcement in `pnpm lint`, and do not add redundant standalone
-  source validators. CSS rules belong to Stylelint; repository-wide
-  filesystem and suppression policy belongs to quality governance.
+  JavaScript/TypeScript rules. Reuse maintained rules first, keep source
+  enforcement in `pnpm lint`, and do not add redundant standalone source
+  validators. CSS rules belong to Stylelint; filesystem/suppression policy
+  belongs to quality governance.
 - Source documentation must communicate meaningful, implementation-verified
-  purpose or behavior. Comment presence, format labels, and tag-only blocks
-  are insufficient; lint enforces detectable structure while reviewers assess
-  semantic accuracy.
-- Before substantive frontend work, create or update an implementation record
-  and linked changelog entry. Follow
-  `docs/engineering/IMPLEMENTATION_TRACEABILITY.md` for statuses, commit
-  trailers, and staged/range validation.
-- Run `pnpm lint` for the canonical ESLint command. The frontend `prepare`
-  lifecycle builds the plugin for editor resolution; open the repository root
-  so `.vscode/settings.json` can route editor tooling to this workspace.
-- Unit tests are the only authorized automated testing strategy. Keep
-  assertions isolated to the unit under test with controlled fixtures and
-  mocks; do not introduce browser, integration, visual-regression, screenshot,
-  acceptance, or E2E testing infrastructure without explicit user
-  authorization.
-- Use `.github/skills/frontend-architecture/SKILL.md` for changes to feature ownership,
-  dependency direction, shared UI, or application composition.
-- Add or update focused unit tests for behavior changes. Do not treat
-  historical test instructions or audit evidence as current policy.
+  purpose or behavior; comment presence, format labels, and tag-only blocks are
+  insufficient. Follow [source documentation](docs/engineering/SOURCE_CODE_DOCUMENTATION.md).
+- Unit tests are the only authorized automated testing strategy. Keep assertions
+  isolated with controlled fixtures and mocks; do not introduce browser,
+  integration, visual-regression, screenshot, acceptance, or E2E infrastructure
+  without explicit authorization.
+- Every frontend implementation, bug fix, refactor, documentation change,
+  dependency change, and configuration change follows the
+  [mandatory implementation workflow](docs/engineering/IMPLEMENTATION_WORKFLOW.md).
+  Read applicable AGENTS/skills, create and validate the plan and linked
+  changelog entry before edits, implement with unit tests, execute applicable
+  skills and lint, run affected tests, type checks and build/architecture
+  checks, fix every finding, record actual results, and commit atomically.
+  Follow
+  [implementation traceability](docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
+  for record lifecycle, trailers, and staged/range validation.
+- Run `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` for graph-backed local affected validation during development (`pnpm validate:affected` remains a compatibility alias), and record any fallback; comprehensive `pnpm quality` remains mandatory before final closure. Run `pnpm lint` for canonical ESLint; the `prepare` lifecycle builds the custom plugin for editor resolution. Open the repository root so
+  `.vscode/settings.json` routes editor tooling to this workspace.
 - Keep frontend-specific docs and Copilot customizations here; do not create
   `backend/` unless backend work is requested.

@@ -1,5 +1,6 @@
 import type { ContactPort } from "@/modules/contacts/application/contact-port.js";
-import { ContactCard } from "@/modules/contacts/presentation/ContactCard.js";
+import { ContactEditDialog } from "@/modules/contacts/presentation/ContactEditDialog.js";
+import { ContactTable } from "@/modules/contacts/presentation/ContactTable.js";
 import type { ContactCollectionState } from "@/modules/contacts/presentation/use-contact-collection.js";
 import { useContactEdit } from "@/modules/contacts/presentation/use-contact-edit.js";
 
@@ -44,17 +45,20 @@ interface ContactGridProps {
  */
 export function ContactGrid({ collection, contacts }: ContactGridProps) {
   const edit = useContactEdit();
+  const editingItem = edit.editingItem;
+  const hasEditingItem = editingItem !== null;
   return (
-    <div className="workspace-collection-grid">
-      {collection.items.map((item) => (
-        <ContactCard
-          key={item.id}
-          item={item}
-          contacts={contacts}
+    <>
+      <ContactTable collection={collection} contacts={contacts} edit={edit} />
+      {hasEditingItem ? (
+        <ContactEditDialog
           act={collection.act}
+          contacts={contacts}
           edit={edit}
+          item={editingItem}
+          open={edit.editingId !== null}
         />
-      ))}
-    </div>
+      ) : null}
+    </>
   );
 }

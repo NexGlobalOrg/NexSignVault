@@ -1,6 +1,8 @@
 import {
   Button,
   DataTable,
+  dataTableColumnAlignments,
+  dataTableColumnMinWidths,
   Icon,
   IconButton,
   type DataTableColumn,
@@ -120,28 +122,33 @@ function createEnvelopeSkeletonColumns(
 ): readonly SkeletonTableColumn[] {
   return [
     {
+      alignment: dataTableColumnAlignments.resource,
       id: "document",
       label: t(envelopeTableLabelKeys.document),
       placeholderWidth: "8rem",
       shape: "avatar-text",
     },
     {
+      alignment: dataTableColumnAlignments.person,
       id: "participant",
       label: t(envelopeTableLabelKeys.participant),
       placeholderWidth: "7rem",
     },
     {
+      alignment: dataTableColumnAlignments.status,
       id: "status",
       label: t(envelopeTableLabelKeys.status),
       placeholderWidth: "5rem",
       shape: "badge",
     },
     {
+      alignment: dataTableColumnAlignments.date,
       id: "updated",
       label: t(envelopeTableLabelKeys.updated),
       placeholderWidth: "5rem",
     },
     {
+      alignment: dataTableColumnAlignments.action,
       headerVisuallyHidden: true,
       id: "actions",
       label: t(envelopeTableLabelKeys.actions),
@@ -196,8 +203,10 @@ function createDocumentColumn(
   onOpen: (envelope: Envelope) => void,
 ): DataTableColumn<Envelope> {
   return {
+    alignment: dataTableColumnAlignments.resource,
     header: t(envelopeTableLabelKeys.document),
     id: "document",
+    minWidth: dataTableColumnMinWidths.resource,
     renderCell: (envelope) => (
       <Button
         className="document-cell document-cell-button"
@@ -235,8 +244,10 @@ function createParticipantColumn(
   t: ReturnType<typeof useNexSignVaultTranslation>["t"],
 ): DataTableColumn<Envelope> {
   return {
+    alignment: dataTableColumnAlignments.person,
     header: t(envelopeTableLabelKeys.participant),
     id: "participant",
+    minWidth: dataTableColumnMinWidths.person,
     renderCell: (envelope) => (
       <div className="person-cell">
         <span className="person-avatar">{envelope.initials}</span>
@@ -261,8 +272,10 @@ function createStatusColumn(
   t: ReturnType<typeof useNexSignVaultTranslation>["t"],
 ): DataTableColumn<Envelope> {
   return {
+    alignment: dataTableColumnAlignments.status,
     header: t(envelopeTableLabelKeys.status),
     id: "status",
+    minWidth: dataTableColumnMinWidths.status,
     renderCell: (envelope) => <StatusBadge status={envelope.status} />,
   };
 }
@@ -282,8 +295,10 @@ function createUpdatedColumn(
   t: ReturnType<typeof useNexSignVaultTranslation>["t"],
 ): DataTableColumn<Envelope> {
   return {
+    alignment: dataTableColumnAlignments.date,
     header: t(envelopeTableLabelKeys.updated),
     id: "updated",
+    minWidth: dataTableColumnMinWidths.date,
     renderCell: (envelope) => (
       <span className="updated-cell">{envelope.updatedAt}</span>
     ),
@@ -309,10 +324,12 @@ function createActionsColumn(
   onOpen: (envelope: Envelope) => void,
 ): DataTableColumn<Envelope> {
   return {
+    alignment: dataTableColumnAlignments.action,
     header: (
       <span className="sr-only">{t(envelopeTableLabelKeys.actions)}</span>
     ),
     id: "actions",
+    minWidth: dataTableColumnMinWidths.action,
     renderCell: (envelope) => (
       <IconButton
         label={t(envelopeTableLabelKeys.viewDocument, {

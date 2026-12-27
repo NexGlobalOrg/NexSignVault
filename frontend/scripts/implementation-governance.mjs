@@ -208,7 +208,7 @@ function parseRecord(filePath, contents, findings) {
  * Identifier and filename checks are separate from title semantics; reviewers
  * ensure that the slug accurately describes the implementation.
  *
- * @param filePath - Record file path.
+ * @param filePath - Path of the implementation record used when reporting naming diagnostics.
  *
  * @param metadata - Parsed YAML frontmatter.
  *

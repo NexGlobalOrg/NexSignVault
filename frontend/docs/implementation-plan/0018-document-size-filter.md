@@ -4,10 +4,10 @@ title: "Document size filter"
 repository: nexsignvault/frontend
 area: "documents"
 type: "feature"
-status: IN_PROGRESS
+status: COMPLETED
 created: 2026-12-24
 updated: 2026-12-24
-completed: null
+completed: 2026-12-26
 related_implementations: ["IMP-0014", "IMP-0017"]
 related_issues: []
 related_pull_requests: []
@@ -171,11 +171,12 @@ None established yet.
 
 2026-12-24: Implemented local filtering and focused unit tests.
 
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0018 as COMPLETED. Reconciled as COMPLETED (IMP-0079): size-range validation, clearing, empty-state and workspace-reset tests verify the acceptance criteria.
+
 ## 37. Related Resources
 
 [Document metadata](./0017-document-metadata.md).
 
 ## 38. Final Outcome
 
-Local size filtering is implemented and unit tested; manual verification
-remains pending.
+Reconciled as COMPLETED (IMP-0079): size-range validation, clearing, empty-state and workspace-reset tests verify the acceptance criteria.

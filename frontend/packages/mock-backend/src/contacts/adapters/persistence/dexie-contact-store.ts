@@ -1,6 +1,7 @@
 import dexie, { type Table } from "dexie";
 
 import { contactSchema, type Contact } from "@nexsignvault/validation/contacts";
+import { serializeUtcTimestamp } from "@nexsignvault/validation/time";
 
 import type { ContactStore } from "@/contacts/application/contact-store.js";
 
@@ -186,7 +187,7 @@ export class DexieContactStore implements ContactStore {
       const next = contactSchema.parse({
         ...record.contact,
         ...changes,
-        updatedAt: new Date().toISOString(),
+        updatedAt: serializeUtcTimestamp(new Date()),
       });
       await this.database.contacts.put({ ...record, contact: next });
       return next;

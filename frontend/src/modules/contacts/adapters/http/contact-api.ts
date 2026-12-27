@@ -2,6 +2,7 @@ import {
   contactCollectionSchema,
   contactSchema,
 } from "@nexsignvault/validation/contacts";
+import type { ListContactsQuery } from "@nexsignvault/validation/contacts";
 
 import { getAppConfig } from "@/config/app-config.js";
 import {
@@ -39,6 +40,33 @@ const { invalid, request, readJson } = createWorkspaceJsonTransport(
 );
 
 /**
+ * Serializes normalized paginated contact query values for the HTTP endpoint.
+ *
+ * @remarks
+ * Search is omitted when empty so the endpoint applies its canonical default.
+ *
+ * @param query - Validated contact search, filter, sort and pagination values.
+ *
+ * @returns Query parameters accepted by the canonical contacts list operation.
+ *
+ */
+function createContactListParams(query: ListContactsQuery): URLSearchParams {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+    sortBy: query.sortBy,
+    sortOrder: query.sortOrder,
+    status: query.status,
+  });
+  const search = query.search;
+  const hasSearch = search !== undefined && search.length > 0;
+  if (hasSearch) {
+    params.set("search", search);
+  }
+  return params;
+}
+
+/**
  * Contract-backed contact HTTP adapter.
  *
  * @remarks
@@ -47,8 +75,8 @@ const { invalid, request, readJson } = createWorkspaceJsonTransport(
  *
  */
 export const contactApi: ContactPort = {
-  async list(search, status, signal) {
-    const params = new URLSearchParams({ search, status });
+  async list(query, signal) {
+    const params = createContactListParams(query);
     const response = await request(`/api/v1/contacts?${params}`, signal, {
       method: "GET",
     });

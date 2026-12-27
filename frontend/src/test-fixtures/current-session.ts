@@ -51,5 +51,5 @@ export const CURRENT_SESSION_FIXTURE: CurrentSessionResponse = {
   activeWorkspace: ACTIVE_WORKSPACE,
   workspaces: [ACTIVE_WORKSPACE, NORTH_WORKSPACE],
   permissions: [],
-  preferences: { language: "en" },
+  preferences: { language: "en", timeZone: { mode: "automatic" } },
 };

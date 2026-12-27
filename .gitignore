@@ -11,10 +11,23 @@ yarn-error.log*
 # Reproducible workspace build output
 /frontend/dist/
 /frontend/packages/*/dist/
+/frontend/storybook-static/
 *.tsbuildinfo
+
+# Local validation and tool caches
+/frontend/.cache/
 
 # Test reports and coverage
 coverage/
+/frontend/test-results/
+/frontend/playwright-report/
+
+# Temporary package archives, screenshots, and logs
+*.tgz
+!/frontend/vendor/*.tgz
+*.log
+/.playwright-*.png
+/playwright-*.png
 
 # Environment files and private credentials
 .env
@@ -32,16 +45,18 @@ id_rsa
 id_ed25519
 id_ecdsa
 
-# Disposable Graphify caches; graph, report, visualization, and manifest stay eligible
-/graphify-out/cache/
-/graphify-out/.graphify_build_state.json
-/graphify-out/.graphify_partition_cache.json
-/graphify-out/.graphify_labels.pending.json
+# Disposable Graphify caches and build state; graph, report, visualization, manifest, labels, root, and snapshots stay eligible
+**/graphify-out/cache/
+**/graphify-out/.graphify_build_state.json
+**/graphify-out/.graphify_partition_cache.json
+**/graphify-out/.graphify_labels.pending.json
 
 # Operating-system and editor artifacts
 .DS_Store
 Thumbs.db
 Desktop.ini
+.idea/
+*.iml
 *.swp
 *.swo
 *~

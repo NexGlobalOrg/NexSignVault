@@ -3,9 +3,12 @@ import { HttpResponse, http } from "msw";
 import { parseJson } from "@nexsignvault/validation/json";
 
 import {
-  createMockRequestLatency,
+  createMockTransportSimulator,
+  withMockTransport,
   type MockLatencyOptions,
-} from "@/envelopes/adapters/http/mock-request-latency.js";
+  type MockTransportOptions,
+  type MockTransportSimulator,
+} from "@/shared/adapters/http/mock-transport-simulation.js";
 import type {
   TemplateControllerResponse,
   createTemplateController,
@@ -27,14 +30,6 @@ const workspaceHeaderName = "X-Workspace-Id";
  *
  */
 const contentTypeHeaderName = "Content-Type";
-/**
- * Contract value used when a template status filter is omitted.
- *
- * @remarks
- * The value preserves the production collection endpoint's unfiltered query.
- *
- */
-const defaultStatusFilter = "all";
 /**
  * Route matching the workspace template collection endpoint.
  *
@@ -72,38 +67,42 @@ function toResponse(result: TemplateControllerResponse) {
  *
  * @param controller - Workspace-scoped template operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns Collection list and creation handlers.
  *
  */
 function createCollectionHandlers(
   controller: ReturnType<typeof createTemplateController>,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
   return [
-    http.get(templateCollectionRoute, async ({ request }) => {
-      await wait(request);
-      const url = new URL(request.url);
-      return toResponse(
-        await controller.list(
-          request.headers.get(workspaceHeaderName),
-          url.searchParams.get("search") ?? "",
-          url.searchParams.get("status") ?? defaultStatusFilter,
-        ),
-      );
-    }),
-    http.post(templateCollectionRoute, async ({ request }) => {
-      await wait(request);
-      const parsed = parseJson(await request.text());
-      const isRequestBodyValid = parsed.success;
-      return toResponse(
-        await controller.create(
-          request.headers.get(workspaceHeaderName),
-          isRequestBodyValid ? parsed.data : undefined,
-        ),
-      );
-    }),
+    http.get(
+      templateCollectionRoute,
+      withMockTransport(simulate, async ({ request }) => {
+        const url = new URL(request.url);
+        const query = Object.fromEntries(url.searchParams.entries());
+        return toResponse(
+          await controller.list(
+            request.headers.get(workspaceHeaderName),
+            query,
+          ),
+        );
+      }),
+    ),
+    http.post(
+      templateCollectionRoute,
+      withMockTransport(simulate, async ({ request }) => {
+        const parsed = parseJson(await request.text());
+        const isRequestBodyValid = parsed.success;
+        return toResponse(
+          await controller.create(
+            request.headers.get(workspaceHeaderName),
+            isRequestBodyValid ? parsed.data : undefined,
+          ),
+        );
+      }),
+    ),
   ];
 }
 
@@ -116,20 +115,19 @@ function createCollectionHandlers(
  *
  * @param controller - Workspace-scoped template operations.
  *
- * @param wait - Validated mock-only request latency handler.
+ * @param simulate - Shared mock transport latency and failure simulator.
  *
  * @returns Item update and duplicate handlers.
  *
  */
 function createItemHandlers(
   controller: ReturnType<typeof createTemplateController>,
-  wait: ReturnType<typeof createMockRequestLatency>,
+  simulate: MockTransportSimulator,
 ) {
   return [
     http.patch(
       "*/api/v1/templates/:templateId",
-      async ({ request, params }) => {
-        await wait(request);
+      withMockTransport(simulate, async ({ request, params }) => {
         const templateId = params["templateId"];
         const isTemplateIdString = typeof templateId === "string";
         const id = isTemplateIdString ? templateId : "";
@@ -142,12 +140,11 @@ function createItemHandlers(
             isRequestBodyValid ? parsed.data : undefined,
           ),
         );
-      },
+      }),
     ),
     http.post(
       "*/api/v1/templates/:templateId/copies",
-      async ({ request, params }) => {
-        await wait(request);
+      withMockTransport(simulate, async ({ request, params }) => {
         const templateId = params["templateId"];
         const isTemplateIdString = typeof templateId === "string";
         const id = isTemplateIdString ? templateId : "";
@@ -157,13 +154,13 @@ function createItemHandlers(
             id,
           ),
         );
-      },
+      }),
     ),
   ];
 }
 
 /**
- * Registers template collection and mutation handlers with mock latency.
+ * Registers template collection and mutation handlers with mock transport.
  *
  * @remarks
  * The handlers preserve the application's HTTP contract and delegate all
@@ -171,18 +168,18 @@ function createItemHandlers(
  *
  * @param controller - Workspace-scoped template operations.
  *
- * @param latency - Validated mock-only request latency settings.
+ * @param transport - Centralized latency and failure simulation settings.
  *
  * @returns MSW handlers for template collection and item routes.
  *
  */
 export function createTemplateHandlers(
   controller: ReturnType<typeof createTemplateController>,
-  latency: MockLatencyOptions,
+  transport: MockTransportOptions | MockLatencyOptions,
 ) {
-  const wait = createMockRequestLatency(latency);
+  const simulate = createMockTransportSimulator(transport);
   return [
-    ...createCollectionHandlers(controller, wait),
-    ...createItemHandlers(controller, wait),
+    ...createCollectionHandlers(controller, simulate),
+    ...createItemHandlers(controller, simulate),
   ];
 }

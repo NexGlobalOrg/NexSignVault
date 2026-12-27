@@ -43,6 +43,40 @@ real navigable pages locally and does not index static demonstration rows.
 Results carry resource data, not URLs: the frontend maps an explicitly chosen
 page or envelope to its safe navigation/detail action.
 
+## Navigation and initialization
+
+The browser URL is the source of truth for implemented page navigation.
+Bootstrap, session restoration and workspace initialization must not replace a
+valid requested route. Pending session state must not be interpreted as a
+signed-out decision; authorization failures must not reveal cached workspace
+content. Unknown paths receive a not-found state rather than a dashboard
+redirect. Splash presentation does not select a route, and mock and real HTTP
+backends use the same navigation logic. Use URL parameters for supported,
+shareable, non-sensitive view state and preserve browser history semantics.
+When authentication is implemented, retain the intended internal destination
+while authentication is pending and restore it only after successful
+authentication. Validate destinations as same-origin application paths and
+reject external, protocol-relative or otherwise unsafe redirects.
+
+Envelope and document lists support URL-backed page, page size, ordering and
+their structured filters; template and contact status filters also use URLs.
+Search text remains transient because it may contain sensitive data. The
+current implementation supports only the five primary sections and does not yet
+provide a login flow, return destinations, workspace-addressed routes or
+resource detail deep links. These remain open product work rather than silently
+simulated routes.
+
+## UTC and timezone boundaries
+
+Absolute instants cross contracts, persistence, and mock APIs as RFC 3339 UTC
+timestamps with literal `Z`; date-only values remain unshifted `YYYY-MM-DD`
+calendar strings. User-facing local time is produced only at presentation
+boundaries from an explicit locale and effective IANA timezone. Preference
+resolution, UTC serialization, and timezone calculations belong to shared
+helpers; feature code must not recreate them or store numeric offsets as zone
+identities. Automated rule boundaries and their static-analysis limits are
+documented in [UTC and timezone policy](../engineering/UTC_AND_TIMEZONE.md).
+
 ## Provider independence
 
 Business and application contracts must not expose vendor-specific types.

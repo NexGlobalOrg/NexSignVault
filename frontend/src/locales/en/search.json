@@ -18,13 +18,15 @@
     "noEnvelopeMatches": "No matching envelopes. Page results are available.",
     "error": "Search failed. Try again.",
     "errorWithPages": "Could not search envelopes. You can still open matching pages.",
-    "moreResults": "Showing the first {{count}} envelope matches. Refine your search."
+    "moreResults_one": "Showing the first {{count}} envelope match. Refine your search.",
+    "moreResults_other": "Showing the first {{count}} envelope matches. Refine your search."
   },
   "pages": {
     "overview": "Dashboard, summary, and recent activity",
     "envelopes": "Requests, participants, and signatures",
     "documents": "Document library and files",
     "templates": "Reusable document templates",
-    "contacts": "Workspace contacts"
+    "contacts": "Workspace contacts",
+    "settings": "Language, appearance, and workspace preferences"
   }
 }

@@ -55,6 +55,13 @@ ruleTester.run("documentation-remarks", documentationRemarksRule, {
      * The API validates the address before storing the draft.
      */
     const recipientEmail = "recipient@example.test";`,
+    `/**
+     * Renders a labelled action with loading and disabled states.
+     *
+     * @remarks
+     * Consumers supply the visible label and activation callback.
+     */
+    function Button(): void {}`,
   ],
   invalid: [
     {
@@ -111,6 +118,26 @@ ruleTester.run("documentation-remarks", documentationRemarksRule, {
         { messageId: "missingDescription" },
         { messageId: "missingRemarks" },
       ],
+    },
+    {
+      code: `/**
+        * Renders a button.
+        *
+        * @remarks
+        * The control exposes a labelled action to consumers.
+        */
+       function Button(): void {}`,
+      errors: [{ messageId: "repetitive" }],
+    },
+    {
+      code: `/**
+        * Workspace option.
+        *
+        * @remarks
+        * The option displays a selected workspace and invokes its callback.
+        */
+       const WorkspaceOption = 1;`,
+      errors: [{ messageId: "repetitive" }],
     },
   ],
 });

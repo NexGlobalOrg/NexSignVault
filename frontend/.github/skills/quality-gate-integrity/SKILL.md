@@ -14,8 +14,10 @@ architecture validation reports a finding.
 ## Implementation workflow
 
 1. Re-run the exact failing command and capture the full diagnostic.
-2. Read the finding's source, callers, owning package, tests, configuration,
-   and applicable root-to-target `AGENTS.md` chain.
+2. Read the
+   [mandatory implementation workflow](../../../docs/engineering/IMPLEMENTATION_WORKFLOW.md),
+   the finding's source, callers, owning package, tests, configuration, and
+   applicable root-to-target `AGENTS.md` chain.
 3. Determine whether the cause is an implementation defect, stale code, a
    missing test, incorrect tool configuration, or a genuine incompatibility.
 4. Fix the root cause while preserving behavior and package boundaries. Do not
@@ -48,6 +50,9 @@ architecture validation reports a finding.
 - Run `pnpm agents:check` and `pnpm skills:check`. `pnpm quality` is the
   canonical unit-test-only quality gate and must enforce the configured
   coverage thresholds; do not treat browser suites as a prerequisite.
+- Custom source policy includes `nexsignvault/no-simulated-async-delay`;
+  resolve findings by driving loading from actual API promises rather than
+  adding timer-based request completion.
 - The quality-integrity gate checks root ownership from physical filesystem
   entries, including ignored and hidden paths; do not rely on Git-visible files
   alone when diagnosing workspace-boundary findings.

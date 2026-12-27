@@ -81,8 +81,6 @@ function MobileSidebarBackdrop({
  *
  * @param props.onNavigate - Section navigation callback.
  *
- * @param props.onToast - Callback displaying a toast.
- *
  * @param props.onToggleOverlay - Overlay toggle callback.
  *
  * @returns The rendered sidebar.
@@ -97,7 +95,6 @@ export function AppSidebar({
   isSidebarOpen,
   onCloseSidebar,
   onNavigate,
-  onToast,
   onToggleOverlay,
 }: SidebarPartsProps & {
   /**
@@ -134,7 +131,6 @@ export function AppSidebar({
         <SidebarContents
           onCloseSidebar={onCloseSidebar}
           onNavigate={onNavigate}
-          onToast={onToast}
           onToggleOverlay={onToggleOverlay}
           overlay={overlay}
           pendingCount={pendingCount}

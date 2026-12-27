@@ -5,7 +5,6 @@ import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.
 import { dashboardDisplayConstants } from "@/modules/dashboard/data/dashboard-constants.js";
 import { DashboardAttentionPanel } from "@/modules/dashboard/presentation/components/DashboardAttentionPanel.js";
 import {
-  DashboardActionStrip,
   DashboardHeading,
   DashboardMetrics,
 } from "@/modules/dashboard/presentation/components/DashboardIntro.js";
@@ -114,6 +113,22 @@ interface DashboardProps {
    */
   readonly isEnvelopeDataLoading: boolean;
   /**
+   * Whether cached envelope data is revalidating in the background.
+   *
+   * @remarks
+   * Existing values and rows remain visible while regions expose busy state.
+   *
+   */
+  readonly isEnvelopeDataFetching: boolean;
+  /**
+   * Whether the envelope collection request failed.
+   *
+   * @remarks
+   * Failure is shown by the page-level status instead of loading skeletons.
+   *
+   */
+  readonly hasEnvelopeDataError: boolean;
+  /**
    * Callback requesting a new envelope.
    *
    * @remarks
@@ -172,6 +187,8 @@ export type DashboardAttentionState = Omit<
  *
  * @param root0.hasEnvelopeData - Whether a validated collection result exists.
  *
+ * @param root0.isEnvelopeDataFetching - Whether cached envelope values revalidate.
+ *
  * @param root0.attention - Workspace attention results and query state.
  *
  * @param root0.isEnvelopeDataLoading - Whether the API query is pending.
@@ -186,6 +203,7 @@ export type DashboardAttentionState = Omit<
 function DashboardPanels({
   envelopes,
   hasEnvelopeData,
+  isEnvelopeDataFetching,
   isEnvelopeDataLoading,
   attention,
   onNavigate,
@@ -216,6 +234,14 @@ function DashboardPanels({
    */
   readonly isEnvelopeDataLoading: boolean;
   /**
+   * Whether cached envelope values are revalidating.
+   *
+   * @remarks
+   * Cached rows stay visible while busy state updates.
+   *
+   */
+  readonly isEnvelopeDataFetching: boolean;
+  /**
    * Workspace attention results and their independent request state.
    *
    * @remarks
@@ -245,6 +271,7 @@ function DashboardPanels({
       <RecentEnvelopePanel
         envelopes={envelopes}
         hasEnvelopeData={hasEnvelopeData}
+        isEnvelopeDataFetching={isEnvelopeDataFetching}
         isEnvelopeDataLoading={isEnvelopeDataLoading}
         onNavigate={onNavigate}
         onOpen={onOpen}
@@ -273,6 +300,8 @@ function DashboardPanels({
  *
  * @param root0.isEnvelopeDataLoading - Whether the collection is pending.
  *
+ * @param root0.isEnvelopeDataFetching - Whether cached envelope values revalidate.
+ *
  * @param root0.onNavigate - Callback that opens the envelope list page.
  *
  * @param root0.onOpen - Callback that opens an envelope detail.
@@ -283,6 +312,7 @@ function DashboardPanels({
 function RecentEnvelopePanel({
   envelopes,
   hasEnvelopeData,
+  isEnvelopeDataFetching,
   isEnvelopeDataLoading,
   onNavigate,
   onOpen,
@@ -312,6 +342,14 @@ function RecentEnvelopePanel({
    *
    */
   readonly isEnvelopeDataLoading: boolean;
+  /**
+   * Whether cached envelope rows are revalidating.
+   *
+   * @remarks
+   * The table exposes busy state without replacing visible rows.
+   *
+   */
+  readonly isEnvelopeDataFetching: boolean;
 
   /**
    * Opens the envelope list page.
@@ -342,7 +380,8 @@ function RecentEnvelopePanel({
           0,
           dashboardDisplayConstants.recentEnvelopeCount,
         )}
-        loading={isEnvelopeDataLoading}
+        isFetching={isEnvelopeDataFetching && hasEnvelopeData}
+        loading={isEnvelopeDataLoading && !hasEnvelopeData}
         onOpen={onOpen}
         compact
       />
@@ -397,6 +436,37 @@ function RecentPanelHeader({
 }
 
 /**
+ * Renders inert placeholder rows while recent activity loads.
+ *
+ * @remarks
+ * Decorative placeholders reserve panel geometry and never expose controls.
+ *
+ * @returns The decorative activity loading rows.
+ *
+ */
+function ActivityLoadingList() {
+  const placeholderRows = [
+    ...Array.from({ length: RECENT_ACTIVITY_LIMIT }).keys(),
+  ];
+  return (
+    <div aria-hidden="true" className="activity-list">
+      {placeholderRows.map((rowIndex) => (
+        <div className="activity-item activity-item-placeholder" key={rowIndex}>
+          <span className="activity-icon activity-neutral">
+            <Skeleton height="0.875rem" width="0.875rem" />
+          </span>
+          <span className="activity-copy">
+            <Skeleton height="0.75rem" width="55%" />
+            <Skeleton height="0.625rem" width="75%" />
+          </span>
+          <Skeleton height="0.875rem" width="0.875rem" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
  * Renders demonstration activity entries.
  *
  * @remarks
@@ -430,6 +500,14 @@ interface ActivityPanelProps {
    *
    */
   readonly isEnvelopeDataLoading: boolean;
+  /**
+   * Whether cached activity entries are revalidating.
+   *
+   * @remarks
+   * Cached entries remain visible while the panel exposes busy state.
+   *
+   */
+  readonly isEnvelopeDataFetching: boolean;
   /**
    * Opens the selected envelope detail.
    *
@@ -525,6 +603,8 @@ function ActivityEntry({ entry, onOpen }: ActivityEntryProps) {
  *
  * @param props.hasEnvelopeData - Whether a validated collection exists.
  *
+ * @param props.isEnvelopeDataFetching - Whether cached envelope values revalidate.
+ *
  * @param props.isEnvelopeDataLoading - Whether the collection is loading.
  *
  * @param props.onOpen - Opens the selected envelope detail.
@@ -535,28 +615,28 @@ function ActivityEntry({ entry, onOpen }: ActivityEntryProps) {
 function ActivityPanel({
   envelopes,
   hasEnvelopeData,
+  isEnvelopeDataFetching,
   isEnvelopeDataLoading,
   onOpen,
 }: ActivityPanelProps) {
   const { t } = useNexSignVaultTranslation();
   const recentEntries = envelopes.slice(0, RECENT_ACTIVITY_LIMIT);
-  const shouldShowLoading = isEnvelopeDataLoading || !hasEnvelopeData;
-  const shouldShowEmpty = !shouldShowLoading && recentEntries.length === 0;
-  const shouldShowEntries = !shouldShowLoading && !shouldShowEmpty;
+  const shouldShowLoading = isEnvelopeDataLoading && !hasEnvelopeData;
+  const shouldShowEmpty = hasEnvelopeData && recentEntries.length === 0;
+  const shouldShowEntries = !shouldShowLoading && recentEntries.length > 0;
 
   return (
-    <section className="panel activity-panel">
+    <section
+      aria-busy={isEnvelopeDataFetching || undefined}
+      className="panel activity-panel"
+    >
       <div className="panel-header">
         <div>
           <h2>{t("activity:title")}</h2>
           <p>{t("activity:description")}</p>
         </div>
       </div>
-      {shouldShowLoading && (
-        <div className="activity-list" aria-hidden="true">
-          <Skeleton className="activity-skeleton" height="49px" width="100%" />
-        </div>
-      )}
+      {shouldShowLoading && <ActivityLoadingList />}
       {shouldShowEmpty && (
         <EmptyState
           className="nexMotionReveal"
@@ -587,6 +667,12 @@ function ActivityPanel({
  *
  */
 export function Dashboard(props: DashboardProps) {
+  const hasFetchingEnvelopeData =
+    props.isEnvelopeDataFetching && props.hasEnvelopeData;
+  const isActivityLoading =
+    props.isEnvelopeDataLoading &&
+    !props.hasEnvelopeDataError &&
+    !props.hasEnvelopeData;
   return (
     <div className="page-content dashboard-page">
       <DashboardHeading firstName={props.firstName} onNew={props.onNew} />
@@ -594,15 +680,16 @@ export function Dashboard(props: DashboardProps) {
         completedCount={props.completedCount}
         draftCount={props.draftCount}
         hasData={props.hasEnvelopeData}
+        isFetching={hasFetchingEnvelopeData}
         isLoading={props.isEnvelopeDataLoading}
         onFilter={props.onFilter}
         pendingCount={props.pendingCount}
       />
-      <DashboardActionStrip onNew={props.onNew} />
       <DashboardPanels
         attention={props.attention}
         envelopes={props.envelopes}
         hasEnvelopeData={props.hasEnvelopeData}
+        isEnvelopeDataFetching={hasFetchingEnvelopeData}
         isEnvelopeDataLoading={props.isEnvelopeDataLoading}
         onNavigate={props.onNavigate}
         onOpen={props.onOpen}
@@ -610,7 +697,8 @@ export function Dashboard(props: DashboardProps) {
       <ActivityPanel
         envelopes={props.envelopes}
         hasEnvelopeData={props.hasEnvelopeData}
-        isEnvelopeDataLoading={props.isEnvelopeDataLoading}
+        isEnvelopeDataFetching={hasFetchingEnvelopeData}
+        isEnvelopeDataLoading={isActivityLoading}
         onOpen={props.onOpen}
       />
       <PageFooter detailKey="dashboard:footer" />

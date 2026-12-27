@@ -3,7 +3,9 @@ import {
   contactCollectionSchema,
   contactConstraints,
   createContactSchema,
+  listContactsQuerySchema,
   type Contact,
+  type ListContactsQuery,
   updateContactSchema,
 } from "@nexsignvault/validation/contacts";
 
@@ -11,7 +13,7 @@ import type { ContactStore } from "@/contacts/application/contact-store.js";
 import {
   createWorkspaceCreateOperation,
   createWorkspaceDuplicateOperation,
-  createWorkspaceListOperation,
+  createWorkspacePaginatedListOperation,
   createWorkspaceUpdateOperation,
   type WorkspaceResourceResponse,
 } from "@/shared/application/workspace-resource-operations.js";
@@ -73,17 +75,55 @@ export function createContactController(
   clock: () => Date = () => new Date(),
 ) {
   return {
-    list: createWorkspaceListOperation({
+    list: createWorkspacePaginatedListOperation({
       store,
       unfilteredStatus: defaultStatusFilter,
       getSearchText: (item) => `${item.name} ${item.email} ${item.company}`,
       getStatus: (item) => item.status,
-      parseCollection: (items) => contactCollectionSchema.parse({ items }),
+      parseQuery: (input) => {
+        const parsed = listContactsQuerySchema.safeParse(input);
+        const isQueryValid = parsed.success;
+        return isQueryValid ? parsed.data : null;
+      },
+      getSortValue: (item, query) => getContactSortValue(item, query.sortBy),
+      parseCollection: (collection) =>
+        contactCollectionSchema.parse(collection),
     }),
     create: createCreateOperation(store, createId, clock),
     update: createUpdateOperation(store),
     duplicate: createDuplicateOperation(store, createId, clock),
   };
+}
+
+/**
+ * Selects the sortable contact field for the requested query order.
+ *
+ * @remarks
+ * Each contract sort field maps to the corresponding contact property.
+ *
+ * @param item - Contact record being compared.
+ *
+ * @param sortBy - Validated sort field selected by the client.
+ *
+ * @returns The value used for primary sorting.
+ *
+ */
+function getContactSortValue(
+  item: Contact,
+  sortBy: ListContactsQuery["sortBy"],
+): string {
+  switch (sortBy) {
+    case "name":
+      return item.name;
+    case "email":
+      return item.email;
+    case "company":
+      return item.company;
+    case "createdAt":
+      return item.createdAt;
+    case "updatedAt":
+      return item.updatedAt;
+  }
 }
 
 /**

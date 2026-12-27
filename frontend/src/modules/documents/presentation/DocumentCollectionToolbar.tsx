@@ -1,4 +1,4 @@
-import { TextInput } from "@nex-ui/react";
+import { SearchInput } from "@nex-ui/react";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
 import {
@@ -9,6 +9,7 @@ import {
   DocumentSort,
   type DocumentSortOrder,
 } from "@/modules/documents/presentation/DocumentSort.js";
+import { ListingToolbar } from "@/shared/components/ListingToolbar.js";
 
 /**
  * Controlled values and callbacks for document collection controls.
@@ -34,6 +35,22 @@ interface DocumentCollectionToolbarProps {
    *
    */
   readonly hasListData: boolean;
+  /**
+   * Whether the initial collection count is still waiting for a response.
+   *
+   * @remarks
+   * A decorative placeholder reserves count geometry during the request.
+   *
+   */
+  readonly isCountPending: boolean;
+  /**
+   * Whether search results are waiting on the active collection request.
+   *
+   * @remarks
+   * Pending feedback appears only when search text is present and fetching.
+   *
+   */
+  readonly isSearchPending: boolean;
   /**
    * Updates caller-owned filename search text.
    *
@@ -96,13 +113,18 @@ interface DocumentCollectionToolbarProps {
  * Presents search, size filtering and sorting for the loaded collection.
  *
  * @remarks
- * Control values remain explicit while layout wraps at narrow widths.
+ * Shared toolbar slots keep search responsive, controls bounded, and the count
+ * slot stable while the collection loads.
  *
  * @param props - Controlled toolbar values and state callbacks.
  *
  * @param props.count - Number of records currently matching local filters.
  *
  * @param props.hasListData - Whether a collection response has loaded.
+ *
+ * @param props.isCountPending - Whether the initial count is still loading.
+ *
+ * @param props.isSearchPending - Whether search waits on the active query.
  *
  * @param props.onSearch - Updates caller-owned filename search text.
  *
@@ -124,6 +146,8 @@ interface DocumentCollectionToolbarProps {
 export function DocumentCollectionToolbar({
   count,
   hasListData,
+  isCountPending,
+  isSearchPending,
   onSearch,
   onSizeRangeChange,
   onSortOrderChange,
@@ -133,23 +157,32 @@ export function DocumentCollectionToolbar({
   sortOrder,
 }: DocumentCollectionToolbarProps) {
   const { t } = useNexSignVaultTranslation();
+  const countText = hasListData
+    ? t("secondary:documents.resultCount", { count })
+    : undefined;
+  const clearSearchLabel = t("common:app.clearSearch");
+  const searchingLabel = t("common:app.searching");
   return (
-    <div className="secondary-toolbar document-toolbar">
-      {hasListData && (
-        <span>
-          {count} {t("secondary:documents.plural")}
-        </span>
-      )}
-      <TextInput
-        aria-label={searchLabel}
-        placeholder={searchLabel}
-        value={searchText}
-        onChange={(event) => {
-          onSearch(event.target.value);
-        }}
-      />
-      <DocumentSizeFilter onChange={onSizeRangeChange} value={sizeRange} />
-      <DocumentSort onChange={onSortOrderChange} value={sortOrder} />
-    </div>
+    <ListingToolbar
+      controls={
+        <>
+          <DocumentSizeFilter onChange={onSizeRangeChange} value={sizeRange} />
+          <DocumentSort onChange={onSortOrderChange} value={sortOrder} />
+        </>
+      }
+      count={countText}
+      isCountPending={isCountPending}
+      search={
+        <SearchInput
+          clearLabel={clearSearchLabel}
+          isPending={isSearchPending}
+          label={searchLabel}
+          onValueChange={onSearch}
+          pendingLabel={searchingLabel}
+          placeholder={searchLabel}
+          value={searchText}
+        />
+      }
+    />
   );
 }

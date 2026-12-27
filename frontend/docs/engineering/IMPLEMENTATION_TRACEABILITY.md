@@ -7,6 +7,15 @@ This frontend policy supplements
 external standards; repository-local identifiers, required record sections,
 commit-body details, hooks, and validation rules are NexSignVault conventions.
 
+## Mandatory workflow
+
+Every feature, fix, refactor, documentation, dependency, and configuration
+change follows the
+[mandatory implementation workflow](./IMPLEMENTATION_WORKFLOW.md). A numbered
+record and linked changelog entry are created and validated before edits;
+implementation, tests, skills, lint, type checks, build/architecture checks,
+violation correction, evidence, and atomic commits are mandatory steps.
+
 ## Record lifecycle
 
 Create one descriptive record under `frontend/docs/implementation-plan/`

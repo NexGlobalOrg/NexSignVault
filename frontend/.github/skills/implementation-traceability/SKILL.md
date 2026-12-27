@@ -13,20 +13,24 @@ record, changelog entry, commit message, hook, or commit-range finding.
 
 ## Implementation workflow
 
-1. Read
-   [the canonical policy](../../../docs/engineering/IMPLEMENTATION_TRACEABILITY.md),
-   the record index, the template, and applicable `AGENTS.md` instructions.
+1. Read the
+   [mandatory implementation workflow](../../../docs/engineering/IMPLEMENTATION_WORKFLOW.md),
+   [the canonical traceability policy](../../../docs/engineering/IMPLEMENTATION_TRACEABILITY.md),
+   the record index, template, and applicable `AGENTS.md` instructions.
 2. Allocate the next unused `IMP-####` identifier. Create a frontend-owned
-   record and linked `[Unreleased]` changelog entry before implementation.
-   Keep both in `frontend/`; do not create a backend or move frontend docs.
-3. Keep the record's status, evidence, decisions, affected files, tests, and
-   limitations synchronized with verified progress. Do not invent historical
-   intent, references, or successful checks.
-4. Use a scoped English Conventional Commit with a meaningful body. Frontend
-   changes also require the `Implementation: IMP-####` trailer and an updated
-   staged record. Root-only commits use Commitlint but do not require a
-   frontend record. Keep unrelated work out of the same commit.
-5. Mark the record completed only after its acceptance criteria and applicable
+   record with the mandatory workflow checklist and a linked `[Unreleased]`
+   changelog entry before implementation. Keep both in `frontend/`.
+3. Implement only the planned scope; add/update unit tests and execute
+   applicable skills, lint, affected tests, type checks, and build/architecture
+   checks. Fix every finding at its source.
+4. Record only verified decisions, evidence, affected paths, tests, and
+   limitations. Never claim an unexecuted command passed.
+5. Use a scoped English Conventional Commit with a meaningful body and one
+   `Implementation: IMP-####` trailer against an updated staged record for
+   every change, including documentation, dependency, and configuration work.
+   Root-only changes also carry a frontend-owned record when governance docs
+   live there. Keep unrelated work out of the same commit.
+6. Mark the record completed only after acceptance criteria and applicable
    checks pass. Preserve released changelog history and actual version dates.
 
 ## Validation and remediation

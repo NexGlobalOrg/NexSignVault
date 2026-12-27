@@ -62,7 +62,10 @@ describe("template and contact controllers", () => {
       description: "Reusable",
     });
     expect(created.status).toBe(201);
-    const listed = await controller.list(testWorkspaceId, "agreement", "draft");
+    const listed = await controller.list(testWorkspaceId, {
+      search: "agreement",
+      status: "draft",
+    });
     expect(listed.status).toBe(200);
     const duplicate = await controller.duplicate(
       testWorkspaceId,
@@ -89,7 +92,10 @@ describe("template and contact controllers", () => {
       company: "Acme",
     });
     expect(created.status).toBe(201);
-    const listed = await controller.list(testWorkspaceId, "mariana", "active");
+    const listed = await controller.list(testWorkspaceId, {
+      search: "mariana",
+      status: "active",
+    });
     expect(listed.status).toBe(200);
     const duplicate = await controller.duplicate(
       testWorkspaceId,

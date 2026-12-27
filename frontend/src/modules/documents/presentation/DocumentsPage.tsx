@@ -1,7 +1,10 @@
-import { Button, LoadingState, PageHeader, SkeletonList } from "@nex-ui/react";
+import { Button, PageHeader } from "@nex-ui/react";
 import { useEffect, useState } from "react";
 
-import type { ListDocumentsQuery } from "@nexsignvault/validation/documents";
+import type {
+  DocumentMetadata,
+  ListDocumentsQuery,
+} from "@nexsignvault/validation/documents";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
 import type { DocumentPort } from "@/modules/documents/application/document-port.js";
@@ -13,6 +16,10 @@ import type { DocumentSizeRange } from "@/modules/documents/presentation/Documen
 import type { DocumentSortOrder } from "@/modules/documents/presentation/DocumentSort.js";
 import { DocumentUpload } from "@/modules/documents/presentation/DocumentUpload.js";
 import { useDocumentLibrary } from "@/modules/documents/presentation/use-document-library.js";
+import {
+  useDocumentUrlControls,
+  useSyncDocumentPage,
+} from "@/modules/documents/presentation/use-document-url-controls.js";
 
 /**
  * Dependencies and workspace state for the document library.
@@ -97,14 +104,6 @@ interface DocumentOperationErrorsProps {
    *
    */
   readonly isDownloadError: boolean;
-  /**
-   * Whether the most recent rename failed.
-   *
-   * @remarks
-   * The editor remains open so the operation can be retried.
-   *
-   */
-  readonly isRenameError: boolean;
   /**
    * Whether the most recent deletion failed.
    *
@@ -239,26 +238,16 @@ function DocumentFeedback({
   readonly library: Library;
 }) {
   const { t } = useNexSignVaultTranslation();
-  const isUploading = library.upload.isPending;
-  const isDownloading = library.download.isPending;
   const isUploadError = library.upload.isError;
   const isDownloadError = library.download.isError;
-  const isRenameError = library.rename.isError;
   const isRemoveError = library.remove.isError;
   const isListError = library.list.isError;
   return (
     <>
-      {isUploading && (
-        <LoadingState label={t("secondary:documents.uploading")} />
-      )}
-      {isDownloading && (
-        <LoadingState label={t("secondary:documents.downloading")} />
-      )}
       <DocumentCopyFeedback library={library} />
       <DocumentOperationErrors
         isDownloadError={isDownloadError}
         isRemoveError={isRemoveError}
-        isRenameError={isRenameError}
         isUploadError={isUploadError}
         library={library}
       />
@@ -266,6 +255,8 @@ function DocumentFeedback({
         <div>
           <DocumentError error={library.list.error} />
           <Button
+            loading={library.list.isFetching}
+            loadingLabel={t("secondary:documents.retrying")}
             onClick={() => {
               void library.list.refetch();
             }}
@@ -292,8 +283,6 @@ function DocumentFeedback({
  *
  * @param props.isDownloadError - Whether download currently has an error.
  *
- * @param props.isRenameError - Whether rename currently has an error.
- *
  * @param props.isRemoveError - Whether deletion currently has an error.
  *
  * @returns Localized errors for failed operations.
@@ -303,14 +292,12 @@ function DocumentOperationErrors({
   library,
   isUploadError,
   isDownloadError,
-  isRenameError,
   isRemoveError,
 }: DocumentOperationErrorsProps) {
   return (
     <>
       {isUploadError && <DocumentError error={library.upload.error} />}
       {isDownloadError && <DocumentError error={library.download.error} />}
-      {isRenameError && <DocumentError error={library.rename.error} />}
       {isRemoveError && <DocumentError error={library.remove.error} />}
     </>
   );
@@ -332,17 +319,8 @@ function DocumentOperationErrors({
 function DocumentCopyFeedback({
   library,
 }: Parameters<typeof DocumentFeedback>[0]) {
-  const { t } = useNexSignVaultTranslation();
-  const isDuplicating = library.duplicate.isPending;
   const isError = library.duplicate.isError;
-  return (
-    <>
-      {isDuplicating && (
-        <LoadingState label={t("secondary:documents.duplicating")} />
-      )}
-      {isError && <DocumentError error={library.duplicate.error} />}
-    </>
-  );
+  return isError ? <DocumentError error={library.duplicate.error} /> : null;
 }
 
 /**
@@ -370,24 +348,68 @@ function hasDocumentFilter(
 }
 
 /**
- * Reserves the document list while its first response is unavailable.
+ * Determines whether loaded search results are revalidating in the background.
  *
  * @remarks
- * Placeholder rows are decorative and the region announces its loading state.
+ * Pending search feedback appears only when cached data exists and a search
+ * term remains active.
  *
- * @returns Noninteractive rows with a localized busy announcement.
+ * @param hasCollection - Whether cached collection data has loaded.
+ *
+ * @param isFetching - Whether the active list request is refetching.
+ *
+ * @param searchText - Current caller-owned search text.
+ *
+ * @returns Whether search revalidation feedback should be shown.
  *
  */
-function DocumentCollectionSkeleton() {
-  const { t } = useNexSignVaultTranslation();
-  return (
-    <SkeletonList
-      className="document-list-skeleton"
-      label={t("secondary:documents.loading")}
-      rows={4}
-      trailing
-    />
-  );
+function isSearchRevalidating(
+  hasCollection: boolean,
+  isFetching: boolean,
+  searchText: string,
+): boolean {
+  const hasSearch = searchText.trim().length > 0;
+  const isRevalidating = hasCollection && isFetching;
+  return isRevalidating && hasSearch;
+}
+
+/**
+ * Reads document rows from a loaded collection response.
+ *
+ * @remarks
+ * Missing loaded data falls back to an empty page without fabricating rows.
+ *
+ * @param collection - Loaded collection data, when available.
+ *
+ * @returns Visible document rows for the current response.
+ *
+ */
+function getCollectionItems(
+  collection: Library["list"]["data"],
+): readonly DocumentMetadata[] {
+  const items = collection?.items;
+  return items ?? [];
+}
+
+/**
+ * Reads the total matching count from a loaded collection response.
+ *
+ * @remarks
+ * The fallback uses the visible row count when totals are unavailable.
+ *
+ * @param collection - Loaded collection data, when available.
+ *
+ * @param items - Visible rows for the current response.
+ *
+ * @returns Total matching records reported for pagination.
+ *
+ */
+function getCollectionTotal(
+  collection: Library["list"]["data"],
+  items: readonly DocumentMetadata[],
+): number {
+  const totalItems = collection?.totalItems;
+  return totalItems ?? items.length;
 }
 
 /**
@@ -396,78 +418,80 @@ function DocumentCollectionSkeleton() {
  * @remarks
  * Search and size filtering apply to the currently loaded workspace collection.
  *
- * @param root0 - Page state and document operations.
+ * @param props - Page state and document operations.
  *
- * @param root0.search - Search text owned by the application.
+ * @param props.search - Search text owned by the application.
  *
- * @param root0.onSearch - Callback updating the search text.
+ * @param props.onSearch - Callback updating the search text.
  *
- * @param root0.library - Document query and mutation state.
+ * @param props.library - Document query and mutation state.
  *
- * @param root0.sizeRange - Selected server-side size range.
+ * @param props.sizeRange - Selected server-side size range.
  *
- * @param root0.sortOrder - Selected server-side sort order.
+ * @param props.sortOrder - Selected server-side sort order.
  *
- * @param root0.page - Current requested server page.
+ * @param props.page - Current requested server page.
  *
- * @param root0.pageSize - Current requested page size.
+ * @param props.pageSize - Current requested page size.
  *
- * @param root0.onSizeRangeChange - Updates size range and resets pagination.
+ * @param props.onSizeRangeChange - Updates size range and resets pagination.
  *
- * @param root0.onSortOrderChange - Updates sort order and resets pagination.
+ * @param props.onSortOrderChange - Updates sort order and resets pagination.
  *
- * @param root0.onPageChange - Requests a server page.
+ * @param props.onPageChange - Requests a server page.
  *
- * @param root0.onPageSizeChange - Updates page size and resets pagination.
+ * @param props.onPageSizeChange - Updates page size and resets pagination.
  *
  * @returns The search toolbar and available document rows.
  *
  */
-function DocumentCollection({
-  search: searchText,
-  onSearch,
-  library,
-  sizeRange,
-  sortOrder,
-  page,
-  pageSize,
-  onSizeRangeChange,
-  onSortOrderChange,
-  onPageChange,
-  onPageSizeChange,
-}: DocumentCollectionProps) {
+function DocumentCollection(props: DocumentCollectionProps) {
   const { t } = useNexSignVaultTranslation();
+  const { library, search: searchText, sizeRange } = props;
   const collection = library.list.data;
   const isCollectionLoaded = collection !== undefined;
   const isInitialLoading = library.list.isLoading;
+  const isLoadingResults = !isCollectionLoaded && isInitialLoading;
+  const shouldShowResults = isCollectionLoaded || isLoadingResults;
+  const isFetchingResults = isCollectionLoaded && library.list.isFetching;
+  const isSearchPending = isSearchRevalidating(
+    isCollectionLoaded,
+    library.list.isFetching,
+    searchText,
+  );
+  const items = getCollectionItems(collection);
+  const totalItems = getCollectionTotal(collection, items);
   const hasFilter = hasDocumentFilter(searchText, sizeRange);
+  const toolbarProps = {
+    count: totalItems,
+    hasListData: isCollectionLoaded,
+    isCountPending: isInitialLoading,
+    isSearchPending,
+    onSearch: props.onSearch,
+    onSizeRangeChange: props.onSizeRangeChange,
+    onSortOrderChange: props.onSortOrderChange,
+    searchLabel: t("secondary:documents.search"),
+    searchText,
+    sizeRange,
+    sortOrder: props.sortOrder,
+  };
+  const resultsProps = {
+    hasFilter,
+    isFetching: isFetchingResults,
+    isLoading: isLoadingResults,
+    items,
+    library,
+    onPageChange: props.onPageChange,
+    onPageSizeChange: props.onPageSizeChange,
+    page: props.page,
+    pageSize: props.pageSize,
+    totalItems,
+  };
   return (
     <>
-      <DocumentCollectionToolbar
-        count={collection?.totalItems ?? collection?.items.length ?? 0}
-        hasListData={isCollectionLoaded}
-        onSearch={onSearch}
-        onSizeRangeChange={onSizeRangeChange}
-        onSortOrderChange={onSortOrderChange}
-        searchLabel={t("secondary:documents.search")}
-        searchText={searchText}
-        sizeRange={sizeRange}
-        sortOrder={sortOrder}
-      />
+      <DocumentCollectionToolbar {...toolbarProps} />
       <DocumentFeedback library={library} />
-      {isInitialLoading && <DocumentCollectionSkeleton />}
-      {isCollectionLoaded && (
-        <DocumentResults
-          items={collection.items}
-          hasFilter={hasFilter}
-          library={library}
-          onPageChange={onPageChange}
-          onPageSizeChange={onPageSizeChange}
-          page={page}
-          pageSize={pageSize}
-          totalItems={collection.totalItems ?? collection.items.length}
-        />
-      )}
+      {shouldShowResults && <DocumentResults {...resultsProps} />}
     </>
   );
 }
@@ -603,6 +627,28 @@ function useDocumentCollectionControls(workspaceId: string) {
 }
 
 /**
+ * Selects URL-backed controls for the document route.
+ *
+ * @remarks Standalone consumers retain their local workspace-scoped controls.
+ *
+ * @param workspaceId - Active workspace for local collection state.
+ *
+ * @returns Current controls and user page navigation.
+ *
+ */
+function useDocumentControls(workspaceId: string) {
+  const localControls = useDocumentCollectionControls(workspaceId);
+  const urlControls = useDocumentUrlControls();
+  const isDocumentRoute = /^\/documents\/?$/.test(window.location.pathname);
+  return {
+    ...(isDocumentRoute ? urlControls : localControls),
+    onPageChange: isDocumentRoute
+      ? urlControls.onPageChange
+      : localControls.setPage,
+  };
+}
+
+/**
  * Renders workspace PDF selection and server-driven persisted metadata.
  *
  * @remarks
@@ -615,7 +661,7 @@ function useDocumentCollectionControls(workspaceId: string) {
  *
  */
 export function DocumentsPage(props: DocumentsPageProps) {
-  const controls = useDocumentCollectionControls(props.workspaceId);
+  const controls = useDocumentControls(props.workspaceId);
   const query = createDocumentListQuery({
     search: props.search,
     sizeRange: controls.sizeRange,
@@ -624,19 +670,19 @@ export function DocumentsPage(props: DocumentsPageProps) {
     pageSize: controls.pageSize,
   });
   const library = useDocumentLibrary(props.workspaceId, props.documents, query);
+  useSyncDocumentPage(library.list.data?.page, controls.page, controls.setPage);
   const { t } = useNexSignVaultTranslation();
   return (
-    <div className="page-content">
+    <div className="page-content workspace-collection-page">
       <PageHeader
         title={t("secondary:documents.title")}
-        eyebrow={t("secondary:documents.eyebrow")}
         description={t("secondary:documents.libraryDescription")}
       />
       <DocumentUpload library={library} />
       <DocumentCollection
         key={props.workspaceId}
         library={library}
-        onPageChange={controls.setPage}
+        onPageChange={controls.onPageChange}
         onPageSizeChange={(nextPageSize) => {
           controls.setPageSize(nextPageSize);
           controls.setPage(1);

@@ -27,6 +27,41 @@ realistic mock infrastructure and reusable Nex UI components.
 The frontend workspace tooling, package scripts, lint configuration and local
 Nex UI artifacts are part of the implementation snapshot and quality baseline.
 
+On 2026-12-25, work began on a reusable Nex UI startup splash and recoverable
+bootstrap feedback. Broader loading-state and rendered-browser audits remain
+open. The entry document now provides localized, theme-aware feedback before
+the JavaScript bundle is ready, including a bounded wait and retry if the
+module fails. Chrome inspection covered the rendered splash, a failed session
+request and the production fallback on mobile; broader scenarios remain open.
+
+On 2026-12-25, route persistence work began after identifying that the shell
+initializes its active section in React state rather than from the browser URL.
+Authentication and several requested product destinations do not yet exist;
+their navigation and authorization behavior must not be fabricated.
+The five implemented primary sections now resolve from the pathname and use
+history-aware links; unknown paths show a not-found state. Session loading
+gates workspace presentation and recognized access failures hide cached content.
+Envelope and document pagination, ordering and structured filters, along with
+template and contact status filters, are URL-backed; search remains transient
+to avoid exposing potentially sensitive input.
+Browser reload and history were checked in Chrome for the five primary
+sections, including mobile and desktop document views. Resource deep links,
+a login/return flow and broader browser checks remain open.
+Current-session HTTP restoration now has a 30-second request deadline and
+localized retry. Vite development and preview use a page-only history fallback
+that excludes API and file-like requests; deployment hosting is not configured
+in this repository and still requires equivalent fallback rules.
+The production build copies branding assets separately while continuing to
+exclude the mock service worker.
+
+The shared-table responsiveness audit and consumer migration started on
+2026-12-25. The table inventory, migration and rendered-browser validation
+remain in progress. Existing envelope and dashboard tables use the same
+EnvelopeTable; document results and the existing contacts and templates
+collections use non-table layouts. Shared pagination is used by envelopes and
+documents. The application now consumes the unpublished Nex UI 0.9.8 artifact;
+the requested rendered-browser inspection has not been performed.
+
 Runtime Zod schemas and workspace package validation support the HTTP boundaries
 for documents, envelopes, templates, contacts and session preferences.
 
@@ -354,6 +389,11 @@ It supplements existing architecture and mock-backend skills.
 user-scoped IndexedDB adapter. Unit tests cover reopening the database,
 user isolation, workspace access and persistence failures. Actual browser
 reload and language-switch journeys remain unverified.
+2026-12-25: Added localized action progress and synchronous duplicate-submit
+guards for contact/template creation, editing and lifecycle actions, and
+profile language updates. Focused tests cover pending, duplicate and recovery
+paths; Chrome confirmed mobile dark-theme contact creation stays local and does
+not block navigation. Other action visuals remain open.
 2026-12-25: Replaced the startup spinner with a shell-shaped skeleton using
 Nex UI primitives and the existing responsive shell layout. Unit tests cover
 the accessible busy region and startup selection; visual review remains open.
@@ -452,10 +492,12 @@ model and decomposed sidebar/topbar composition to meet canonical lint limits.
 The current focused tests, workspace typecheck, and canonical lint pass; the
 full quality gate and manual visual review remain open.
 
+- 2026-12-26 reconciliation (IMP-0079): classified IMP-0023 as IN_PROGRESS. Reconciled as IN_PROGRESS (IMP-0079): broad workflow testing passes and the modular settings page was completed, but documented open gaps (notably envelope lifecycle UI and other planned capabilities) mean the every-interaction acceptance criteria are not complete.
+
 ## 37. Related Resources
 
 Pasted complete product specification and existing architecture docs.
 
 ## 38. Final Outcome
 
-Pending sequential implementation.
+Reconciled as IN_PROGRESS (IMP-0079): broad workflow testing passes and the modular settings page was completed, but documented open gaps (notably envelope lifecycle UI and other planned capabilities) mean the every-interaction acceptance criteria are not complete.

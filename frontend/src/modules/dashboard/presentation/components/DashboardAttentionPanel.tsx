@@ -3,7 +3,7 @@ import {
   EmptyState,
   Icon,
   Skeleton,
-  SkeletonList,
+  SkeletonRegion,
 } from "@nex-ui/react";
 
 import { AppSections, type Section } from "@/app/navigation.js";
@@ -41,6 +41,14 @@ interface DashboardAttentionPanelProps {
    *
    */
   readonly isEnvelopeDataLoading: boolean;
+  /**
+   * Whether cached attention results are revalidating in the background.
+   *
+   * @remarks
+   * Existing rows remain visible while the panel exposes busy state.
+   *
+   */
+  readonly isEnvelopeDataFetching: boolean;
   /**
    * Whether the current collection key has a previously validated result.
    *
@@ -184,15 +192,32 @@ function AttentionLoadingSkeleton({
    */
   readonly label: string;
 }) {
+  const placeholderRows = [
+    ...Array.from({
+      length: dashboardDisplayConstants.attentionItemCount,
+    }).keys(),
+  ];
   return (
-    <SkeletonList
-      className="attention-list"
-      label={label}
-      leading
-      lines={2}
-      rows={dashboardDisplayConstants.attentionItemCount}
-      trailing
-    />
+    <SkeletonRegion label={label}>
+      <div aria-hidden="true" className="attention-list">
+        {placeholderRows.map((rowIndex) => (
+          <div
+            className="attention-item attention-item-placeholder"
+            key={rowIndex}
+          >
+            <Skeleton
+              className="attention-status-placeholder"
+              shape="circular"
+            />
+            <span className="attention-copy">
+              <Skeleton height="0.875rem" width="65%" />
+              <Skeleton height="0.75rem" width="45%" />
+            </span>
+            <Skeleton height="0.9375rem" width="0.9375rem" />
+          </div>
+        ))}
+      </div>
+    </SkeletonRegion>
   );
 }
 
@@ -263,6 +288,37 @@ function AttentionPanelHeader({
 }
 
 /**
+ * Renders the attention panel footer action opening the envelope list.
+ *
+ * @remarks
+ * The footer uses the panel navigation callback instead of a direct route.
+ *
+ * @param props - Section navigation callback.
+ *
+ * @param props.onNavigate - Selects the requested application section.
+ *
+ * @returns The localized footer button.
+ *
+ */
+function AttentionFooter({
+  onNavigate,
+}: Pick<DashboardAttentionPanelProps, "onNavigate">) {
+  const { t } = useNexSignVaultTranslation();
+  return (
+    <Button
+      className="attention-footer"
+      contentLayout="custom"
+      onClick={() => {
+        onNavigate(AppSections.Envelopes);
+      }}
+      variant="ghost"
+    >
+      {t("dashboard:inbox")} <Icon name="arrow-right" size={14} />
+    </Button>
+  );
+}
+
+/**
  * Renders pending, attention, and empty states for the dashboard panel.
  *
  * @remarks
@@ -274,6 +330,8 @@ function AttentionPanelHeader({
  *
  * @param root0.hasEnvelopeDataError - Whether the collection query failed.
  *
+ * @param root0.isEnvelopeDataFetching - Whether cached attention data revalidates.
+ *
  * @param root0.isEnvelopeDataLoading - Whether the collection is pending.
  *
  * @param root0.onNavigate - Callback navigating to a section.
@@ -284,12 +342,13 @@ function AttentionPanelHeader({
  *
  * @param root0.totalItems - Total number of matching workspace envelopes.
  *
- * @returns The dashboard attention panel.
+ * @returns Rendered attention section listing envelopes that need action.
  *
  */
 export function DashboardAttentionPanel({
   hasEnvelopeData,
   hasEnvelopeDataError,
+  isEnvelopeDataFetching,
   isEnvelopeDataLoading,
   onNavigate,
   onOpen,
@@ -304,7 +363,10 @@ export function DashboardAttentionPanel({
   const shouldShowAttentionItems = hasUrgentEnvelopes;
 
   return (
-    <section className="panel attention-panel">
+    <section
+      aria-busy={isEnvelopeDataFetching || undefined}
+      className="panel attention-panel"
+    >
       <AttentionPanelHeader
         count={renderAttentionCount(
           hasEnvelopeData,
@@ -325,16 +387,7 @@ export function DashboardAttentionPanel({
           detail={t("dashboard:allClearDescription")}
         />
       )}
-      <Button
-        className="attention-footer"
-        contentLayout="custom"
-        onClick={() => {
-          onNavigate(AppSections.Envelopes);
-        }}
-        variant="ghost"
-      >
-        {t("dashboard:inbox")} <Icon name="arrow-right" size={14} />
-      </Button>
+      <AttentionFooter onNavigate={onNavigate} />
     </section>
   );
 }

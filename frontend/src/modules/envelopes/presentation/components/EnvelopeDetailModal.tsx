@@ -104,9 +104,9 @@ function RecipientSection({
  *
  * @param root0.isMuted - Whether the marker is muted.
  *
- * @param root0.title - Entry title.
+ * @param root0.title - Localized heading for the activity entry.
  *
- * @param root0.detail - Entry detail.
+ * @param root0.detail - Localized supporting description shown beneath the activity heading.
  *
  * @returns The detail view elements.
  *

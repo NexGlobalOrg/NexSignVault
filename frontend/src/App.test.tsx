@@ -20,9 +20,9 @@ import {
 } from "@/app/components/AppChrome.js";
 import { AppOverlayLayers as appOverlayLayers } from "@/app/components/AppOverlayLayers.js";
 import { AppPage as appPage } from "@/app/components/AppPage.js";
-import { EnvelopeQueryStatus as envelopeQueryStatus } from "@/app/components/EnvelopeQueryStatus.js";
 import { AppSections } from "@/app/navigation.js";
 import { EnvelopeListQueryError } from "@/modules/envelopes/application/index.js";
+import { EnvelopeQueryStatus as envelopeQueryStatus } from "@/modules/envelopes/presentation/index.js";
 import { frontendErrorCodes } from "@/shared/errors/client-error-codes.js";
 import { CURRENT_SESSION_FIXTURE } from "@/test-fixtures/current-session.js";
 import { renderApplication } from "@/test-utils/render-application.js";
@@ -222,9 +222,12 @@ vi.mock("@/app/components/AppPage.js", () => ({
   ["AppPage"]: appMocks.page,
 }));
 
-vi.mock("@/app/components/EnvelopeQueryStatus.js", () => ({
-  ["EnvelopeQueryStatus"]: appMocks.envelopeQueryStatus,
-}));
+vi.mock(
+  "@/modules/envelopes/presentation/components/EnvelopeQueryStatus.js",
+  () => ({
+    ["EnvelopeQueryStatus"]: appMocks.envelopeQueryStatus,
+  }),
+);
 
 vi.mock("@/config/app-config.js", () => ({
   getAppConfig: () => ({ workspaceId: "workspace-a" }),
@@ -237,7 +240,10 @@ vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
   }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+});
 
 /**
  * Configures mocked chrome controls to expose layout callbacks.

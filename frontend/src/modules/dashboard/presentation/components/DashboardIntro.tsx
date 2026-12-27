@@ -1,10 +1,4 @@
-import {
-  Button,
-  Icon,
-  PageHeader,
-  Skeleton,
-  type IconName,
-} from "@nex-ui/react";
+import { Button, Icon, PageHeader, Skeleton } from "@nex-ui/react";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
 import type { NexSignVaultTranslationKey } from "@/i18n/use-nexsignvault-translation.js";
@@ -14,12 +8,15 @@ import {
   EnvelopeFilters,
   type EnvelopeFilter,
 } from "@/modules/envelopes/presentation/index.js";
+import { formatLongDate } from "@/shared/formatting/presentation-formatters.js";
+import { getHourInTimeZone } from "@/shared/timezone/time-zone.js";
+import { useEffectiveTimeZone } from "@/shared/timezone/TimeZonePreferenceProvider.js";
 
 /**
  * Hour at which the localized dashboard greeting changes to afternoon.
  *
  * @remarks
- * The comparison uses the browser's local clock and 24-hour format.
+ * The comparison uses the user's effective timezone and 24-hour clock.
  *
  */
 const afternoonGreetingStartHour = 12;
@@ -27,7 +24,7 @@ const afternoonGreetingStartHour = 12;
  * Hour at which the localized dashboard greeting changes to evening.
  *
  * @remarks
- * The comparison uses the browser's local clock and 24-hour format.
+ * The comparison uses the user's effective timezone and 24-hour clock.
  *
  */
 const eveningGreetingStartHour = 18;
@@ -125,22 +122,6 @@ interface MetricCardProps {
    */
   readonly helper: NexSignVaultTranslationKey;
   /**
-   * Icon component for the metric.
-   *
-   * @remarks
-   * Rendered beside the label.
-   *
-   */
-  readonly icon: IconName;
-  /**
-   * Translation key for the trend text.
-   *
-   * @remarks
-   * Displayed with a trend icon.
-   *
-   */
-  readonly trend: NexSignVaultTranslationKey;
-  /**
    * Callback invoked when the card is activated.
    *
    * @remarks
@@ -198,6 +179,14 @@ interface DashboardMetricsProps {
    *
    */
   readonly isLoading: boolean;
+  /**
+   * Whether cached metric values are revalidating in the background.
+   *
+   * @remarks
+   * Existing counts stay visible while the metrics region exposes busy state.
+   *
+   */
+  readonly isFetching: boolean;
   /**
    * Opens the envelope list with a selected metric's filter.
    *
@@ -272,15 +261,10 @@ export function DashboardHeading({
   readonly onNew: () => void;
 }) {
   const { t, language } = useNexSignVaultTranslation();
-  const dateLabel = new Intl.DateTimeFormat(language, {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  })
-    .format(new Date())
-    .toLocaleUpperCase(language);
-  const currentHour = new Date().getHours();
+  const { zone } = useEffectiveTimeZone();
+  const now = new Date();
+  const dateLabel = formatLongDate(now, language, zone);
+  const currentHour = getHourInTimeZone(now, zone);
   const greetingKey = getGreetingTranslationKey(currentHour);
   const hasFirstName = firstName !== undefined && firstName.trim().length > 0;
   const greeting = hasFirstName
@@ -291,22 +275,12 @@ export function DashboardHeading({
     <PageHeader
       actions={
         <Button aria-haspopup="dialog" onClick={onNew} variant="primary">
-          <Icon name="plus" size={17} /> {t("envelopes:envelope.list.create")}
+          <Icon name="plus" size={16} /> {t("envelopes:envelope.list.create")}
         </Button>
       }
-      className="page-heading"
       description={t("dashboard:intro")}
-      eyebrow={
-        <span className="date-line">
-          <span className="date-dot" />
-          {dateLabel}
-        </span>
-      }
-      title={
-        <>
-          {greeting} <span className="greeting-mark">✳</span>
-        </>
-      }
+      eyebrow={<span className="date-line">{dateLabel}</span>}
+      title={greeting}
     />
   );
 }
@@ -321,17 +295,13 @@ export function DashboardHeading({
  *
  * @param root0.label - Metric label key.
  *
- * @param root0.value - Metric value.
+ * @param root0.value - Numeric count rendered for the metric card.
  *
  * @param root0.hasData - Whether the value belongs to a validated collection.
  *
  * @param root0.isLoading - Whether the initial collection request is active.
  *
  * @param root0.helper - Supporting text key.
- *
- * @param root0.icon - Metric icon.
- *
- * @param root0.trend - Trend text key.
  *
  * @param root0.onClick - Activation callback.
  *
@@ -344,8 +314,6 @@ function MetricCard({
   hasData,
   isLoading,
   helper,
-  icon,
-  trend,
   onClick,
 }: MetricCardProps) {
   const { t } = useNexSignVaultTranslation();
@@ -360,12 +328,7 @@ function MetricCard({
       onClick={onClick}
       variant="ghost"
     >
-      <div className="metric-top">
-        <span>{t(label)}</span>
-        <span className="metric-icon">
-          <Icon name={icon} size={17} />
-        </span>
-      </div>
+      <span className="metric-label">{t(label)}</span>
       <strong
         aria-busy={shouldShowLoadingPlaceholder || undefined}
         className="metric-value"
@@ -381,10 +344,6 @@ function MetricCard({
         {shouldShowUnavailableMetric && "—"}
       </strong>
       <span className="metric-helper">{t(helper)}</span>
-      <span className="metric-trend">
-        {t(trend)}
-        <Icon name="arrow-up-right" size={13} />
-      </span>
     </Button>
   );
 }
@@ -403,6 +362,8 @@ function MetricCard({
  *
  * @param root0.hasData - Whether the current collection has validated data.
  *
+ * @param root0.isFetching - Whether cached metric values are revalidating.
+ *
  * @param root0.isLoading - Whether the first collection request is active.
  *
  * @param root0.onFilter - Opens envelopes with the selected metric filter.
@@ -416,94 +377,48 @@ export function DashboardMetrics({
   completedCount,
   draftCount,
   hasData,
+  isFetching,
   isLoading,
   onFilter,
   pendingCount,
 }: DashboardMetricsProps) {
   const { t } = useNexSignVaultTranslation();
   return (
-    <section aria-label={t("dashboard:metricsLabel")} className="metrics-grid">
+    <section
+      aria-busy={isFetching || undefined}
+      aria-label={t("dashboard:metricsLabel")}
+      className="metrics-grid"
+    >
       <MetricCard
         helper="dashboard:metrics.pending.helper"
-        icon="clock-3"
         label="dashboard:metrics.pending.label"
         hasData={hasData}
         isLoading={isLoading}
         onClick={() => {
           onFilter(EnvelopeFilters.InProgress);
         }}
-        trend="dashboard:metrics.pending.trend"
         value={pendingCount}
       />
       <MetricCard
         helper="dashboard:metrics.completed.helper"
-        icon="file-check"
         label="dashboard:metrics.completed.label"
         hasData={hasData}
         isLoading={isLoading}
         onClick={() => {
           onFilter(EnvelopeDisplayStatuses.Completed);
         }}
-        trend="dashboard:metrics.completed.trend"
         value={completedCount}
       />
       <MetricCard
         helper="dashboard:metrics.drafts.helper"
-        icon="file-text"
         label="dashboard:metrics.drafts.label"
         hasData={hasData}
         isLoading={isLoading}
         onClick={() => {
           onFilter(EnvelopeDisplayStatuses.Draft);
         }}
-        trend="dashboard:metrics.drafts.trend"
         value={draftCount}
       />
-    </section>
-  );
-}
-
-/**
- * Renders the envelope creation action strip.
- *
- * @remarks
- * The action invokes the supplied creation callback.
- *
- * @param root0 - Action strip properties.
- *
- * @param root0.onNew - Envelope creation callback.
- *
- * @returns The action strip.
- *
- */
-export function DashboardActionStrip({
-  onNew,
-}: {
-  /**
-   * Callback requesting a new envelope.
-   *
-   * @remarks
-   * The create control invokes this callback.
-   *
-   */
-  readonly onNew: () => void;
-}) {
-  const { t } = useNexSignVaultTranslation();
-
-  return (
-    <section className="action-strip">
-      <div className="action-strip-copy">
-        <span className="action-strip-icon">
-          <Icon name="file-signature" size={19} />
-        </span>
-        <div>
-          <strong>{t("dashboard:actionTitle")}</strong>
-          <span>{t("dashboard:actionDescription")}</span>
-        </div>
-      </div>
-      <Button aria-haspopup="dialog" onClick={onNew} variant="secondary">
-        {t("dashboard:createEnvelope")} <Icon name="arrow-right" size={15} />
-      </Button>
     </section>
   );
 }

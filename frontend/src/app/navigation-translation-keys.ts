@@ -16,5 +16,6 @@ export const appSectionTranslationKeys: Record<
   [AppSections.Documents]: "navigation:sections.documents",
   [AppSections.Envelopes]: "navigation:sections.envelopes",
   [AppSections.Overview]: "navigation:sections.overview",
+  [AppSections.Settings]: "navigation:sections.settings",
   [AppSections.Templates]: "navigation:sections.templates",
 };

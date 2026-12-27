@@ -1,5 +1,4 @@
 import { createEnvelopeHandlers } from "@/envelopes/adapters/http/envelope-handlers.js";
-import type { MockLatencyOptions } from "@/envelopes/adapters/http/mock-request-latency.js";
 import { createEnvelopeRepository } from "@/envelopes/adapters/persistence/envelope-repository.js";
 import { MemoryEnvelopeStateStore } from "@/envelopes/adapters/persistence/memory-envelope-state-store.js";
 import { createEnvelopeController } from "@/envelopes/application/controllers/envelope-controller.js";
@@ -8,6 +7,7 @@ import {
   demoEnvelopeFixtures,
 } from "@/envelopes/data/demo-envelope-fixtures.js";
 import { mockEnvelopeConstants } from "@/envelopes/domain/constants/mock-envelope-constants.js";
+import type { MockLatencyOptions } from "@/shared/adapters/http/mock-latency.js";
 
 /**
  * In-memory persistence isolated to the mock backend test entry point.

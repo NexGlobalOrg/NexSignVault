@@ -24,18 +24,19 @@ trademark or market-availability search.
 ## Usage rules
 
 - Use the exact wordmark **NexSignVault**; do not lowercase, split, or respell it.
-- Keep the logo monochrome: `#18181b` on light surfaces and `#fafafa` on dark
-  surfaces. The application uses its existing purple as the primary action
-  accent; ordinary text and surfaces remain neutral. Use the `accent` token for
-  selected/hover states, and reserve semantic status colors for real statuses
-  and informational notices. Do not recolor the logo with the action accent.
+- Keep the logo monochrome using the approved asset colors: `#101012` on light
+  surfaces and `#ffffff` on dark surfaces. The application uses its existing
+  purple as the primary action accent; ordinary text and surfaces remain
+  neutral. Use the `accent` token for selected/hover states, and reserve
+  semantic status colors for real statuses and informational notices. Do not
+  recolor the logo with the action accent.
 - Use the light or dark asset that matches the actual surface theme. Do not
   infer the application's theme only from the operating-system preference.
 - Keep at least 4 px of clear space around the 24 px symbol. Do not stretch,
   rotate, crop, outline, add a shadow, or combine it with a shield/checkmark.
-- The standalone symbol is designed for 16–256 px. Prefer the horizontal
-  wordmark at 120 px or wider; use the stacked version when the layout is
-  narrow.
+- The square icon is designed for 16–256 px. Prefer the horizontal logo at
+  120 px or wider; preserve the SVG aspect ratio and do not create a cropped or
+  stacked variant without design approval.
 - The logo uses system font fallbacks only; do not load a remote font.
 
 ## Assets
@@ -43,14 +44,14 @@ trademark or market-availability search.
 All production SVGs are in
 [`frontend/public/branding/`](../../public/branding/):
 
-| Asset                                                                              | Intended use                    |
-| ---------------------------------------------------------------------------------- | ------------------------------- |
-| `nexsignvault-symbol-light.svg` / `nexsignvault-symbol-dark.svg`                   | App sidebar and browser favicon |
-| `nexsignvault-logo-horizontal-light.svg` / `nexsignvault-logo-horizontal-dark.svg` | Readmes and horizontal layouts  |
-| `nexsignvault-logo-stacked-light.svg` / `nexsignvault-logo-stacked-dark.svg`       | Compact or centered layouts     |
+| Asset                                                        | Intended use                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------- |
+| `nexsignvault-icon-light.svg` / `nexsignvault-icon-dark.svg` | Favicon, prebootstrap identity, and splash screen square icon |
+| `nexsignvault-logo-light.svg` / `nexsignvault-logo-dark.svg` | README and application sidebar horizontal logo                |
 
-The app sidebar pairs the theme-specific symbol with accessible HTML wordmark
-text. Its favicon selects a monochrome symbol for the browser's color scheme.
+The application sidebar uses the theme-specific horizontal logo asset. Its
+favicon, prebootstrap identity, and SplashScreen use the square icon variant for
+the resolved theme.
 
 ## Product truth
 

@@ -1,12 +1,6 @@
-import {
-  AppSections,
-  isSecondarySection,
-  type SecondarySection,
-  type Section,
-} from "@/app/navigation.js";
+import { AppSections, type Section } from "@/app/navigation.js";
 import {
   Dashboard,
-  SecondaryPage,
   type DashboardAttentionState,
 } from "@/modules/dashboard/presentation/index.js";
 import {
@@ -260,14 +254,6 @@ interface AppPageProps {
    *
    */
   readonly onSortChange: (sort: DataTableSort) => void;
-  /**
-   * Callback displaying a toast message.
-   *
-   * @remarks
-   * The parent supplies this value to the page selector.
-   *
-   */
-  readonly onToast: (message: string) => void;
 }
 
 /**
@@ -292,6 +278,10 @@ interface AppPageProps {
  *
  * @param root0.isPending - Whether the current query has not received data.
  *
+ * @param root0.isQueryError - Whether the canonical envelope query failed.
+ *
+ * @param root0.isFetching - Whether a background collection refresh is active.
+ *
  * @param root0.hasEnvelopeData - Whether the current query has server data.
  *
  * @param root0.onNew - Envelope creation callback.
@@ -313,6 +303,8 @@ function OverviewPage({
   completedCount,
   draftCount,
   isPending,
+  isFetching,
+  isQueryError,
   hasEnvelopeData,
   onNew,
   onNavigate,
@@ -343,6 +335,8 @@ function OverviewPage({
       draftCount={draftCount}
       envelopes={envelopes}
       hasEnvelopeData={hasEnvelopeData}
+      hasEnvelopeDataError={isQueryError}
+      isEnvelopeDataFetching={isFetching}
       isEnvelopeDataLoading={isPending}
       firstName={firstName}
       onFilter={navigateToMetric}
@@ -458,56 +452,6 @@ function EnvelopeListingPage({
 }
 
 /**
- * Renders a secondary section.
- *
- * @remarks
- * Its back action navigates to the overview.
- *
- * @param root0 - Secondary page properties.
- *
- * @param root0.section - Secondary section to display.
- *
- * @param root0.onNavigate - Navigation callback.
- *
- * @param root0.onSearch - Search change callback.
- *
- * @param root0.onToast - Toast display callback.
- *
- * @param root0.search - Current search text.
- *
- * @returns The page element.
- *
- */
-function SecondaryContentPage({
-  section,
-  onNavigate,
-  onSearch,
-  onToast,
-  search,
-}: Pick<AppPageProps, "onNavigate" | "onSearch" | "onToast" | "search"> & {
-  /**
-   * Identifies the secondary section.
-   *
-   * @remarks
-   * This value selects the secondary page content.
-   *
-   */
-  readonly section: SecondarySection;
-}) {
-  return (
-    <SecondaryPage
-      onBack={() => {
-        onNavigate(AppSections.Overview);
-      }}
-      onSearch={onSearch}
-      onToast={onToast}
-      search={search}
-      section={section}
-    />
-  );
-}
-
-/**
  * Selects the page for the active section.
  *
  * @remarks
@@ -529,20 +473,6 @@ export function AppPage(props: AppPageProps) {
 
   if (isEnvelopeListing) {
     return <EnvelopeListingPage {...props} />;
-  }
-
-  const isSecondary = isSecondarySection(section);
-
-  if (isSecondary) {
-    return (
-      <SecondaryContentPage
-        onNavigate={props.onNavigate}
-        onSearch={props.onSearch}
-        onToast={props.onToast}
-        search={props.search}
-        section={section}
-      />
-    );
   }
 
   return null;

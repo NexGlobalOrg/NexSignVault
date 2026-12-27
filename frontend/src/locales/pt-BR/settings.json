@@ -1,0 +1,33 @@
+{
+  "title": "Configurações",
+  "description": "Gerencie aparência, idioma e região.",
+  "appearance": {
+    "title": "Aparência",
+    "description": "Controle como o NexSignVault aparece neste dispositivo.",
+    "themeDescription": "Escolha Claro, Escuro ou Sistema para corresponder ao seu dispositivo."
+  },
+  "languageRegion": {
+    "title": "Idioma e região",
+    "description": "Defina como textos e horário local são exibidos no seu espaço de trabalho.",
+    "languageDescription": "Escolha o idioma usado em todo o NexSignVault."
+  },
+  "timeZone": {
+    "label": "Fuso horário",
+    "description": "Automático segue este navegador; escolha um fuso para definir manualmente.",
+    "automatic": "Automático",
+    "identifier": "Identificador do fuso horário",
+    "searchLabel": "Pesquisar fusos horários",
+    "searchPlaceholder": "Pesquise cidade, região, fuso ou deslocamento UTC",
+    "searchClearLabel": "Limpar pesquisa de fuso horário",
+    "placeholder": "Escolha um fuso horário",
+    "empty": "Nenhum fuso horário encontrado",
+    "loadFailed": "Não foi possível carregar os fusos horários.",
+    "loading": "Carregando fusos horários.",
+    "loadingMore": "Carregando mais fusos horários.",
+    "clearSearch": "Limpar pesquisa",
+    "saveFailed": "Não foi possível salvar a preferência de fuso horário.",
+    "saved": "Preferência de fuso horário salva.",
+    "updating": "Salvando preferência de fuso horário.",
+    "preview": "Horário local"
+  }
+}

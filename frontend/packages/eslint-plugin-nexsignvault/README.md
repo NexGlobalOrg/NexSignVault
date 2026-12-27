@@ -31,6 +31,22 @@ maintained ESLint plugins:
   popovers on native and Nex UI interactive controls.
 - `nexsignvault/no-unauthorized-test-frameworks`: rejects browser automation
   framework imports so source and tests remain within the unit-test-only policy.
+- `nexsignvault/no-simulated-async-delay`: rejects setTimeout or setInterval
+  inside inline Promise executors so loading and request completion are not
+  fabricated with frontend timers.
+- `nexsignvault/no-inline-style-overrides`: rejects inline `style` overrides and
+  hardcoded color literals in application JSX so visual values stay in semantic
+  tokens or Nex UI component APIs.
+- `nexsignvault/no-unsupported-component-variants`: rejects static variant,
+  size, and status values that are outside the public Nex UI component
+  contract across named and namespace imports.
+- `nexsignvault/no-timezone-bypass`: rejects host-local `Date` accessors,
+  formatting/serialization methods, and direct `Intl.DateTimeFormat`
+  construction outside approved shared UTC, formatting, and timezone
+  modules; legitimate UTC arithmetic remains allowed.
+- `nexsignvault/no-timezone-offset-identifier`: rejects numeric offset literals
+  used as `timeZone` or `zone` object properties. Offsets in arithmetic,
+  search, and display metadata remain permitted; IANA identities are required.
 
 Every registered rule has one RuleTester suite and is enabled in the canonical
 Flat Config. `pnpm lint` builds the plugin and workspace dependencies before

@@ -14,20 +14,31 @@ export type {
 } from "@/contracts/validation-result.js";
 export type { Validator } from "@/contracts/validator.js";
 export {
+  createPaginatedQuerySchema,
+  createPaginatedResponseSchema,
+  paginationQueryFields,
+  paginationSortOrderSchema,
+  type PaginatedCollection,
+} from "@/pagination/index.js";
+export {
   createdEnvelopeResponseSchema,
   createEnvelopeRequestSchema,
   envelopeCollectionSchema,
   envelopeListItemSchema,
   listEnvelopesQuerySchema,
-  problemDetailsSchema,
-  workspaceIdSchema,
   type CreatedEnvelopeResponse,
   type CreateEnvelopeRequest,
   type EnvelopeCollection,
   type EnvelopeListItem,
   type ListEnvelopesQuery,
-  type ProblemDetails,
 } from "@/envelopes/index.js";
+export {
+  clientProblemDetailsSchema,
+  problemDetailsSchema,
+  type ClientProblemDetails,
+  type ProblemDetails,
+} from "@/problem-details/index.js";
+export { workspaceIdSchema } from "@/workspace/index.js";
 export {
   globalSearchQuerySchema,
   globalSearchResponseSchema,
@@ -49,14 +60,30 @@ export {
   contactCollectionSchema,
   createContactSchema,
   updateContactSchema,
+  listContactsQuerySchema,
   type Contact,
   type ContactCollection,
+  type ListContactsQuery,
 } from "@/contacts/index.js";
 export {
   currentSessionResponseSchema,
   sessionPreferencesSchema,
   sessionPreferencesUpdateSchema,
+  timeZonePreferenceSchema,
   sessionUserSchema,
   sessionWorkspaceSchema,
   type CurrentSessionResponse,
+  type SessionPreferences,
+  type SessionPreferencesUpdate,
+  type TimeZonePreference,
 } from "@/session/index.js";
+
+export {
+  dateOnlySchema,
+  serializeUtcTimestamp,
+  utcTimestampSchema,
+  type DateOnly,
+  type UtcTimestamp,
+  getSupportedIanaTimeZones,
+  isValidIanaTimeZone,
+} from "@/time/index.js";

@@ -30,7 +30,11 @@ presence, reduced-motion behavior, or motion tokens in NexSignVault or Nex UI.
    settling a mutation, changing data, or reporting its result. Reserve
    `onExitComplete` for visual cleanup.
    Keep loading feedback contextual and avoid duplicate banners; reserve the
-   content region rather than placing both states in document flow.
+   content region rather than placing both states in document flow. Loading
+   indicators must follow the mandatory loading-state standard in
+   `docs/engineering/ASYNC_FEEDBACK.md`: actual request promises drive state,
+   cached rows remain mounted during revalidation, and no frontend timer
+   fabricates progress or completion.
 6. Preserve keyboard, focus, screen-reader, and responsive behavior. Update
    the component/tela matrix with separate implementation, automated-test,
    and visual-inspection states. Verify sidebar-anchored menus near viewport

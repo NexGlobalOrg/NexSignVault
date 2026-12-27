@@ -4,11 +4,11 @@
     "close": "Fechar",
     "retry": "Tentar novamente"
   },
-  "unavailable": "Indisponível",
   "language": {
     "label": "Idioma",
     "portugueseBrazil": "Português (Brasil)",
-    "english": "English"
+    "english": "English",
+    "updating": "Atualizando idioma"
   },
   "theme": {
     "label": "Preferência de tema",
@@ -29,41 +29,65 @@
     "retryingEnvelopeQuery": "Tentando buscar envelopes novamente…",
     "searchingEnvelopes": "Buscando envelopes…",
     "waitingForConnection": "Aguardando conexão…",
+    "notFoundTitle": "Página não encontrada",
+    "notFoundDetail": "Esta página não existe ou não está disponível.",
+    "goToDashboard": "Ir para o painel",
     "starting": "Preparando o NexSignVault…",
-    "startupError": "Não foi possível iniciar o NexSignVault. Verifique a configuração da aplicação."
+    "startupError": "Não foi possível iniciar o NexSignVault. Tente novamente.",
+    "searching": "Buscando…",
+    "startupStages": {
+      "preferences": "Carregando preferências…",
+      "configuration": "Validando configuração…",
+      "translations": "Carregando traduções…",
+      "infrastructure": "Preparando serviços do espaço de trabalho…",
+      "session": "Restaurando sua sessão…",
+      "workspace": "Carregando contexto do espaço de trabalho…"
+    },
+    "loadingPage": "Carregando página…"
   },
   "footer": {
     "brand": "NexSignVault"
   },
   "toast": {
     "close": "Fechar aviso",
-    "markedRead": "Tudo marcado como lido.",
-    "createWorkspace": "Criação de espaços: planejada para uma próxima etapa.",
-    "profilePreferences": "Preferências de conta: planejadas para uma próxima etapa.",
     "createDraftSuccess": "Rascunho criado. Você pode continuar editando quando quiser.",
-    "workflow": "Construtor de fluxos: planejado para uma próxima etapa.",
-    "bulkSend": "Envios em massa: planejado para uma próxima etapa.",
-    "settings": "Configurações do espaço: planejado para uma próxima etapa.",
     "languageChangeFailed": "Não foi possível alterar o idioma."
   },
   "workspace": {
     "current": "Seu espaço atual",
-    "spaces": "SEUS ESPAÇOS",
-    "create": "Criar novo espaço",
+    "spaces": "Seus espaços",
     "scope": "Escopo do espaço ativo",
     "loading": "Carregando espaço"
   },
   "profile": {
-    "myProfile": "Meu perfil",
-    "help": "Central de ajuda",
-    "signOut": "Encerrar sessão",
     "loading": "Carregando perfil",
     "loadError": "Não foi possível carregar o perfil",
     "loadErrorDetail": "Verifique sua conexão e tente novamente.",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "retrying": "Tentando carregar a sessão novamente"
   },
   "time": {
     "now": "Agora",
     "today": "Hoje"
+  },
+  "fileSize": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB"
+  },
+  "fileTypes": {
+    "file": "Arquivo",
+    "pdf": "PDF"
+  },
+  "pagination": {
+    "currentPage": "Página {{page}} de {{total}}",
+    "firstPage": "Primeira página",
+    "lastPage": "Última página",
+    "nextPage": "Próxima página",
+    "page": "Página {{page}}",
+    "pageSize": "Itens por página",
+    "previousPage": "Página anterior",
+    "range": "Exibindo {{from}}–{{to}} de {{total}}"
   }
 }

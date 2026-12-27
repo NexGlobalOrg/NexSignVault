@@ -1,17 +1,22 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { Contact } from "@nexsignvault/validation/contacts";
 
-import type { ContactPort } from "@/modules/contacts/application/contact-port.js";
-import { ContactsPage } from "@/modules/contacts/presentation/ContactsPage.js";
+import {
+  applySearchAndArchivedFilter,
+  CONTACT,
+  CONTACT_ACTIONS_TRIGGER,
+  CONTACT_EDIT_DIALOG_LABELS,
+  CONTACT_LABELS,
+  createContactCollection,
+  createContactTestPort,
+  expectComposedContactCreateDialog,
+  REFRESHED_LIST_CALLS,
+  renderContactsPage,
+  REQUEST_FAILURE_MESSAGE,
+} from "@/test-utils/contacts-page.js";
 
 vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
   useNexSignVaultTranslation: () => ({
@@ -22,58 +27,12 @@ vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
 }));
 
 /**
- * ISO timestamp shared by both persisted contact time fields.
+ * Count of mutation attempts after a failed first contact update.
  *
- * @remarks It keeps the fixture deterministic and avoids date boundary cases.
- *
- */
-const RESOURCE_TIMESTAMP = "2026-01-01T10:00:00.000Z";
-/**
- * Stable contact displayed by the collection page.
- *
- * @remarks Mutation responses use this complete API resource.
+ * @remarks The retry is a second request through the same collection action.
  *
  */
-const CONTACT: Contact = {
-  id: "015d87c4-c9bc-48e7-bb5b-1e1dc257b99c",
-  name: "Mariana",
-  email: "mariana@example.com",
-  company: "Acme",
-  status: "active",
-  createdAt: RESOURCE_TIMESTAMP,
-  updatedAt: RESOURCE_TIMESTAMP,
-};
-
-/**
- * Accessible labels used by the contact interaction scenarios.
- *
- * @remarks Stable translation keys keep assertions locale-independent.
- *
- */
-const CONTACT_LABELS = {
-  name: "secondary:contacts.name",
-  email: "secondary:contacts.email",
-  company: "secondary:contacts.company",
-  create: "secondary:contacts.create",
-  primaryAction: "secondary:contacts.primaryAction",
-  edit: "secondary:contacts.edit",
-  save: "secondary:contacts.save",
-  duplicate: "secondary:contacts.duplicate",
-  archive: "secondary:contacts.archive",
-  restore: "secondary:contacts.restore",
-  archived: "secondary:contacts.statusArchived",
-  search: "secondary:contacts.search",
-  loading: "secondary:contacts.loading",
-  empty: "secondary:contacts.empty",
-  error: "secondary:contacts.error",
-} as const;
-/**
- * Count of collection reads after a successful creation mutation.
- *
- * @remarks Creation follows the initial list request with one refresh.
- *
- */
-const REFRESHED_LIST_CALLS = 2;
+const RETRIED_MUTATION_CALLS = 2;
 /**
  * Replacement name entered in the shared contact editor.
  *
@@ -95,68 +54,68 @@ const NEW_COMPANY = "New company";
  *
  */
 const NEW_CONTACT_EMAIL = "new@example.com";
-/**
- * Builds an isolated contact application port for presentation tests.
- *
- * @returns Spies implementing the complete contact operation boundary.
- *
- * @remarks Tests configure collection and mutation results independently.
- *
- */
-function createContactTestPort() {
-  return {
-    list: vi.fn<ContactPort["list"]>().mockResolvedValue({ items: [CONTACT] }),
-    create: vi.fn<ContactPort["create"]>().mockResolvedValue(CONTACT),
-    update: vi.fn<ContactPort["update"]>().mockResolvedValue(CONTACT),
-    duplicate: vi.fn<ContactPort["duplicate"]>().mockResolvedValue(CONTACT),
-  };
-}
-
-/**
- * Renders the collection with caller-owned search and a stable workspace.
- *
- * @param contacts - Contact operations supplied to the page.
- *
- * @param search - Current search expression owned by the application shell.
- *
- * @returns The rendered page and search callback spy.
- *
- * @remarks The workspace ID is fixed to keep query assertions deterministic.
- *
- */
-function renderContactsPage(contacts: ContactPort, search = "") {
-  const onSearch = vi.fn();
-  const view = render(
-    <ContactsPage
-      contacts={contacts}
-      onSearch={onSearch}
-      search={search}
-      workspaceId="workspace-a"
-    />,
-  );
-  return { ...view, onSearch };
-}
-
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
+});
+
+it("loads the status restored from the contacts URL", async () => {
+  window.history.replaceState(null, "", "/contacts?status=archived#list");
+  const contacts = createContactTestPort();
+  renderContactsPage(contacts);
+  await waitFor(() => {
+    expect(contacts.list).toHaveBeenCalledWith(
+      expect.objectContaining({
+        page: 1,
+        pageSize: 100,
+        sortBy: "updatedAt",
+        sortOrder: "desc",
+        status: "archived",
+      }),
+      expect.any(AbortSignal),
+    );
+  });
+  expect(window.location.hash).toBe("#list");
 });
 
 it("creates contacts through the port and reloads after successful creation", async () => {
   const user = userEvent.setup();
   const contacts = createContactTestPort();
+  let resolveCreate: ((contact: Contact) => void) | undefined;
+  contacts.create.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        resolveCreate = resolve;
+      }),
+  );
   renderContactsPage(contacts);
 
   await user.click(
     screen.getByRole("button", { name: CONTACT_LABELS.primaryAction }),
   );
+  const dialog = screen.getByRole("dialog", {
+    name: CONTACT_LABELS.createDialogTitle,
+  });
+  expect(dialog).toHaveAccessibleDescription(
+    CONTACT_LABELS.createDialogDescription,
+  );
+  const submit = await expectComposedContactCreateDialog(dialog);
+  expect(submit).toBeDisabled();
   await user.type(screen.getByLabelText(CONTACT_LABELS.name), " New ");
   await user.type(
     screen.getByLabelText(CONTACT_LABELS.email),
     NEW_CONTACT_EMAIL,
   );
   await user.type(screen.getByLabelText(CONTACT_LABELS.company), NEW_COMPANY);
-  await user.click(screen.getByRole("button", { name: CONTACT_LABELS.create }));
+  fireEvent.click(submit);
+  fireEvent.click(submit);
+  expect(contacts.create).toHaveBeenCalledOnce();
+  expect(submit).toBeDisabled();
+  expect(
+    screen.getByRole("status", { name: "secondary:contacts.creating" }),
+  ).toBeInTheDocument();
+  resolveCreate?.(CONTACT);
 
   await waitFor(() => {
     expect(contacts.create).toHaveBeenCalledWith(
@@ -164,8 +123,37 @@ it("creates contacts through the port and reloads after successful creation", as
       expect.any(AbortSignal),
     );
     expect(contacts.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
+    expect(
+      screen.queryByLabelText(CONTACT_LABELS.name),
+    ).not.toBeInTheDocument();
   });
-  expect(screen.queryByLabelText(CONTACT_LABELS.name)).not.toBeInTheDocument();
+});
+
+it("retains contact draft values when the create dialog is cancelled", async () => {
+  const user = userEvent.setup();
+  const contacts = createContactTestPort();
+  const draftContactName = "Draft contact";
+  renderContactsPage(contacts);
+
+  await user.click(
+    screen.getByRole("button", { name: CONTACT_LABELS.primaryAction }),
+  );
+  const nameInput = screen.getByLabelText(CONTACT_LABELS.name);
+  await user.type(nameInput, draftContactName);
+  await user.click(screen.getByRole("button", { name: CONTACT_LABELS.cancel }));
+  await waitFor(() => {
+    expect(
+      screen.queryByRole("dialog", { name: CONTACT_LABELS.createDialogTitle }),
+    ).not.toBeInTheDocument();
+  });
+
+  await user.click(
+    screen.getByRole("button", { name: CONTACT_LABELS.primaryAction }),
+  );
+  expect(screen.getByLabelText(CONTACT_LABELS.name)).toHaveValue(
+    draftContactName,
+  );
+  expect(contacts.create).not.toHaveBeenCalled();
 });
 
 it("filters, edits, duplicates, and archives contacts through the port", async () => {
@@ -173,26 +161,12 @@ it("filters, edits, duplicates, and archives contacts through the port", async (
   const contacts = createContactTestPort();
   const { onSearch } = renderContactsPage(contacts);
   await screen.findByText(CONTACT.name);
-
-  fireEvent.change(screen.getByLabelText(CONTACT_LABELS.search), {
-    target: { value: CONTACT.name },
-  });
-  expect(onSearch).toHaveBeenCalledWith(CONTACT.name);
-  await user.click(
-    screen.getByRole("button", { name: CONTACT_LABELS.archived }),
-  );
-  await waitFor(() => {
-    expect(contacts.list).toHaveBeenLastCalledWith(
-      "",
-      "archived",
-      expect.any(AbortSignal),
-    );
-  });
-
+  await applySearchAndArchivedFilter(user, contacts, onSearch);
   await user.click(screen.getByRole("button", { name: CONTACT_LABELS.edit }));
   const nameInput = screen.getByLabelText(CONTACT_LABELS.name);
   await user.clear(nameInput);
   await user.type(nameInput, UPDATED_CONTACT_NAME);
+  contacts.update.mockRejectedValueOnce(new Error(REQUEST_FAILURE_MESSAGE));
   await user.click(screen.getByRole("button", { name: CONTACT_LABELS.save }));
   await waitFor(() => {
     expect(contacts.update).toHaveBeenCalledWith(
@@ -205,19 +179,91 @@ it("filters, edits, duplicates, and archives contacts through the port", async (
       expect.any(AbortSignal),
     );
   });
+  const alerts = await screen.findAllByRole("alert");
+  expect(alerts.length).toBeGreaterThan(0);
+  expect(nameInput).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: CONTACT_LABELS.save }));
+  await waitFor(() => {
+    expect(contacts.update).toHaveBeenCalledTimes(RETRIED_MUTATION_CALLS);
+  });
+});
+
+it("edits a contact in a dedicated dialog and discards cancellation", async () => {
+  const user = userEvent.setup();
+  const contacts = createContactTestPort();
+  renderContactsPage(contacts);
+  await screen.findByText(CONTACT.name);
+
+  await user.click(screen.getByRole("button", { name: CONTACT_LABELS.edit }));
+  const dialog = screen.getByRole("dialog", {
+    name: CONTACT_EDIT_DIALOG_LABELS.title,
+  });
+  expect(dialog).toHaveAccessibleDescription(
+    CONTACT_EDIT_DIALOG_LABELS.description,
+  );
+  const nameInput = screen.getByLabelText(CONTACT_LABELS.name);
+  expect(nameInput).toHaveValue(CONTACT.name);
+  expect(screen.getByLabelText(CONTACT_LABELS.email)).toHaveValue(
+    CONTACT.email,
+  );
+  expect(screen.getByLabelText(CONTACT_LABELS.company)).toHaveValue(
+    CONTACT.company,
+  );
+
+  await user.clear(nameInput);
+  await user.type(nameInput, "Changed contact");
+  await user.keyboard("{Escape}");
+  expect(
+    screen.getByRole("dialog", {
+      name: CONTACT_EDIT_DIALOG_LABELS.title,
+    }),
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: CONTACT_LABELS.cancel }));
+  await waitFor(() => {
+    expect(
+      screen.queryByRole("dialog", {
+        name: CONTACT_EDIT_DIALOG_LABELS.title,
+      }),
+    ).not.toBeInTheDocument();
+  });
+  expect(contacts.update).not.toHaveBeenCalled();
+  expect(screen.getByText(CONTACT.name)).toBeInTheDocument();
+});
+
+it("displays contact validation errors inside the edit dialog", async () => {
+  const user = userEvent.setup();
+  const contacts = createContactTestPort();
+  renderContactsPage(contacts);
+  await screen.findByText(CONTACT.name);
+
+  await user.click(screen.getByRole("button", { name: CONTACT_LABELS.edit }));
+  const nameInput = screen.getByLabelText(CONTACT_LABELS.name);
+  await user.clear(nameInput);
+  await user.click(screen.getByRole("button", { name: CONTACT_LABELS.save }));
+
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    CONTACT_EDIT_DIALOG_LABELS.invalidName,
+  );
+  expect(nameInput).toHaveAccessibleDescription(
+    CONTACT_EDIT_DIALOG_LABELS.invalidName,
+  );
+  expect(contacts.update).not.toHaveBeenCalled();
 });
 
 it("restores an archived contact through the workspace port", async () => {
   const user = userEvent.setup();
   const contacts = createContactTestPort();
   const archived = { ...CONTACT, status: "archived" as const };
-  contacts.list.mockResolvedValue({ items: [archived] });
+  contacts.list.mockResolvedValue(createContactCollection([archived]));
   contacts.update.mockResolvedValue({ ...archived, status: "active" });
   renderContactsPage(contacts);
   await screen.findByText(archived.name);
 
   await user.click(
-    screen.getByRole("button", { name: CONTACT_LABELS.restore }),
+    screen.getByRole("button", { name: CONTACT_ACTIONS_TRIGGER }),
+  );
+  await user.click(
+    await screen.findByRole("menuitem", { name: CONTACT_LABELS.restore }),
   );
   expect(contacts.update).toHaveBeenCalledWith(
     archived.id,
@@ -235,100 +281,46 @@ it("restores an archived contact through the workspace port", async () => {
 it("duplicates and archives contacts through the port", async () => {
   const user = userEvent.setup();
   const contacts = createContactTestPort();
+  let resolveDuplicate: ((contact: Contact) => void) | undefined;
+  contacts.duplicate.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        resolveDuplicate = resolve;
+      }),
+  );
   renderContactsPage(contacts);
   await screen.findByText(CONTACT.name);
   await user.click(
-    screen.getByRole("button", { name: CONTACT_LABELS.duplicate }),
+    screen.getByRole("button", { name: CONTACT_ACTIONS_TRIGGER }),
   );
+  const duplicate = await screen.findByRole("menuitem", {
+    name: CONTACT_LABELS.duplicate,
+  });
+  await user.click(duplicate);
+  expect(contacts.duplicate).toHaveBeenCalledOnce();
+  expect(
+    screen.getByRole("status", { name: "secondary:contacts.duplicating" }),
+  ).toBeInTheDocument();
+  resolveDuplicate?.(CONTACT);
+  await waitFor(() => {
+    expect(contacts.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
+  });
   expect(contacts.duplicate).toHaveBeenCalledWith(
     CONTACT.id,
     expect.any(AbortSignal),
   );
+  await waitFor(() => {
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
   await user.click(
-    screen.getByRole("button", { name: CONTACT_LABELS.archive }),
+    screen.getByRole("button", { name: CONTACT_ACTIONS_TRIGGER }),
+  );
+  await user.click(
+    await screen.findByRole("menuitem", { name: CONTACT_LABELS.archive }),
   );
   expect(contacts.update).toHaveBeenLastCalledWith(
     CONTACT.id,
     { status: "archived" },
     expect.any(AbortSignal),
-  );
-});
-
-/**
- * Verifies pending collection requests show contextual loading feedback.
- *
- * @remarks A permanently pending test request keeps the skeleton observable.
- *
- */
-it("shows loading while the initial collection request is pending", () => {
-  const contacts = createContactTestPort();
-  contacts.list.mockImplementation(() => new Promise(() => undefined));
-  renderContactsPage(contacts);
-  expect(screen.getByText(CONTACT_LABELS.loading)).toBeInTheDocument();
-  const region = screen.getByRole("region", { name: CONTACT_LABELS.loading });
-  expect(region).toHaveAttribute("aria-busy", "true");
-  expect(region.querySelector("button, a, input")).toBeNull();
-});
-
-it("keeps loaded contacts visible during a background refresh", async () => {
-  const user = userEvent.setup();
-  const contacts = createContactTestPort();
-  renderContactsPage(contacts);
-  expect(await screen.findByText(CONTACT.name)).toBeInTheDocument();
-  contacts.list.mockImplementation(() => new Promise(() => undefined));
-  await user.click(
-    screen.getByRole("button", { name: CONTACT_LABELS.duplicate }),
-  );
-  await waitFor(() => {
-    expect(contacts.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
-  });
-  expect(screen.getByText(CONTACT.name)).toBeInTheDocument();
-  expect(screen.queryByText(CONTACT_LABELS.loading)).not.toBeInTheDocument();
-});
-
-it("shows empty feedback after a successful empty collection response", async () => {
-  const contacts = createContactTestPort();
-  contacts.list.mockResolvedValue({ items: [] });
-  renderContactsPage(contacts);
-  expect(await screen.findByText(CONTACT_LABELS.empty)).toBeInTheDocument();
-});
-
-it("does not display an old empty result for a new filter", async () => {
-  const user = userEvent.setup();
-  const contacts = createContactTestPort();
-  contacts.list.mockResolvedValueOnce({ items: [] });
-  renderContactsPage(contacts);
-  expect(await screen.findByText(CONTACT_LABELS.empty)).toBeInTheDocument();
-  contacts.list.mockImplementation(() => new Promise(() => undefined));
-  await user.click(
-    screen.getByRole("button", { name: CONTACT_LABELS.archived }),
-  );
-  expect(screen.queryByText(CONTACT_LABELS.empty)).not.toBeInTheDocument();
-  expect(screen.getByText(CONTACT_LABELS.loading)).toBeInTheDocument();
-});
-
-it("does not expose contacts from the previous workspace while loading", async () => {
-  const contacts = createContactTestPort();
-  const view = renderContactsPage(contacts);
-  expect(await screen.findByText(CONTACT.name)).toBeInTheDocument();
-  contacts.list.mockImplementation(() => new Promise(() => undefined));
-  view.rerender(
-    <ContactsPage
-      contacts={contacts}
-      onSearch={view.onSearch}
-      search=""
-      workspaceId="workspace-b"
-    />,
-  );
-  expect(screen.queryByText(CONTACT.name)).not.toBeInTheDocument();
-  expect(screen.getByText(CONTACT_LABELS.loading)).toBeInTheDocument();
-});
-
-it("shows recoverable feedback after a collection request fails", async () => {
-  const failedContacts = createContactTestPort();
-  failedContacts.list.mockRejectedValue(new Error("request failed"));
-  renderContactsPage(failedContacts);
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    CONTACT_LABELS.error,
   );
 });

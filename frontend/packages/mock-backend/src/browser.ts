@@ -8,7 +8,6 @@ import { createDocumentHandlers } from "@/documents/adapters/http/document-handl
 import { DexieDocumentStore } from "@/documents/adapters/persistence/dexie-document-store.js";
 import { createDocumentController } from "@/documents/application/controllers/document-controller.js";
 import { createEnvelopeHandlers } from "@/envelopes/adapters/http/envelope-handlers.js";
-import type { MockLatencyOptions } from "@/envelopes/adapters/http/mock-request-latency.js";
 import { DexieEnvelopeStateStore } from "@/envelopes/adapters/persistence/dexie-envelope-state-store.js";
 import { createEnvelopeRepository } from "@/envelopes/adapters/persistence/envelope-repository.js";
 import { createEnvelopeController } from "@/envelopes/application/controllers/envelope-controller.js";
@@ -20,6 +19,7 @@ import { mockEnvelopeConstants } from "@/envelopes/domain/constants/mock-envelop
 import { createSessionHandlers } from "@/session/adapters/http/session-handlers.js";
 import { DexieSessionPreferenceStore } from "@/session/adapters/persistence/dexie-session-preference-store.js";
 import { createSessionController } from "@/session/application/session-controller.js";
+import type { MockLatencyOptions } from "@/shared/adapters/http/mock-latency.js";
 import { createTemplateHandlers } from "@/templates/adapters/http/template-handlers.js";
 import { DexieTemplateStore } from "@/templates/adapters/persistence/dexie-template-store.js";
 import { createTemplateController } from "@/templates/application/template-controller.js";
@@ -68,4 +68,4 @@ export async function startMockBackend(
   await worker.start();
 }
 
-export type { MockLatencyOptions } from "@/envelopes/adapters/http/mock-request-latency.js";
+export type { MockLatencyOptions } from "@/shared/adapters/http/mock-latency.js";

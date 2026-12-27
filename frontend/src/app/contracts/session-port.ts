@@ -1,22 +1,9 @@
-import type { CurrentSessionResponse } from "@nexsignvault/validation/session";
+import type {
+  CurrentSessionResponse,
+  SessionPreferencesUpdate,
+} from "@nexsignvault/validation/session";
 
-/**
- * Presentation preferences accepted by the session update port.
- *
- * @remarks
- * It mirrors the supported session language contract.
- *
- */
-export interface SessionPreferencesUpdate {
-  /**
-   * Preferred application language.
-   *
-   * @remarks
-   * Only the two supported resource locales are accepted.
-   *
-   */
-  readonly language: "en" | "pt-BR";
-}
+export type { SessionPreferencesUpdate };
 
 /**
  * Current-session capability supplied by application composition.
@@ -46,9 +33,11 @@ export interface SessionPort {
    * @remarks
    * The implementation validates and persists only contract-supported fields.
    *
-   * @param preferences - Validated language preference update.
+   * @param preferences - Validated partial presentation preference update.
    *
-   * @param preferences.language - Supported language preference.
+   * @param preferences.language - Optional supported language preference.
+   *
+   * @param preferences.timeZone - Optional Automatic or Manual IANA timezone preference.
    *
    * @param signal - Request cancellation signal.
    *

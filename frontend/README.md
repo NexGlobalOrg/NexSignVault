@@ -1,6 +1,6 @@
 # NexSignVault frontend
 
-Portuguese-language product prototype for reviewing the NexSignVault workspace UI.
+Interactive NexSignVault web application and the sole JavaScript/TypeScript workspace. The current implementation is a frontend prototype backed by a browser mock API.
 
 ## Ownership and architecture
 
@@ -55,6 +55,10 @@ From the repository root, the equivalent commands are `make install` and
 - `pnpm build` creates the production frontend bundle.
 - `pnpm quality` runs the complete gate, including tests, documentation,
   formatting, architecture, root ownership, and production build checks.
+- `pnpm lint:affected`, `pnpm test:affected`, and `pnpm quality:affected` run
+  graph-backed affected validation and fall back to the comprehensive command
+  when configuration, shared tooling, or shared packages change. Comprehensive
+  `pnpm quality` remains mandatory before closure and merge.
 - `pnpm --filter @nexsignvault/contracts generate:check` validates generated
   contract types; `make contracts-check` also builds and tests that package.
 - `pnpm test:coverage` runs unit tests for every workspace package and enforces
@@ -63,15 +67,16 @@ From the repository root, the equivalent commands are `make install` and
 
 ## Nex UI distribution status
 
-The frontend consumes `@nex-ui/react` through its public package exports. Its
-current dependency is the versioned local tarball
-`vendor/nex-ui-react-0.5.0.tgz`; the package version is an unpublished local
-integration build, not an approved public distribution. Workspace installation
-does not require a sibling checkout. For coordinated package work, build and
-pack Nex UI independently, install the new version through this tarball, and
-verify the frozen consumer lockfile. Do not import sibling source or replace
-the public package API with an unrelated registry package. Public distribution
-remains blocked pending an authorized release.
+The frontend consumes Nex UI through its public package exports and follows
+the [package release consumption skill](.github/skills/package-release-consumption/SKILL.md).
+The current `@nex-ui/react` dependency and `frontend/vendor/` archive baseline
+are legacy migration-blocked exceptions while official GitHub Packages
+publication and IMP-0052 migration are pending; the frozen baseline identifies
+`@gabrielalmeidaflores/nex-ui@0.13.0` and works without a sibling checkout.
+Do not add or refresh vendor tarballs. The target dependency is the published
+canonical `@gabrielalmeidaflores/nex-ui` package pinned to an exact version from
+GitHub Packages with scoped registry authentication; do not import sibling
+source or use an unrelated registry package.
 
 The header search is independent from the envelope-list filter. It searches
 persisted envelope records within the selected workspace and offers the
@@ -85,6 +90,6 @@ monorepo root.
 
 ## Prototype scope
 
-The overview, envelope list, search, status filters, envelope details, notifications, and draft creation are interactive. Documents, templates, contacts, and automation use clearly labeled demonstration content; actions that are not implemented show a planned or simulated state.
+The overview, envelope list, global search, status filters, envelope details, draft creation, document library, templates, and contacts are interactive against the contract-defined mock API. The document library supports queued PDF upload, search, size filtering, sorting, pagination, rename, duplicate, preview, download, and deletion. Templates and contacts support contract-backed lifecycle operations, and active contacts can be chosen while creating an envelope. Published templates open the envelope dialog; template attachment, envelope send/cancel UI actions, a persisted notification center, and automation are not implemented.
 
-All records are fictional and stored in browser IndexedDB, scoped by workspace. Reloading preserves local changes; clearing browser data resets the demo. The mock API is limited to development and demo modes. No production API, authentication, real electronic signature, document upload, or legally binding evidence is implemented.
+All records are fictional and stored in browser IndexedDB, scoped by workspace. Reloading preserves local changes; clearing browser data resets the demo. The mock API is limited to development and demo modes. No production API, authentication, real electronic signature, secure document storage, or legally binding evidence is implemented.

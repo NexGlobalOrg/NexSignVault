@@ -1,90 +1,137 @@
-import { useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useState } from "react";
 
-import type { Contact } from "@nexsignvault/validation/contacts";
+import { paginationConstraints } from "@nexsignvault/contracts";
+import type {
+  Contact,
+  ListContactsQuery,
+} from "@nexsignvault/validation/contacts";
 
-import type { ContactPort } from "@/modules/contacts/application/contact-port.js";
-import { useScopedCollectionQuery } from "@/shared/hooks/use-scoped-collection-query.js";
+import {
+  contactQueryKeys,
+  type ContactPort,
+} from "@/modules/contacts/application/index.js";
+import { revalidateQueryKeys } from "@/shared/query/revalidate-query-keys.js";
 
 /**
  * Search context for a workspace contact request.
  *
  * @remarks
- * Workspace identity also causes the current request to be restarted.
+ * Search, status and workspace identity all participate in the query key.
  *
  */
 interface ContactQuery {
   /**
    * Server-side search text.
    *
-   * @remarks The port forwards this to the list operation.
+   * @remarks
+   * The value is trimmed only when deciding whether to include it in the query.
    *
    */
   readonly search: string;
   /**
-   * Server-side status filter.
+   * Server-side status filter including the all sentinel.
    *
-   * @remarks The all sentinel requests all contact statuses.
+   * @remarks
+   * The sentinel requests every contact lifecycle status.
    *
    */
-  readonly status: string;
+  readonly status: ListContactsQuery["status"];
   /**
    * Active workspace identity.
    *
-   * @remarks A change aborts the previous effect-owned list request.
+   * @remarks
+   * It scopes cached list keys and mutation revalidation.
    *
    */
   readonly workspaceId: string;
 }
 
 /**
- * Creates the contact mutation runner for a scoped collection query.
+ * Builds the normalized paginated contact query from page controls.
  *
  * @remarks
- * Mutation errors remain associated with the query that initiated them.
+ * Fixed page constraints keep the cache key stable while search text stays
+ * optional for unfiltered collections.
  *
- * @param reload - Refreshes the current query.
+ * @param search - Current server-side search text.
  *
- * @param reportError - Associates a failed mutation with its query.
+ * @param status - Selected status filter or all sentinel.
  *
- * @returns A runner for contact mutations followed by a collection refresh.
+ * @returns Normalized list query preserved in the cache key.
  *
  */
-function useContactMutation(
-  reload: (signal?: AbortSignal) => Promise<void>,
-  reportError: () => void,
-) {
-  return useCallback(
-    async (operation: (signal: AbortSignal) => Promise<Contact>) => {
-      const controller = new AbortController();
-      try {
-        await operation(controller.signal);
-        await reload();
-      } catch {
-        reportError();
-      }
-    },
-    [reload, reportError],
-  );
+function createContactListQuery(
+  search: string,
+  status: ListContactsQuery["status"],
+): ListContactsQuery {
+  const hasSearch = search.trim().length > 0;
+  return {
+    page: paginationConstraints.defaultPage,
+    pageSize: paginationConstraints.maximumPageSize,
+    sortBy: "updatedAt",
+    sortOrder: paginationConstraints.defaultSortOrder,
+    status,
+    ...(hasSearch ? { search } : {}),
+  };
 }
 
 /**
- * Loads and refreshes a workspace contact collection through its port.
+ * Coordinates a contact mutation with centralized server-state revalidation.
  *
  * @remarks
- * Effect cleanup aborts obsolete list requests; mutation failures retain the
- * existing collection and expose the same recoverable error state.
+ * Mutation failure sets its own recoverable error and skips revalidation.
+ * Refetch failure remains in the collection query error state and does not turn
+ * a successful mutation into a failure.
+ *
+ * @param workspaceId - Workspace whose contact queries are revalidated.
+ *
+ * @returns Mutation runner and independent mutation-error state.
+ *
+ */
+function useContactMutation(workspaceId: string) {
+  const queryClient = useQueryClient();
+  const [hasMutationError, setHasMutationError] = useState(false);
+  const act = useCallback(
+    async (
+      operation: (signal: AbortSignal) => Promise<Contact>,
+    ): Promise<boolean> => {
+      setHasMutationError(false);
+      try {
+        await operation(new AbortController().signal);
+      } catch {
+        setHasMutationError(true);
+        return false;
+      }
+      await revalidateQueryKeys(queryClient, [
+        contactQueryKeys.workspace(workspaceId),
+      ]);
+      return true;
+    },
+    [queryClient, workspaceId],
+  );
+  return { act, hasMutationError };
+}
+
+/**
+ * Loads and revalidates a workspace contact collection through its port.
+ *
+ * @remarks
+ * React Query owns cache keys, cancellation and refetch state. Successful
+ * mutations invalidate every contact query for the active workspace while
+ * preserving active search and status controls.
  *
  * @param contacts - Workspace-scoped contact operations.
  *
- * @param query - Search, filter and workspace identity for the collection.
+ * @param query - Search, status and workspace identity.
  *
  * @param query.search - Current server-side search query.
  *
- * @param query.status - Current status filter.
+ * @param query.status - Current contact status filter.
  *
- * @param query.workspaceId - Workspace identity used to restart the list request.
+ * @param query.workspaceId - Workspace identity.
  *
- * @returns Collection state and the mutation runner.
+ * @returns Collection query state and the mutation runner.
  *
  */
 export function useContactCollection(
@@ -92,21 +139,31 @@ export function useContactCollection(
   query: ContactQuery,
 ) {
   const { search, status, workspaceId } = query;
-  const queryKey = JSON.stringify([workspaceId, search, status]);
-  const load = useCallback(
-    (signal: AbortSignal) => contacts.list(search, status, signal),
-    [contacts, search, status],
-  );
-  const collection = useScopedCollectionQuery(queryKey, load);
-  const act = useContactMutation(collection.reload, collection.reportError);
-  return { ...collection, act };
+  const listQuery = createContactListQuery(search, status);
+  const collectionQuery = useQuery({
+    queryKey: contactQueryKeys.list(workspaceId, listQuery),
+    queryFn: ({ signal }) => contacts.list(listQuery, signal),
+  });
+  const mutation = useContactMutation(workspaceId);
+  const hasQueryError = collectionQuery.isError;
+  return {
+    act: mutation.act,
+    hasData: collectionQuery.data !== undefined,
+    hasError: hasQueryError || mutation.hasMutationError,
+    hasMutationError: mutation.hasMutationError,
+    hasQueryError,
+    isFetching: collectionQuery.isFetching,
+    isPending: collectionQuery.isPending,
+    items: collectionQuery.data?.items ?? [],
+  };
 }
 
 /**
- * Collection state shared by the contact presentation components.
+ * Collection state shared by contact presentation components.
  *
  * @remarks
- * The mutation runner keeps request failures in the collection feedback.
+ * Query loading, refetch, and mutation errors stay independent so each surface
+ * can render its own feedback.
  *
  */
 export type ContactCollectionState = ReturnType<typeof useContactCollection>;

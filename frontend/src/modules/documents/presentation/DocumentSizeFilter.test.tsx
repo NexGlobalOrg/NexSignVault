@@ -169,7 +169,9 @@ it("shows a noninteractive list skeleton until the initial results arrive", asyn
   expect(loadingRegion).toHaveAttribute("aria-busy", "true");
   expect(loadingRegion.querySelector("button, a, input")).toBeNull();
   expect(await screen.findByText(documentFixture.name)).toBeInTheDocument();
-  expect(loadingRegion).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("region", { name: DOCUMENT_LOADING_LABEL }),
+  ).not.toBeInTheDocument();
 });
 
 it("keeps loaded documents visible during a background refresh", async () => {

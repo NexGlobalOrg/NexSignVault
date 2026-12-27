@@ -211,4 +211,59 @@ describe("NexSignVault ESLint plugin integrity", () => {
       "frontend/node_modules/typescript/lib",
     );
   });
+  it("enforces informative JSDoc descriptions for documented parameters", async () => {
+    const eslint = new ESLint({ cwd: process.cwd() });
+    const configuration = await eslint.calculateConfigForFile(
+      ruleIds.typedSourceFixture,
+    );
+    const informativeDocsRuleId = "jsdoc/informative-docs";
+    const informativeRule = configuration?.rules[informativeDocsRuleId];
+    const informativeSeverity = Array.isArray(informativeRule)
+      ? informativeRule[0]
+      : informativeRule;
+    expect(informativeSeverity).toBe(2);
+
+    const blankDocumentationLine = " *";
+    const commonDocumentationLines = [
+      "/**",
+      " * Formats a supplied attribute for display.",
+      blankDocumentationLine,
+      " * @remarks",
+      " * The text is normalized before output.",
+      blankDocumentationLine,
+    ];
+    const closingDocumentationLines = [
+      blankDocumentationLine,
+      " * @returns Nothing; the formatted value is written to the caller.",
+      " */",
+      "function formatSnippetAttribute(name: string): void {}",
+    ];
+    const [invalid] = await eslint.lintText(
+      [
+        ...commonDocumentationLines,
+        " * @param name - Attribute name.",
+        ...closingDocumentationLines,
+      ].join("\n"),
+      { filePath: ruleIds.typedSourceFixture },
+    );
+    expect(
+      invalid.messages.some(
+        (message) => message.ruleId === informativeDocsRuleId,
+      ),
+    ).toBe(true);
+
+    const [valid] = await eslint.lintText(
+      [
+        ...commonDocumentationLines,
+        " * @param name - Identifier prefixed to the formatted attribute.",
+        ...closingDocumentationLines,
+      ].join("\n"),
+      { filePath: ruleIds.typedSourceFixture },
+    );
+    expect(
+      valid.messages.some(
+        (message) => message.ruleId === informativeDocsRuleId,
+      ),
+    ).toBe(false);
+  });
 });

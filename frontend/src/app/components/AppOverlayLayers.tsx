@@ -1,5 +1,12 @@
-import { Icon, IconButton, MotionPresence } from "@nex-ui/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Icon, IconButton, LoadingState, MotionPresence } from "@nex-ui/react";
+import {
+  Suspense,
+  createElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { renderMenuPopover } from "@/app/components/AppMenuPopovers.js";
 import type { Overlay, Section } from "@/app/navigation.js";
@@ -11,10 +18,31 @@ import type {
   EnvelopeCreationResult,
 } from "@/modules/envelopes/application/index.js";
 import {
-  CreateEnvelopeModal,
   EnvelopeDetailModal,
+  lazyCreateEnvelopeModal,
   type Envelope,
 } from "@/modules/envelopes/presentation/index.js";
+
+/**
+ * Renders accessible pending feedback while the create-modal chunk loads.
+ *
+ * @remarks
+ * The fallback preserves the modal backdrop/surface geometry so loading does
+ * not flash empty content and assistive technology receives a status label.
+ *
+ * @returns A dialog-like loading surface.
+ *
+ */
+function OverlayChunkFallback() {
+  const { t } = useNexSignVaultTranslation();
+  return (
+    <div className="modal-backdrop">
+      <div className="modal">
+        <LoadingState label={t("common:app.loadingPage")} />
+      </div>
+    </div>
+  );
+}
 
 /**
  * Describes overlay state and application callbacks.
@@ -40,6 +68,14 @@ interface AppOverlayLayersProps {
    *
    */
   readonly isSessionError: boolean;
+  /**
+   * Whether a session request is actively fetching.
+   *
+   * @remarks
+   * Retry actions show loading state until the request settles.
+   *
+   */
+  readonly isSessionFetching: boolean;
   /**
    * Retries the current-session request.
    *
@@ -137,22 +173,6 @@ interface AppOverlayLayersProps {
    *
    */
   readonly onSwitchWorkspace: (workspaceId: string) => void;
-  /**
-   * Updates the persisted session language preference.
-   *
-   * @remarks
-   * Profile preferences delegate HTTP behavior to the session port.
-   *
-   */
-  readonly updateLanguage: (language: "en" | "pt-BR") => Promise<boolean>;
-  /**
-   * Callback requesting a toast.
-   *
-   * @remarks
-   * Popover actions pass messages to this callback.
-   *
-   */
-  readonly onToast: (message: string) => void;
 }
 
 /**
@@ -241,7 +261,7 @@ function ToastMessage({
  *
  * @param props - Overlay state and application callbacks.
  *
- * @param props.overlay - Selected overlay.
+ * @param props.overlay - Identifier for the active application overlay, or null when none is open.
  *
  * @param props.anchorElement - Trigger element for the active popover.
  *
@@ -253,8 +273,6 @@ function ToastMessage({
  *
  * @param props.onNavigate - Navigation callback.
  *
- * @param props.onToast - Toast callback.
- *
  * @returns The selected overlay or null.
  *
  */
@@ -263,12 +281,14 @@ function renderSelectedOverlay(props: AppOverlayLayersProps) {
 
   if (isNewOverlay) {
     return (
-      <CreateEnvelopeModal
-        listContacts={props.listContacts}
-        onClose={props.onClose}
-        onCreate={props.onCreate}
-        workspaceId={props.workspaceId}
-      />
+      <Suspense fallback={<OverlayChunkFallback />}>
+        {createElement(lazyCreateEnvelopeModal, {
+          listContacts: props.listContacts,
+          onClose: props.onClose,
+          onCreate: props.onCreate,
+          workspaceId: props.workspaceId,
+        })}
+      </Suspense>
     );
   }
 
@@ -421,9 +441,9 @@ export function AppOverlayLayers(props: AppOverlayLayersProps) {
         ...menuExit.activeProps,
         session: props.session,
         isSessionError: props.isSessionError,
+        isSessionFetching: props.isSessionFetching,
         onRetrySession: props.onRetrySession,
         onSwitchWorkspace: props.onSwitchWorkspace,
-        updateLanguage: props.updateLanguage,
         isOpen: !menuExit.isClosing,
         onClose: menuExit.onClose,
         onExitComplete: menuExit.onExitComplete,

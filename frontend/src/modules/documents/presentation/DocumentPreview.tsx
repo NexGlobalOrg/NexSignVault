@@ -1,6 +1,6 @@
-import { Button } from "@nex-ui/react";
+import { Button, Dialog, Skeleton } from "@nex-ui/react";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { DocumentMetadata } from "@nexsignvault/validation/documents";
 
@@ -157,6 +157,125 @@ function usePdfDocument(
 }
 
 /**
+ * Translation key for the preview close action and dialog close label.
+ *
+ * @remarks
+ * The toggle and dialog share one key so their labels remain consistent.
+ *
+ */
+const PREVIEW_CLOSE_KEY = "secondary:documents.previewClose";
+
+/**
+ * Inputs for the preview page navigation controls.
+ *
+ * @remarks
+ * Page changes stay local to the preview content.
+ *
+ */
+interface PreviewNavigationProps {
+  /**
+   * Current one-based page number.
+   *
+   * @remarks
+   * The page counter and navigation bounds use this value.
+   *
+   */
+  readonly page: number;
+  /**
+   * Total pages reported by the parsed PDF.
+   *
+   * @remarks
+   * Zero while the document is still loading.
+   *
+   */
+  readonly pageCount: number;
+  /**
+   * Whether the document is still loading.
+   *
+   * @remarks
+   * Loading shows the page-count skeleton instead of numeric text.
+   *
+   */
+  readonly isLoading: boolean;
+  /**
+   * Whether the previous-page control is disabled.
+   *
+   * @remarks
+   * Navigation cannot move before the first page.
+   *
+   */
+  readonly isPreviousDisabled: boolean;
+  /**
+   * Whether the next-page control is disabled.
+   *
+   * @remarks
+   * Navigation cannot move beyond the final page.
+   *
+   */
+  readonly isNextDisabled: boolean;
+  /**
+   * Selects the previous page.
+   *
+   * @remarks
+   * The control is disabled at the first page.
+   *
+   */
+  readonly onPrevious: () => void;
+  /**
+   * Selects the next page.
+   *
+   * @remarks
+   * The control is disabled at the final page or while loading.
+   *
+   */
+  readonly onNext: () => void;
+}
+
+/**
+ * Renders previous and next page buttons with the page count.
+ *
+ * @remarks
+ * The live page count announces transitions and shows a skeleton while loading.
+ *
+ * @param props - Page number, bounds and navigation callbacks.
+ *
+ * @returns The preview navigation controls.
+ *
+ */
+function PreviewNavigation(props: PreviewNavigationProps) {
+  const { t } = useNexSignVaultTranslation();
+  const isLoading = props.isLoading;
+  return (
+    <div className="document-preview-navigation">
+      <Button
+        disabled={props.isPreviousDisabled}
+        onClick={props.onPrevious}
+        type="button"
+      >
+        {t("secondary:documents.previewPrevious")}
+      </Button>
+      <span aria-live="polite" className="document-preview-page-count">
+        {isLoading ? (
+          <Skeleton height="0.75rem" width="5rem" />
+        ) : (
+          t("secondary:documents.previewPageCount", {
+            page: props.page,
+            total: props.pageCount,
+          })
+        )}
+      </span>
+      <Button
+        disabled={props.isNextDisabled}
+        onClick={props.onNext}
+        type="button"
+      >
+        {t("secondary:documents.previewNext")}
+      </Button>
+    </div>
+  );
+}
+
+/**
  * Loads and navigates the selected document inside its expanded panel.
  *
  * @remarks
@@ -180,37 +299,30 @@ function PreviewContent({ item, documents }: PreviewProps) {
     return <p role="alert">{t("secondary:documents.previewError")}</p>;
   const pdf = preview.document;
   const isLoading = pdf === null;
-  if (isLoading) return <DocumentPreviewSkeleton />;
+  const pageCount = pdf?.numPages ?? 0;
+  const isPreviousDisabled = isLoading || page <= 1;
+  const isNextDisabled = isLoading || page >= pageCount;
   return (
     <>
       <p>{t("secondary:documents.previewAccessibility")}</p>
-      <div className="document-preview-navigation">
-        <Button
-          disabled={page <= 1}
-          onClick={() => {
-            setPage(page - 1);
-          }}
-          type="button"
-        >
-          {t("secondary:documents.previewPrevious")}
-        </Button>
-        <span aria-live="polite">
-          {t("secondary:documents.previewPageCount", {
-            page,
-            total: pdf.numPages,
-          })}
-        </span>
-        <Button
-          disabled={page >= pdf.numPages}
-          onClick={() => {
-            setPage(page + 1);
-          }}
-          type="button"
-        >
-          {t("secondary:documents.previewNext")}
-        </Button>
-      </div>
-      <PdfPageCanvas document={pdf} key={page} pageNumber={page} />
+      <PreviewNavigation
+        isNextDisabled={isNextDisabled}
+        isLoading={isLoading}
+        isPreviousDisabled={isPreviousDisabled}
+        onNext={() => {
+          setPage(page + 1);
+        }}
+        onPrevious={() => {
+          setPage(page - 1);
+        }}
+        page={page}
+        pageCount={pageCount}
+      />
+      {isLoading ? (
+        <DocumentPreviewSkeleton />
+      ) : (
+        <PdfPageCanvas document={pdf} key={page} pageNumber={page} />
+      )}
     </>
   );
 }
@@ -255,42 +367,42 @@ interface PreviewProps {
 export function DocumentPreview(props: PreviewProps) {
   const { t } = useNexSignVaultTranslation();
   const [isOpen, setOpen] = useState(false);
-  const panelId = useId();
+  const previewTitle = t("secondary:documents.previewTitle", {
+    name: props.item.name,
+  });
   return (
     <>
       <Button
-        aria-controls={isOpen ? panelId : undefined}
         aria-expanded={isOpen}
+        aria-haspopup="dialog"
         aria-label={t("secondary:documents.previewAccessible", {
           name: props.item.name,
-          id: props.item.id,
         })}
         onClick={() => {
           setOpen(!isOpen);
         }}
         type="button"
+        variant="ghost"
       >
-        {t(
-          isOpen
-            ? "secondary:documents.previewClose"
-            : "secondary:documents.previewOpen",
-        )}
+        {t(isOpen ? PREVIEW_CLOSE_KEY : "secondary:documents.previewOpen")}
       </Button>
-      {isOpen && (
-        <section
-          aria-label={t("secondary:documents.previewTitle", {
-            name: props.item.name,
-            id: props.item.id,
-          })}
-          className="document-preview"
-          id={panelId}
-        >
+      <Dialog
+        closeLabel={t(PREVIEW_CLOSE_KEY)}
+        onOpenChange={(nextOpen) => {
+          const isClosing = !nextOpen;
+          if (isClosing) setOpen(false);
+        }}
+        open={isOpen}
+        size="lg"
+        title={previewTitle}
+      >
+        {isOpen ? (
           <PreviewContent
             {...props}
             key={`${props.item.id}:${props.item.size}`}
           />
-        </section>
-      )}
+        ) : null}
+      </Dialog>
     </>
   );
 }

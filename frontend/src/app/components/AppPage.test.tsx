@@ -91,7 +91,6 @@ vi.mock("@/modules/dashboard/presentation/index.js", () => {
 
   return {
     ["Dashboard"]: mockDashboard,
-    ["SecondaryPage"]: mockSecondaryPage,
   };
 });
 
@@ -100,45 +99,6 @@ vi.mock("@/modules/envelopes/presentation/index.js", async (importOriginal) => {
 
   return { ...actual, ["EnvelopePage"]: mockEnvelopePage };
 });
-
-/**
- * Renders the back action for a secondary section.
- *
- * @param properties - Secondary-page state forwarded by the application.
- *
- * @param properties.onBack - Callback expected to navigate to overview.
- *
- * @param properties.section - Currently selected secondary section.
- *
- * @returns The mock secondary-page action.
- *
- * @remarks
- * The action verifies the app's secondary-page back-navigation destination.
- *
- */
-function mockSecondaryPage({
-  onBack,
-  section,
-}: {
-  /**
-   * Callback expected to navigate to overview.
-   *
-   * @remarks
-   * Secondary pages return to the overview section.
-   *
-   */
-  readonly onBack: () => void;
-  /**
-   * Currently selected secondary section.
-   *
-   * @remarks
-   * The application selector forwards the active secondary route.
-   *
-   */
-  readonly section: string;
-}) {
-  return <Button onClick={onBack}>{section} secondary page</Button>;
-}
 
 /**
  * Renders an action that requests the following server page.
@@ -201,6 +161,7 @@ const baseProps: Parameters<typeof AppPage>[0] = {
   attention: {
     hasEnvelopeData: true,
     hasEnvelopeDataError: false,
+    isEnvelopeDataFetching: false,
     isEnvelopeDataLoading: false,
     totalItems: 0,
     urgent: [],
@@ -231,7 +192,6 @@ const baseProps: Parameters<typeof AppPage>[0] = {
   onPageSizeChange: vi.fn(),
   sort: { key: "updatedAt", direction: "desc" },
   onSortChange: vi.fn(),
-  onToast: vi.fn(),
 };
 
 it("navigates before applying a dashboard metric filter", () => {
@@ -277,20 +237,13 @@ describe("AppPage", () => {
     expect(onPageChange).toHaveBeenCalledWith(CURRENT_PAGE + PAGE_INCREMENT);
   });
 
-  it("routes secondary-page back navigation to the overview", () => {
-    const onNavigate = vi.fn();
-
-    render(
-      <AppPage
-        {...baseProps}
-        onNavigate={onNavigate}
-        section={AppSections.Contacts}
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "contacts secondary page" }),
-    );
-    expect(onNavigate).toHaveBeenCalledWith(AppSections.Overview);
-  });
+  it.each([AppSections.Documents, AppSections.Templates, AppSections.Contacts])(
+    "does not render a simulated placeholder for %s",
+    (section) => {
+      const { container } = render(
+        <AppPage {...baseProps} section={section} />,
+      );
+      expect(container).toBeEmptyDOMElement();
+    },
+  );
 });

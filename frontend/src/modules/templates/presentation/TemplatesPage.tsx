@@ -9,6 +9,7 @@ import {
   TemplatePageHeader,
 } from "@/modules/templates/presentation/template-page-parts.js";
 import { useTemplateCollection } from "@/modules/templates/presentation/use-template-collection.js";
+import { useLocationFilter } from "@/shared/hooks/use-location-filter.js";
 
 /**
  * Workspace-scoped template page inputs.
@@ -135,6 +136,50 @@ const archivedStatus = "archived";
  *
  */
 const allStatusFilter = "all";
+/**
+ * Supported status filter values in template toolbar order.
+ *
+ * @remarks
+ * The location filter accepts only these values and treats the first as the default.
+ *
+ */
+const templateStatusFilters = [
+  allStatusFilter,
+  draftStatus,
+  publishedStatus,
+  archivedStatus,
+] as const;
+/**
+ * Filter value accepted by the template status location state.
+ *
+ * @remarks
+ * The union matches the supported toolbar status filters.
+ *
+ */
+type TemplateStatusFilter = (typeof templateStatusFilters)[number];
+/**
+ * Supported template status filter values as strings for membership checks.
+ *
+ * @remarks
+ * The widened view lets raw toolbar values be checked without narrowing casts.
+ *
+ */
+const templateStatusFilterValues: readonly string[] = templateStatusFilters;
+
+/**
+ * Checks whether a raw value names a supported template status filter.
+ *
+ * @remarks
+ * Unsupported values leave the active filter untouched.
+ *
+ * @param value - Raw value selected by the toolbar control.
+ *
+ * @returns Whether the value is a supported template status filter.
+ *
+ */
+function isTemplateStatusFilter(value: string): value is TemplateStatusFilter {
+  return templateStatusFilterValues.includes(value);
+}
 
 /**
  * Creates template lifecycle callbacks over collection mutations.
@@ -232,14 +277,13 @@ function createTemplateLifecycleActions(input: TemplateLifecycleActionsInput) {
    *
    * @param id - Template identifier selected by the card.
    *
-   * @returns Nothing; mutation state records success or failure.
+   * @returns Whether the mutation succeeded.
    *
    */
-  const archiveTemplate = (id: string) => {
-    void input.collection.mutate((signal) =>
+  const archiveTemplate = (id: string) =>
+    input.collection.mutate((signal) =>
       input.templates.update(id, { status: archivedStatus }, signal),
     );
-  };
   /**
    * Creates a separate draft copy of one template.
    *
@@ -248,14 +292,11 @@ function createTemplateLifecycleActions(input: TemplateLifecycleActionsInput) {
    *
    * @param id - Source template identifier.
    *
-   * @returns Nothing; mutation state refreshes the collection.
+   * @returns Whether the mutation succeeded.
    *
    */
-  const duplicateTemplate = (id: string) => {
-    void input.collection.mutate((signal) =>
-      input.templates.duplicate(id, signal),
-    );
-  };
+  const duplicateTemplate = (id: string) =>
+    input.collection.mutate((signal) => input.templates.duplicate(id, signal));
   /**
    * Publishes one draft template.
    *
@@ -264,14 +305,13 @@ function createTemplateLifecycleActions(input: TemplateLifecycleActionsInput) {
    *
    * @param id - Draft template identifier.
    *
-   * @returns Nothing; mutation state exposes failure and success.
+   * @returns Whether the mutation succeeded.
    *
    */
-  const publishTemplate = (id: string) => {
-    void input.collection.mutate((signal) =>
+  const publishTemplate = (id: string) =>
+    input.collection.mutate((signal) =>
       input.templates.update(id, { status: publishedStatus }, signal),
     );
-  };
   /**
    * Starts envelope creation using a selected published template.
    *
@@ -330,7 +370,28 @@ function useTemplatePageModel(props: TemplatesPageProps) {
   const { templates, search, onSearch, workspaceId } = props;
   const { t } = useNexSignVaultTranslation();
   const [isCreating, setIsCreating] = useState(false);
-  const [status, setStatus] = useState(allStatusFilter);
+  const [status, setLocationStatus] = useLocationFilter(
+    "/templates",
+    templateStatusFilters,
+  );
+
+  /**
+   * Applies a supported toolbar status selection to the collection filter.
+   *
+   * @remarks
+   * Unsupported values are ignored, matching the location filter guard.
+   *
+   * @param nextValue - Raw status value selected by the toolbar control.
+   *
+   * @returns Nothing; supported values update the active filter.
+   *
+   */
+  function setStatus(nextValue: string): void {
+    const isSupportedStatus = isTemplateStatusFilter(nextValue);
+    if (isSupportedStatus) {
+      setLocationStatus(nextValue);
+    }
+  }
   const collection = useTemplateCollection({
     templates,
     search,

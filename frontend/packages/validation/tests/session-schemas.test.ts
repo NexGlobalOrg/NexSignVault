@@ -48,7 +48,7 @@ const SESSION: CurrentSessionResponse = {
   activeWorkspace: ACTIVE_WORKSPACE,
   workspaces: [ACTIVE_WORKSPACE],
   permissions: [ENVELOPE_MANAGEMENT_PERMISSION],
-  preferences: { language: "en" },
+  preferences: { language: "en", timeZone: { mode: "automatic" } },
 };
 
 it("accepts a complete current-session response", () => {
@@ -97,4 +97,41 @@ it("rejects unsupported workspace roles and locales", () => {
       preferences: { language: "fr" },
     }).success,
   ).toBe(false);
+});
+
+it("validates automatic and manual timezone preferences in session responses", () => {
+  expect(
+    currentSessionResponseSchema.safeParse({
+      ...SESSION,
+      preferences: {
+        language: "en",
+        timeZone: { mode: "manual", zone: "America/Sao_Paulo" },
+      },
+    }).success,
+  ).toBe(true);
+  expect(
+    currentSessionResponseSchema.safeParse({
+      ...SESSION,
+      preferences: {
+        language: "en",
+        timeZone: { mode: "manual", zone: "UTC-03:00" },
+      },
+    }).success,
+  ).toBe(false);
+});
+
+it("accepts non-empty partial session preference updates only", async () => {
+  const { sessionPreferencesUpdateSchema } =
+    await import("@nexsignvault/validation/session");
+  expect(
+    sessionPreferencesUpdateSchema.safeParse({
+      timeZone: { mode: "manual", zone: "Asia/Kathmandu" },
+    }).success,
+  ).toBe(true);
+  expect(
+    sessionPreferencesUpdateSchema.safeParse({
+      timeZone: { mode: "automatic" },
+    }).success,
+  ).toBe(true);
+  expect(sessionPreferencesUpdateSchema.safeParse({}).success).toBe(false);
 });

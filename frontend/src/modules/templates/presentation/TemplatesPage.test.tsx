@@ -1,8 +1,8 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -11,150 +11,59 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import type { Template } from "@nexsignvault/validation/templates";
 
-import type { TemplatePort } from "@/modules/templates/application/template-port.js";
-import { TemplatesPage } from "@/modules/templates/presentation/TemplatesPage.js";
+import type { TemplatePort } from "@/modules/templates/application/index.js";
+import { TemplatesPage } from "@/modules/templates/presentation/index.js";
+import {
+  CREATED_TEMPLATE_NAME,
+  createTemplateTestPort,
+  NEW_TEMPLATE_DESCRIPTION,
+  openTemplateCreateDialog,
+  REFRESHED_LIST_CALLS,
+  renderTemplatesPage,
+  TEMPLATE,
+  TEMPLATE_ACTIONS_TRIGGER,
+  TEMPLATE_LABELS,
+  UPDATED_TEMPLATE_NAME,
+} from "@/test-utils/templates-page.js";
 
-vi.mock("@/i18n/use-nexsignvault-translation.js", () => ({
-  useNexSignVaultTranslation: () => ({
-    language: "en",
-    t: (key: string) => key,
-    translateErrorCode: (code: string) => code,
-  }),
-}));
-
-/**
- * ISO timestamp shared by both persisted template time fields.
- *
- * @remarks It keeps the fixture deterministic and avoids date boundary cases.
- *
- */
-const RESOURCE_TIMESTAMP = "2026-01-01T10:00:00.000Z";
-/**
- * Stable template displayed by the collection page.
- *
- * @remarks Mutation responses use this complete API resource.
- *
- */
-const TEMPLATE: Template = {
-  id: "015d87c4-c9bc-48e7-bb5b-1e1dc257b99c",
-  name: "Agreement",
-  description: "Reusable service agreement",
-  status: "draft",
-  createdAt: RESOURCE_TIMESTAMP,
-  updatedAt: RESOURCE_TIMESTAMP,
-};
-
-/**
- * Accessible labels used by the template interaction scenarios.
- *
- * @remarks Stable translation keys keep assertions locale-independent.
- *
- */
-const TEMPLATE_LABELS = {
-  name: "secondary:templates.name",
-  description: "secondary:templates.descriptionLabel",
-  create: "secondary:templates.create",
-  primaryAction: "secondary:templates.primaryAction",
-  search: "secondary:templates.search",
-  edit: "secondary:templates.edit",
-  save: "secondary:templates.save",
-  duplicate: "secondary:templates.duplicate",
-  archive: "secondary:templates.archive",
-  publish: "secondary:templates.publish",
-  use: "secondary:templates.use",
-  published: "secondary:templates.statusPublished",
-  loading: "secondary:templates.loading",
-  empty: "secondary:templates.empty",
-  error: "secondary:templates.error",
-} as const;
-/**
- * Count of collection reads after a successful creation mutation.
- *
- * @remarks Creation follows the initial list request with one refresh.
- *
- */
-const REFRESHED_LIST_CALLS = 2;
-/**
- * Replacement name entered in the shared template editor.
- *
- * @remarks The port receives this exact user-selected value.
- *
- */
-const UPDATED_TEMPLATE_NAME = "Updated agreement";
-/**
- * Description used by the template creation form.
- *
- * @remarks The test verifies form text reaches the application port.
- *
- */
-const NEW_TEMPLATE_DESCRIPTION = "Reusable";
-/**
- * Normalized name expected from successful template creation.
- *
- * @remarks The form trims surrounding whitespace before calling the port.
- *
- */
-const CREATED_TEMPLATE_NAME = "New agreement";
-/**
- * Builds an isolated template application port for presentation tests.
- *
- * @returns Spies implementing the complete template operation boundary.
- *
- * @remarks Tests configure collection and mutation results independently.
- *
- */
-function createTemplateTestPort() {
-  return {
-    list: vi
-      .fn<TemplatePort["list"]>()
-      .mockResolvedValue({ items: [TEMPLATE] }),
-    create: vi.fn<TemplatePort["create"]>().mockResolvedValue(TEMPLATE),
-    update: vi.fn<TemplatePort["update"]>().mockResolvedValue(TEMPLATE),
-    duplicate: vi.fn<TemplatePort["duplicate"]>().mockResolvedValue(TEMPLATE),
-  };
-}
-
-/**
- * Renders the template collection with caller-owned search state.
- *
- * @param templates - Template operations supplied to the page.
- *
- * @param search - Current search expression owned by the application shell.
- *
- * @returns The rendered page and search callback spy.
- *
- * @remarks The workspace ID is fixed for deterministic query assertions.
- *
- */
-function renderTemplatesPage(templates: TemplatePort, search = "") {
-  const onSearch = vi.fn();
-  const onUseTemplate = vi.fn();
-  const view = render(
-    <TemplatesPage
-      onSearch={onSearch}
-      onUseTemplate={onUseTemplate}
-      search={search}
-      templates={templates}
-      workspaceId="workspace-a"
-    />,
-  );
-  return { ...view, onSearch, onUseTemplate };
-}
+vi.mock("@/i18n/use-nexsignvault-translation.js", async () => {
+  const translationModule = await import("@/test-utils/translation-mock.js");
+  return translationModule.default;
+});
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
+});
+
+it("loads the status restored from the templates URL", async () => {
+  window.history.replaceState(null, "", "/templates?status=published#list");
+  const templates = createTemplateTestPort();
+  renderTemplatesPage(templates);
+  await waitFor(() => {
+    expect(templates.list).toHaveBeenCalledWith(
+      "",
+      "published",
+      expect.any(AbortSignal),
+    );
+  });
+  expect(window.location.hash).toBe("#list");
 });
 
 it("creates templates through the port and reloads after successful creation", async () => {
   const user = userEvent.setup();
   const templates = createTemplateTestPort();
+  let resolveCreate: ((template: Template) => void) | undefined;
+  templates.create.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        resolveCreate = resolve;
+      }),
+  );
   renderTemplatesPage(templates);
 
-  await user.click(
-    screen.getByRole("button", { name: TEMPLATE_LABELS.primaryAction }),
-  );
-  const nameInput = screen.getByLabelText(TEMPLATE_LABELS.name);
+  const { nameInput, submit } = await openTemplateCreateDialog(user);
   await user.type(nameInput, "   ");
   expect(
     screen.getByRole("button", { name: TEMPLATE_LABELS.create }),
@@ -165,9 +74,14 @@ it("creates templates through the port and reloads after successful creation", a
     screen.getByLabelText(TEMPLATE_LABELS.description),
     NEW_TEMPLATE_DESCRIPTION,
   );
-  await user.click(
-    screen.getByRole("button", { name: TEMPLATE_LABELS.create }),
-  );
+  fireEvent.click(submit);
+  fireEvent.click(submit);
+  expect(templates.create).toHaveBeenCalledOnce();
+  expect(submit).toBeDisabled();
+  expect(
+    screen.getByRole("status", { name: "secondary:templates.saving" }),
+  ).toBeInTheDocument();
+  resolveCreate?.(TEMPLATE);
 
   await waitFor(() => {
     expect(templates.create).toHaveBeenCalledWith(
@@ -175,26 +89,21 @@ it("creates templates through the port and reloads after successful creation", a
       expect.any(AbortSignal),
     );
     expect(templates.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
+    expect(screen.queryByLabelText(TEMPLATE_LABELS.description)).toBeNull();
   });
-  expect(
-    screen.queryByLabelText(TEMPLATE_LABELS.description),
-  ).not.toBeInTheDocument();
 });
 
 it("filters, edits, duplicates, and archives templates through the port", async () => {
   const user = userEvent.setup();
   const templates = createTemplateTestPort();
-  const { onSearch } = renderTemplatesPage(templates);
+  renderTemplatesPage(templates);
   await screen.findByText(TEMPLATE.name);
 
-  fireEvent.change(screen.getByLabelText(TEMPLATE_LABELS.search), {
-    target: { value: TEMPLATE.name },
-  });
-  expect(onSearch).toHaveBeenCalledWith(TEMPLATE.name);
   await user.click(
-    screen.getByRole("button", {
-      name: TEMPLATE_LABELS.published,
-    }),
+    screen.getByRole("combobox", { name: /secondary:templates\.statusFilter/ }),
+  );
+  await user.click(
+    await screen.findByRole("option", { name: TEMPLATE_LABELS.published }),
   );
   await waitFor(() => {
     expect(templates.list).toHaveBeenLastCalledWith(
@@ -204,7 +113,12 @@ it("filters, edits, duplicates, and archives templates through the port", async 
     );
   });
 
-  await user.click(screen.getByRole("button", { name: TEMPLATE_LABELS.edit }));
+  await user.click(
+    screen.getByRole("button", { name: TEMPLATE_ACTIONS_TRIGGER }),
+  );
+  await user.click(
+    await screen.findByRole("menuitem", { name: TEMPLATE_LABELS.edit }),
+  );
   const nameInput = screen.getByLabelText(TEMPLATE_LABELS.name);
   await user.clear(nameInput);
   await user.type(nameInput, UPDATED_TEMPLATE_NAME);
@@ -222,16 +136,28 @@ it("publishes drafts and opens envelope creation for published templates", async
   const user = userEvent.setup();
   const templates = createTemplateTestPort();
   const published = { ...TEMPLATE, status: "published" as const };
-  templates.update.mockResolvedValue(published);
+  let resolveUpdate: ((template: Template) => void) | undefined;
+  templates.update.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+  );
   templates.list
     .mockResolvedValueOnce({ items: [TEMPLATE] })
     .mockResolvedValue({ items: [published] });
   const { onUseTemplate } = renderTemplatesPage(templates);
   await screen.findByText(TEMPLATE.name);
 
-  await user.click(
-    screen.getByRole("button", { name: TEMPLATE_LABELS.publish }),
-  );
+  const publish = screen.getByRole("button", { name: TEMPLATE_LABELS.publish });
+  fireEvent.click(publish);
+  fireEvent.click(publish);
+  expect(templates.update).toHaveBeenCalledOnce();
+  expect(publish).toBeDisabled();
+  expect(
+    screen.getByRole("status", { name: "secondary:templates.publishing" }),
+  ).toBeInTheDocument();
+  resolveUpdate?.(published);
   expect(templates.update).toHaveBeenCalledWith(
     TEMPLATE.id,
     { status: "published" },
@@ -240,28 +166,11 @@ it("publishes drafts and opens envelope creation for published templates", async
   await screen.findByRole("button", { name: TEMPLATE_LABELS.use });
   await user.click(screen.getByRole("button", { name: TEMPLATE_LABELS.use }));
   expect(onUseTemplate).toHaveBeenCalledWith(TEMPLATE.id);
-});
-
-/**
- * Verifies template copy and archive actions use the workspace port.
- *
- * @remarks Both actions preserve the selected template identifier.
- *
- */
-it("duplicates and archives templates through the port", async () => {
-  const user = userEvent.setup();
-  const templates = createTemplateTestPort();
-  renderTemplatesPage(templates);
-  await screen.findByText(TEMPLATE.name);
   await user.click(
-    screen.getByRole("button", { name: TEMPLATE_LABELS.duplicate }),
-  );
-  expect(templates.duplicate).toHaveBeenCalledWith(
-    TEMPLATE.id,
-    expect.any(AbortSignal),
+    screen.getByRole("button", { name: TEMPLATE_ACTIONS_TRIGGER }),
   );
   await user.click(
-    screen.getByRole("button", { name: TEMPLATE_LABELS.archive }),
+    await screen.findByRole("menuitem", { name: TEMPLATE_LABELS.archive }),
   );
   expect(templates.update).toHaveBeenLastCalledWith(
     TEMPLATE.id,
@@ -293,20 +202,20 @@ it("keeps loaded templates visible during a background refresh", async () => {
   expect(await screen.findByText(TEMPLATE.name)).toBeInTheDocument();
   templates.list.mockImplementation(() => new Promise(() => undefined));
   await user.click(
-    screen.getByRole("button", { name: TEMPLATE_LABELS.duplicate }),
+    screen.getByRole("button", { name: TEMPLATE_ACTIONS_TRIGGER }),
+  );
+  await user.click(
+    await screen.findByRole("menuitem", { name: TEMPLATE_LABELS.duplicate }),
   );
   await waitFor(() => {
     expect(templates.list).toHaveBeenCalledTimes(REFRESHED_LIST_CALLS);
   });
+  expect(templates.duplicate).toHaveBeenCalledWith(
+    TEMPLATE.id,
+    expect.any(AbortSignal),
+  );
   expect(screen.getByText(TEMPLATE.name)).toBeInTheDocument();
   expect(screen.queryByText(TEMPLATE_LABELS.loading)).not.toBeInTheDocument();
-});
-
-it("shows empty feedback after a successful empty collection response", async () => {
-  const templates = createTemplateTestPort();
-  templates.list.mockResolvedValue({ items: [] });
-  renderTemplatesPage(templates);
-  expect(await screen.findByText(TEMPLATE_LABELS.empty)).toBeInTheDocument();
 });
 
 it("does not display an old empty result for a new filter", async () => {
@@ -317,27 +226,12 @@ it("does not display an old empty result for a new filter", async () => {
   expect(await screen.findByText(TEMPLATE_LABELS.empty)).toBeInTheDocument();
   templates.list.mockImplementation(() => new Promise(() => undefined));
   await user.click(
-    screen.getByRole("button", { name: TEMPLATE_LABELS.published }),
+    screen.getByRole("combobox", { name: /secondary:templates\.statusFilter/ }),
+  );
+  await user.click(
+    await screen.findByRole("option", { name: TEMPLATE_LABELS.published }),
   );
   expect(screen.queryByText(TEMPLATE_LABELS.empty)).not.toBeInTheDocument();
-  expect(screen.getByText(TEMPLATE_LABELS.loading)).toBeInTheDocument();
-});
-
-it("does not expose templates from the previous workspace while loading", async () => {
-  const templates = createTemplateTestPort();
-  const view = renderTemplatesPage(templates);
-  expect(await screen.findByText(TEMPLATE.name)).toBeInTheDocument();
-  templates.list.mockImplementation(() => new Promise(() => undefined));
-  view.rerender(
-    <TemplatesPage
-      onSearch={view.onSearch}
-      onUseTemplate={view.onUseTemplate}
-      search=""
-      templates={templates}
-      workspaceId="workspace-b"
-    />,
-  );
-  expect(screen.queryByText(TEMPLATE.name)).not.toBeInTheDocument();
   expect(screen.getByText(TEMPLATE_LABELS.loading)).toBeInTheDocument();
 });
 
@@ -356,14 +250,18 @@ it("ignores an aborted template response that resolves after a workspace change"
   const view = renderTemplatesPage(templates);
   const oldSignal = templates.list.mock.calls[0]?.[2];
   view.rerender(
-    <TemplatesPage
-      onSearch={view.onSearch}
-      onUseTemplate={view.onUseTemplate}
-      search=""
-      templates={templates}
-      workspaceId="workspace-b"
-    />,
+    <QueryClientProvider client={view.client}>
+      <TemplatesPage
+        onSearch={view.onSearch}
+        onUseTemplate={view.onUseTemplate}
+        search=""
+        templates={templates}
+        workspaceId="workspace-b"
+      />
+    </QueryClientProvider>,
   );
+  expect(screen.queryByText(TEMPLATE.name)).not.toBeInTheDocument();
+  expect(screen.getByText(TEMPLATE_LABELS.loading)).toBeInTheDocument();
   expect(oldSignal?.aborted).toBe(true);
   expect(await screen.findByText(TEMPLATE_LABELS.empty)).toBeInTheDocument();
   await act(async () => {

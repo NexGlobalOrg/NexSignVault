@@ -239,3 +239,134 @@ export function hasPlaceholderDocumentation(commentText: string): boolean {
 
   return commentLines.some(isPlaceholderDescription);
 }
+
+/**
+ * Splits a declaration identifier into lowercase words for comparison.
+ *
+ * @remarks
+ * Camel-case boundaries are split so `WorkspaceOption` compares with
+ * "workspace option" summaries.
+ *
+ * @param name - Declaration identifier extracted from the AST.
+ *
+ * @returns Lowercase words derived from the identifier.
+ *
+ */
+function splitDeclarationNameWords(name: string): string[] {
+  return name
+    .replaceAll(/([a-z0-9])([A-Z])/gu, "$1 $2")
+    .toLocaleLowerCase()
+    .split(/\s+/u)
+    .filter((word) => word !== "");
+}
+
+/**
+ * Removes generic leading verbs and articles from comparison words.
+ *
+ * @remarks
+ * The same normalization applies to names and summaries so tautological
+ * wording such as "Renders a button" is compared with "Button".
+ *
+ * @param words - Lowercase words from a declaration name or summary.
+ *
+ * @returns Words with generic leading boilerplate removed.
+ *
+ */
+function stripGenericLeadingWords(words: string[]): string[] {
+  const leadingArticles = new Set(["a", "an", "the"]);
+  const remaining = [...words];
+
+  while (remaining.length > 0 && isGenericVerbWord(remaining[0] ?? "")) {
+    remaining.shift();
+  }
+
+  while (remaining.length > 0 && leadingArticles.has(remaining[0] ?? "")) {
+    remaining.shift();
+  }
+
+  return remaining;
+}
+
+/**
+ * Checks whether a word is a generic leading verb or its plural form.
+ *
+ * @remarks
+ * Plural normalization lets "Renders" match the stored base verb "render".
+ *
+ * @param word - Lowercase candidate word to inspect.
+ *
+ * @returns Whether the word starts a generic action summary.
+ *
+ */
+function isGenericVerbWord(word: string): boolean {
+  const genericVerbBases = new Set([
+    "accept",
+    "add",
+    "build",
+    "check",
+    "compute",
+    "create",
+    "display",
+    "draw",
+    "fetch",
+    "format",
+    "get",
+    "handle",
+    "load",
+    "map",
+    "parse",
+    "provide",
+    "read",
+    "render",
+    "represent",
+    "resolve",
+    "return",
+    "set",
+    "show",
+    "update",
+    "validate",
+    "write",
+  ]);
+  const isPluralSuffix = word.endsWith("s");
+  const baseWord = isPluralSuffix ? word.slice(0, -1) : word;
+  return genericVerbBases.has(baseWord);
+}
+
+/**
+ * Determines whether a summary only repeats the declaration's name.
+ *
+ * @remarks
+ * This targets tautological summaries that pass presence checks but add no
+ * behavior or responsibility information. Semantic accuracy still requires
+ * review against the implementation.
+ *
+ * @param commentText - Complete JSDoc comment text.
+ *
+ * @param declarationName - Name of the documented declaration.
+ *
+ * @returns Whether the summary merely restates the declaration name.
+ *
+ */
+export function isRepetitiveDocumentationSummary(
+  commentText: string,
+  declarationName: string,
+): boolean {
+  const summary = getSummaryLines(commentText).join(" ");
+  const summaryWords = stripGenericLeadingWords(
+    summary
+      .toLocaleLowerCase()
+      .replaceAll(/[^a-z0-9]+/gu, " ")
+      .trim()
+      .split(/\s+/u)
+      .filter((word) => word !== ""),
+  );
+  const nameWords = stripGenericLeadingWords(
+    splitDeclarationNameWords(declarationName),
+  );
+  const hasWords = summaryWords.length > 0 && nameWords.length > 0;
+  const hasSameLength = summaryWords.length === nameWords.length;
+  const hasSameWords =
+    hasSameLength &&
+    summaryWords.every((word, index) => word === nameWords[index]);
+  return hasWords && hasSameWords;
+}

@@ -47,6 +47,7 @@ const searchablePageDescriptions: Record<Section, NexSignVaultTranslationKey> =
     [AppSections.Documents]: "search:pages.documents",
     [AppSections.Envelopes]: "search:pages.envelopes",
     [AppSections.Overview]: "search:pages.overview",
+    [AppSections.Settings]: "search:pages.settings",
     [AppSections.Templates]: "search:pages.templates",
   };
 /**
@@ -62,6 +63,7 @@ const searchableSections: readonly Section[] = [
   AppSections.Documents,
   AppSections.Templates,
   AppSections.Contacts,
+  AppSections.Settings,
 ];
 
 /**

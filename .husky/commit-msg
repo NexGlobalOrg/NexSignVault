@@ -13,14 +13,6 @@ if [ ! -r "$message_file" ]; then
   exit 1
 fi
 
-frontend_changed=false
-if ! git diff --cached --quiet -- frontend; then
-  frontend_changed=true
-fi
-
 cd "$repository_root/frontend"
 pnpm exec commitlint --edit "$message_file"
-
-if [ "$frontend_changed" = true ]; then
-  pnpm implementation:commit -- "$message_file"
-fi
+pnpm implementation:commit -- "$message_file"

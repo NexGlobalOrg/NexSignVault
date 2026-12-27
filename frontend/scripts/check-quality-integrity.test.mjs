@@ -7,15 +7,19 @@ import { describe, expect, it } from "vitest";
 
 import {
   inspectComments,
+  inspectCredentialHygiene,
   inspectDependencyCruiser,
   inspectFlatEslintConfig,
   inspectJscpdConfig,
   inspectRepositoryPolicy,
+  inspectRepositoryHygiene,
   inspectTestCalls,
   inspectTestConfig,
+  inspectNexUiConsumption,
   inspectTestingStrategy,
   inspectTypeScriptConfig,
   inspectWorkflow,
+  listRepositoryFiles,
   listTestingStrategyInventory,
   listRootDirectoryEntries,
   inspectWorkspaceBoundary,
@@ -54,6 +58,23 @@ const emptyFileContents = "";
  *
  */
 const nodeModulesEntryFileName = "node_modules/";
+/**
+ * Legacy vendored Nex UI tarball specifier used by migration baselines.
+ *
+ * @remarks
+ * It keeps frozen legacy dependency checks deterministic across cases.
+ *
+ */
+const legacyVendoredTarballSpecifier =
+  "file:vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz";
+/**
+ * Frontend npm configuration path used by credential hygiene cases.
+ *
+ * @remarks
+ * Registry configuration files are valid credential-scan candidates.
+ *
+ */
+const frontendNpmrcPath = "frontend/.npmrc";
 /**
  * Ignore rule used to prove Git-hidden root dependencies are still detected.
  *
@@ -175,7 +196,7 @@ const nonDocumentationCommentMessage = "Non-documentation source comment";
  */
 const eslintConfigFile = "eslint.config.js";
 /**
- * jscpd config path used by duplication-policy test cases.
+ * Path of the jscpd config used by duplication-policy test cases.
  *
  * @remarks
  * Findings identify this path when exclusion or threshold checks fail.
@@ -311,7 +332,7 @@ const frontendWorkspaceConfigPath = "frontend/pnpm-workspace.yaml";
  */
 const frontendWorkspaceLockPath = "frontend/pnpm-lock.yaml";
 /**
- * pnpm lockfile version declaration shared by multi-document fixtures.
+ * Pnpm lockfile version declaration shared by multi-document fixtures.
  *
  * @remarks
  * Each fixture uses the same canonical lockfile version header.
@@ -877,6 +898,24 @@ describe("quality integrity checks", () => {
     );
   });
 
+  it("ignores cached source paths deleted from the worktree", () => {
+    const deletedSourcePath = "frontend/src/deleted-source.ts";
+
+    withRepositoryRoot((rootDirectory) => {
+      execFileSync("git", ["init", "--quiet"], { cwd: rootDirectory });
+      mkdirSync("frontend/src", { recursive: true });
+      writeFileSync(deletedSourcePath, emptyModuleFixtureSource);
+      execFileSync("git", ["add", deletedSourcePath], {
+        cwd: rootDirectory,
+      });
+      rmSync(deletedSourcePath);
+
+      expect(listRepositoryFiles(rootDirectory)).not.toContain(
+        deletedSourcePath,
+      );
+    });
+  });
+
   it("enumerates hidden and ignored repository paths without reading dependencies", () => {
     withRepositoryRoot((rootDirectory) => {
       mkdirSync("frontend/.ignored/e2e", { recursive: true });
@@ -1267,5 +1306,234 @@ describe("quality integrity checks", () => {
         expect.objectContaining({ fileName: rootContractSourcePath }),
       ]),
     );
+  });
+  it("accepts an exact published Nex UI dependency and the frozen legacy vendor baseline", () => {
+    expect(
+      inspectNexUiConsumption([
+        {
+          fileName: rootManifestPath,
+          content: JSON.stringify({
+            dependencies: {
+              "@gabrielalmeidaflores/nex-ui": "0.13.0",
+            },
+          }),
+        },
+      ]),
+    ).toEqual([]);
+    expect(
+      inspectNexUiConsumption([
+        {
+          fileName: rootManifestPath,
+          content: JSON.stringify({
+            dependencies: {
+              "@nex-ui/react": legacyVendoredTarballSpecifier,
+            },
+          }),
+        },
+        {
+          fileName: "frontend/vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz",
+          content: "",
+        },
+      ]),
+    ).toEqual([]);
+  });
+
+  it("rejects unpinned, aliased, conflicting, and newly vendored Nex UI dependencies", () => {
+    for (const specifier of [
+      "^0.13.0",
+      "~0.13.0",
+      "latest",
+      "workspace:*",
+      "file:vendor/nex-ui.tgz",
+      "link:../nex-ui",
+    ]) {
+      expect(
+        inspectNexUiConsumption([
+          {
+            fileName: rootManifestPath,
+            content: JSON.stringify({
+              dependencies: {
+                "@gabrielalmeidaflores/nex-ui": specifier,
+              },
+            }),
+          },
+        ]),
+      ).not.toEqual([]);
+    }
+
+    const conflictFindings = inspectNexUiConsumption([
+      {
+        fileName: rootManifestPath,
+        content: JSON.stringify({
+          dependencies: {
+            "@gabrielalmeidaflores/nex-ui": "0.13.0",
+            "@nex-ui/react": legacyVendoredTarballSpecifier,
+          },
+        }),
+      },
+    ]);
+    expect(
+      conflictFindings.map((finding) => finding.message).join("\n"),
+    ).toContain("must not coexist");
+
+    const newVendorFindings = inspectNexUiConsumption([
+      {
+        fileName: rootManifestPath,
+        content: JSON.stringify({
+          dependencies: {
+            "@nex-ui/react": legacyVendoredTarballSpecifier,
+          },
+        }),
+      },
+      {
+        fileName: "frontend/vendor/gabrielalmeidaflores-nex-ui-9.9.9.tgz",
+        content: "",
+      },
+    ]);
+    expect(
+      newVendorFindings.map((finding) => finding.message).join("\n"),
+    ).toContain("New or unrecognized vendored Nex UI tarball is prohibited");
+
+    const changedLegacy = inspectNexUiConsumption([
+      {
+        fileName: rootManifestPath,
+        content: JSON.stringify({
+          dependencies: {
+            "@nex-ui/react": "file:vendor/other.tgz",
+          },
+        }),
+      },
+    ]);
+    expect(
+      changedLegacy.map((finding) => finding.message).join("\n"),
+    ).toContain("vendored tarballs must not be added or refreshed");
+  });
+
+  it("enforces credential hygiene while allowing documented placeholders", () => {
+    const literalToken = ["literal-token-value-", "123456"].join("");
+    const githubToken = ["ghp_", "abcdefghijklmnopqrstuvwxyz123456"].join("");
+    const privateKey = ["-----BEGIN ", "PRIVATE KEY-----"].join("");
+    expect(
+      inspectCredentialHygiene([
+        {
+          fileName: frontendNpmrcPath,
+          content: [
+            "@gabrielalmeidaflores:registry=https://npm.pkg.github.com",
+            "//npm.pkg.github.com/:_authToken=${GH_PACKAGES_READ_TOKEN}",
+          ].join("\n"),
+        },
+        {
+          fileName: "frontend/docs/auth.md",
+          content: "NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        },
+      ]),
+    ).toEqual([]);
+
+    const findings = inspectCredentialHygiene([
+      {
+        fileName: frontendNpmrcPath,
+        content: ["//npm.pkg.github.com/:_authToken=", literalToken].join(""),
+      },
+      {
+        fileName: "frontend/docs/token.md",
+        content: ["token: ", githubToken].join(""),
+      },
+      {
+        fileName: "frontend/docs/private.md",
+        content: privateKey,
+      },
+      { fileName: "frontend/secrets/private.pem", content: "placeholder" },
+      { fileName: "frontend/.env", content: "TOKEN=value" },
+    ]);
+    const report = findings
+      .map(
+        (finding) => `${finding.fileName}:${finding.line}: ${finding.message}`,
+      )
+      .join("\n");
+
+    expect(report).toContain("Possible committed literal npm auth token");
+    expect(report).toContain("Possible committed GitHub token");
+    expect(report).toContain("Possible committed private key");
+    expect(report).toContain(
+      "frontend/secrets/private.pem:1: Credential-bearing file",
+    );
+    expect(report).toContain("frontend/.env:1: Credential-bearing file");
+    expect(report).not.toContain(literalToken);
+    expect(report).not.toContain(githubToken);
+  });
+});
+
+describe("repository hygiene policy", () => {
+  const validIgnore = [
+    nodeModulesEntryFileName,
+    "/frontend/dist/",
+    "*.tsbuildinfo",
+    "coverage/",
+    "*.tgz",
+    "!/frontend/vendor/*.tgz",
+    "*.log",
+    "/.playwright-*.png",
+    ".env",
+    ".env.*",
+    "!.env.example",
+    "!.env.template",
+    "!/frontend/.env.demo",
+    "!/frontend/.env.development",
+    "!/frontend/.env.test",
+    "*.key",
+    "*.pem",
+    ".DS_Store",
+    "**/graphify-out/cache/",
+    "**/graphify-out/.graphify_build_state.json",
+    "**/graphify-out/.graphify_partition_cache.json",
+    "**/graphify-out/.graphify_labels.pending.json",
+  ].join("\n");
+
+  it("accepts required ignore rules and intentional artifacts", () => {
+    expect(
+      inspectRepositoryHygiene({
+        gitIgnore: validIgnore,
+        trackedPaths: [
+          "frontend/graphify-out/graph.json",
+          "frontend/graphify-out/2026-12-23/graph.json",
+          "frontend/docs/screenshots/readme/home.webp",
+          "frontend/packages/contracts/src/generated/api.ts",
+          "frontend/.env.demo",
+          "frontend/vendor/nex-ui.tgz",
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it("reports missing required and broad forbidden ignore rules", () => {
+    const findings = inspectRepositoryHygiene({
+      gitIgnore: "node_modules/\nfrontend/\n",
+      trackedPaths: [],
+    });
+    const report = findings.map((finding) => finding.message).join("\n");
+
+    expect(report).toContain(
+      "Root .gitignore must retain required hygiene pattern: **/graphify-out/cache/",
+    );
+    expect(report).toContain(
+      "Root .gitignore must not apply broad exclusion that hides intentional assets: frontend/",
+    );
+  });
+
+  it("rejects tracked Graphify caches, build state, and temporary screenshots", () => {
+    const findings = inspectRepositoryHygiene({
+      gitIgnore: validIgnore,
+      trackedPaths: [
+        "frontend/graphify-out/cache/ast/example.json",
+        "frontend/graphify-out/.graphify_build_state.json",
+        "frontend/graphify-out/.graphify_labels.pending.json",
+        ".playwright-progress-doc.png",
+      ],
+    });
+
+    expect(findings).toHaveLength(4);
+    for (const finding of findings) {
+      expect(finding.message).toContain("Tracked generated artifact");
+    }
   });
 });

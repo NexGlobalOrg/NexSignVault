@@ -208,10 +208,29 @@ describe("NexSignVault locale preference migration", () => {
       const engine = await import("@/i18n/engine.js");
       const messages = nexSignVaultResources[language].common.app;
       expect(engine.startupMessages).toEqual({
+        retry: nexSignVaultResources[language].common.actions.retry,
+        stages: nexSignVaultResources[language].common.app.startupStages,
         starting: messages.starting,
         startupError: messages.startupError,
       });
       await engine.i18nReady;
     },
   );
+});
+
+it("uses the default startup language if browser storage cannot be read", async () => {
+  vi.resetModules();
+  const storageRead = vi.spyOn(Storage.prototype, "getItem");
+  storageRead.mockImplementation(() => {
+    throw new Error("storage unavailable");
+  });
+  try {
+    const engine = await import("@/i18n/engine.js");
+    expect(engine.startupMessages.starting).toBe(
+      nexSignVaultResources[PORTUGUESE_LANGUAGE].common.app.starting,
+    );
+    await engine.i18nReady;
+  } finally {
+    storageRead.mockRestore();
+  }
 });

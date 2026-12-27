@@ -45,7 +45,7 @@ const PAGE_COUNT = 2;
  * The mocked translation hook returns keys as accessible names.
  *
  */
-const PREVIEW_ACTION = `secondary:documents.previewAccessible ${documentFixture.id}`;
+const PREVIEW_ACTION = `secondary:documents.previewAccessible ${documentFixture.name}`;
 
 /**
  * Translation key for a preview failure.
@@ -266,9 +266,7 @@ it("cancels the active page render when the preview closes", async () => {
     cancel: pdf.cancel,
   });
   const user = userEvent.setup();
-  const view = render(
-    <DocumentPreview documents={documents} item={documentFixture} />,
-  );
+  render(<DocumentPreview documents={documents} item={documentFixture} />);
   await user.click(screen.getByRole("button", { name: PREVIEW_ACTION }));
   await waitFor(() => {
     expect(pdf.renderPage).toHaveBeenCalledOnce();
@@ -277,7 +275,7 @@ it("cancels the active page render when the preview closes", async () => {
     "aria-busy",
     "true",
   );
-  expect(view.container.querySelector("canvas")).toHaveAttribute("hidden");
+  expect(document.querySelector("canvas")).toHaveAttribute("hidden");
   await user.click(screen.getByRole("button", { name: PREVIEW_ACTION }));
   expect(pdf.cancel).toHaveBeenCalledOnce();
   expect(pdf.destroy).toHaveBeenCalledOnce();

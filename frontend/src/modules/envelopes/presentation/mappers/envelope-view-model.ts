@@ -5,6 +5,7 @@ import {
   EnvelopeDisplayStatuses,
   type Envelope,
 } from "@/modules/envelopes/presentation/models/envelope.js";
+import { formatDateTime } from "@/shared/formatting/presentation-formatters.js";
 
 /**
  * Sets the maximum number of recipient initials shown in the avatar.
@@ -103,29 +104,6 @@ function getRecipientInitials(
 }
 
 /**
- * Formats an API timestamp according to the active interface locale.
- *
- * @remarks
- * Timestamp formatting follows the selected locale without changing the value.
- *
- * @param timestamp - ISO timestamp returned by the API.
- *
- * @param language - Active NexSignVault locale.
- *
- * @returns A locale-formatted date and time.
- *
- */
-function formatUpdatedAt(
-  timestamp: string,
-  language: NexSignVaultLanguage,
-): string {
-  return new Intl.DateTimeFormat(language, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(timestamp));
-}
-
-/**
  * Maps a validated API list item into the envelope presentation model.
  *
  * @remarks
@@ -134,7 +112,9 @@ function formatUpdatedAt(
  *
  * @param item - Validated envelope list item returned by the API.
  *
- * @param language - Active locale used only for date and initials formatting.
+ * @param language - Active locale used for date and initials formatting.
+ *
+ * @param timeZone - Explicit IANA timezone used for timestamp presentation.
  *
  * @returns A display-ready envelope view model.
  *
@@ -142,6 +122,7 @@ function formatUpdatedAt(
 export function mapEnvelopeListItem(
   item: EnvelopeListItem,
   language: NexSignVaultLanguage,
+  timeZone: string,
 ): Envelope {
   const recipient = getRecipientDisplayName(item.recipientEmail);
 
@@ -151,6 +132,6 @@ export function mapEnvelopeListItem(
     recipient,
     initials: getRecipientInitials(recipient, language),
     status: mapEnvelopeStatus(item.status),
-    updatedAt: formatUpdatedAt(item.updatedAt, language),
+    updatedAt: formatDateTime(item.updatedAt, language, timeZone),
   };
 }

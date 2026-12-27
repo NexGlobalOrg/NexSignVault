@@ -1,9 +1,19 @@
-import { Button, Card, PageHeader, TextInput } from "@nex-ui/react";
-import { useState } from "react";
+import { Button, Dialog, PageHeader, TextInput } from "@nex-ui/react";
+import { useRef, useState, type RefObject } from "react";
 
 import { useNexSignVaultTranslation } from "@/i18n/use-nexsignvault-translation.js";
 import type { ContactPort } from "@/modules/contacts/application/contact-port.js";
 import type { ContactCollectionState } from "@/modules/contacts/presentation/use-contact-collection.js";
+import { usePendingAction } from "@/shared/hooks/use-pending-action.js";
+
+/**
+ * Identifier connecting the contact fields to the dialog footer submit action.
+ *
+ * @remarks
+ * Footer actions sit outside the form element and use the native form attribute.
+ *
+ */
+const CONTACT_CREATE_FORM_ID = "contact-create-form";
 
 /**
  * Dependencies for the contact creation section.
@@ -49,6 +59,8 @@ function useContactCreate({ contacts, act }: ContactCreateProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const action = usePendingAction();
+  const hasRequiredValues = name.trim().length > 0 && email.trim().length > 0;
 
   /**
    * Submits required contact values through the collection runner.
@@ -60,24 +72,24 @@ function useContactCreate({ contacts, act }: ContactCreateProps) {
    *
    */
   function createContact() {
-    const hasName = name.trim().length > 0;
-    const hasEmail = email.trim().length > 0;
-    const hasRequiredValues = hasName && hasEmail;
     if (!hasRequiredValues) return;
-    void act(async (signal) => {
-      const result = await contacts.create(
-        { name: name.trim(), email: email.trim(), company },
-        signal,
-      );
-      setIsCreating(false);
-      setName("");
-      setEmail("");
-      setCompany("");
-      return result;
-    });
+    void action.run("create", () =>
+      act(async (signal) => {
+        const result = await contacts.create(
+          { name: name.trim(), email: email.trim(), company },
+          signal,
+        );
+        setIsCreating(false);
+        setName("");
+        setEmail("");
+        setCompany("");
+        return result;
+      }),
+    );
   }
   return {
     isCreating,
+    isPending: action.pending !== null,
     setIsCreating,
     name,
     setName,
@@ -85,6 +97,7 @@ function useContactCreate({ contacts, act }: ContactCreateProps) {
     setEmail,
     company,
     setCompany,
+    canCreate: hasRequiredValues,
     createContact,
   };
 }
@@ -103,15 +116,17 @@ function useContactCreate({ contacts, act }: ContactCreateProps) {
 export function ContactCreate(props: ContactCreateProps) {
   const { t } = useNexSignVaultTranslation();
   const form = useContactCreate(props);
-  const isCreating = form.isCreating;
+  const createButtonRef = useRef<HTMLButtonElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   return (
     <>
       <PageHeader
-        eyebrow={t("secondary:contacts.eyebrow")}
         title={t("secondary:contacts.title")}
         description={t("secondary:contacts.description")}
         actions={
           <Button
+            disabled={form.isPending}
+            ref={createButtonRef}
             variant="primary"
             onClick={() => {
               form.setIsCreating((value) => !value);
@@ -121,7 +136,21 @@ export function ContactCreate(props: ContactCreateProps) {
           </Button>
         }
       />
-      {isCreating && <ContactCreateForm form={form} />}
+      <Dialog
+        closeDisabled={form.isPending}
+        closeLabel={t("common:actions.close")}
+        closeOnBackdrop={!form.isPending}
+        closeOnEscape={!form.isPending}
+        description={t("secondary:contacts.createDialogDescription")}
+        footer={<ContactCreateActions form={form} />}
+        initialFocusRef={nameInputRef}
+        open={form.isCreating}
+        onOpenChange={form.setIsCreating}
+        returnFocusRef={createButtonRef}
+        title={t("secondary:contacts.createDialogTitle")}
+      >
+        <ContactCreateForm form={form} nameInputRef={nameInputRef} />
+      </Dialog>
     </>
   );
 }
@@ -141,62 +170,140 @@ interface ContactCreateFormProps {
    *
    */
   readonly form: ReturnType<typeof useContactCreate>;
+  /**
+   * Reference to the first contact field for initial dialog focus.
+   *
+   * @remarks
+   * The owning creation section supplies the ref used by the dialog.
+   *
+   */
+  readonly nameInputRef?: RefObject<HTMLInputElement> | undefined;
 }
 
 /**
- * Renders contact creation fields and actions.
+ * Renders the contact creation inputs.
  *
- * @remarks
- * Values are retained by the parent when the form is closed.
+ * @param props - Current contact creation form values.
  *
- * @param props - Creation form state.
+ * @remarks Field values remain owned by the parent form state.
  *
  * @param props.form - Current field values and callbacks.
  *
- * @returns The contact creation form.
+ * @param props.nameInputRef - Reference to the first field for initial focus.
+ *
+ * @returns Contact name, email and company fields.
  *
  */
-function ContactCreateForm({ form }: ContactCreateFormProps) {
+function ContactCreateFields({ form, nameInputRef }: ContactCreateFormProps) {
   const { t } = useNexSignVaultTranslation();
   const nameLabel = t("secondary:contacts.name");
   const emailLabel = t("secondary:contacts.email");
   const companyLabel = t("secondary:contacts.company");
   return (
-    <Card className="workspace-collection-form">
-      <TextInput
-        aria-label={nameLabel}
-        placeholder={nameLabel}
-        value={form.name}
-        onChange={(event) => {
-          form.setName(event.currentTarget.value);
-        }}
-      />
-      <TextInput
-        aria-label={emailLabel}
-        placeholder={emailLabel}
-        value={form.email}
-        onChange={(event) => {
-          form.setEmail(event.currentTarget.value);
-        }}
-      />
-      <TextInput
-        aria-label={companyLabel}
-        placeholder={companyLabel}
-        value={form.company}
-        onChange={(event) => {
-          form.setCompany(event.currentTarget.value);
-        }}
-      />
-      <Button onClick={form.createContact} variant="primary">
-        {t("secondary:contacts.create")}
-      </Button>
+    <>
+      <label className="workspace-form-field">
+        <span>{nameLabel}</span>
+        <TextInput
+          disabled={form.isPending}
+          ref={nameInputRef}
+          value={form.name}
+          onChange={(event) => {
+            form.setName(event.currentTarget.value);
+          }}
+        />
+      </label>
+      <label className="workspace-form-field">
+        <span>{emailLabel}</span>
+        <TextInput
+          disabled={form.isPending}
+          value={form.email}
+          onChange={(event) => {
+            form.setEmail(event.currentTarget.value);
+          }}
+        />
+      </label>
+      <label className="workspace-form-field">
+        <span>{companyLabel}</span>
+        <TextInput
+          disabled={form.isPending}
+          value={form.company}
+          onChange={(event) => {
+            form.setCompany(event.currentTarget.value);
+          }}
+        />
+      </label>
+    </>
+  );
+}
+
+/**
+ * Renders contact creation form fields.
+ *
+ * @remarks Values are retained by the parent when the form is closed.
+ *
+ * @param props - Creation form state and initial focus reference.
+ *
+ * @param props.form - Current field values and callbacks.
+ *
+ * @param props.nameInputRef - Reference to the first field for initial focus.
+ *
+ * @returns The contact creation form fields.
+ *
+ */
+function ContactCreateForm({ form, nameInputRef }: ContactCreateFormProps) {
+  return (
+    <form
+      className="workspace-collection-form"
+      id={CONTACT_CREATE_FORM_ID}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        form.createContact();
+      }}
+    >
+      <ContactCreateFields form={form} nameInputRef={nameInputRef} />
+    </form>
+  );
+}
+
+/**
+ * Renders contact creation footer actions.
+ *
+ * @remarks
+ * Cancel stays subordinate and precedes the trailing primary submit action.
+ *
+ * @param props - Creation form state.
+ *
+ * @param props.form - Current field values and callbacks.
+ *
+ * @returns The dialog footer action controls.
+ *
+ */
+function ContactCreateActions({ form }: ContactCreateFormProps) {
+  const { t } = useNexSignVaultTranslation();
+  const isCreateDisabled = !form.canCreate || form.isPending;
+  return (
+    <>
       <Button
+        disabled={form.isPending}
         onClick={() => {
           form.setIsCreating(false);
         }}
+        type="button"
+        variant="ghost"
       >
         {t("secondary:contacts.cancel")}
       </Button>
-    </Card>
+      <Button
+        disabled={isCreateDisabled}
+        form={CONTACT_CREATE_FORM_ID}
+        loading={form.isPending}
+        loadingLabel={t("secondary:contacts.creating")}
+        type="submit"
+        variant="primary"
+      >
+        {t("secondary:contacts.create")}
+      </Button>
+    </>
   );
 }

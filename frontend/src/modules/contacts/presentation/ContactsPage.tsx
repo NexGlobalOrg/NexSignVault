@@ -1,5 +1,4 @@
-import { Button, EmptyState, TextInput } from "@nex-ui/react";
-import { useState } from "react";
+import { SearchInput, Select } from "@nex-ui/react";
 
 import type { Contact } from "@nexsignvault/validation/contacts";
 
@@ -11,7 +10,8 @@ import {
   useContactCollection,
   type ContactCollectionState,
 } from "@/modules/contacts/presentation/use-contact-collection.js";
-import { WorkspaceCollectionSkeleton } from "@/shared/components/WorkspaceCollectionSkeleton.js";
+import { ListingToolbar } from "@/shared/components/ListingToolbar.js";
+import { useLocationFilter } from "@/shared/hooks/use-location-filter.js";
 
 /**
  * Workspace-scoped contact page inputs.
@@ -60,6 +60,22 @@ interface ContactsPageProps {
  *
  */
 const allStatusFilter = "all";
+/**
+ * Supported contact status filter values with the all sentinel first.
+ *
+ * @remarks
+ * The tuple order defines the fallback used for missing or invalid URL values.
+ *
+ */
+const contactStatusValues = [allStatusFilter, "active", "archived"] as const;
+/**
+ * Contact status filter value accepted by the page controls.
+ *
+ * @remarks
+ * The union includes the all sentinel and both lifecycle statuses.
+ *
+ */
+type ContactStatusFilter = (typeof contactStatusValues)[number];
 
 /**
  * Presents workspace contacts through the application-owned port.
@@ -86,16 +102,26 @@ export function ContactsPage({
   onSearch,
   workspaceId,
 }: ContactsPageProps) {
-  const [status, setStatus] = useState(allStatusFilter);
+  const [status, setStatus] = useLocationFilter<ContactStatusFilter>(
+    "/contacts",
+    contactStatusValues,
+  );
   const collection = useContactCollection(contacts, {
     search,
     status,
     workspaceId,
   });
+  const isCountPending = collection.isPending && !collection.hasData;
+  const isSearchPending =
+    collection.hasData && collection.isFetching && search.trim().length > 0;
   return (
     <div className="page-content workspace-collection-page">
       <ContactCreate contacts={contacts} act={collection.act} />
       <ContactFilters
+        count={collection.items.length}
+        hasData={collection.hasData}
+        isCountPending={isCountPending}
+        isSearchPending={isSearchPending}
         search={search}
         onSearch={onSearch}
         status={status}
@@ -119,74 +145,155 @@ interface ContactFiltersProps extends Pick<
   "search" | "onSearch"
 > {
   /**
+   * Number of contacts in the loaded collection.
+   *
+   * @remarks
+   * The count is reported only after the collection request succeeds.
+   *
+   */
+  readonly count: number;
+  /**
+   * Whether the current collection response has loaded.
+   *
+   * @remarks
+   * Loading and failed requests do not expose a result count.
+   *
+   */
+  readonly hasData: boolean;
+  /**
+   * Whether the initial collection count is still waiting for a response.
+   *
+   * @remarks
+   * A decorative placeholder reserves count geometry during the request.
+   *
+   */
+  readonly isCountPending: boolean;
+  /**
+   * Whether search results are waiting on the active collection request.
+   *
+   * @remarks
+   * Pending feedback appears only while cached results revalidate a search.
+   *
+   */
+  readonly isSearchPending: boolean;
+  /**
    * Selected server status filter.
    *
    * @remarks The all sentinel requests all contact statuses.
    *
    */
-  readonly status: string;
+  readonly status: ContactStatusFilter;
   /**
    * Updates the selected status filter.
    *
    * @remarks A change triggers a new collection request.
    *
    */
-  readonly setStatus: (value: string) => void;
+  readonly setStatus: (value: ContactStatusFilter) => void;
 }
 
 /**
- * Renders the localized search and status controls.
+ * Builds localized options for the contact status filter.
  *
  * @remarks
- * Status choices use the existing contact lifecycle values.
+ * The all sentinel precedes the lifecycle statuses in display order.
  *
- * @param props - Controlled search and status values.
+ * @param t - Translator for status filter labels.
  *
- * @returns The contact collection controls.
+ * @returns Filter options accepted by the shared select control.
  *
  */
-function ContactFilters(props: ContactFiltersProps) {
-  const { search, onSearch, status, setStatus } = props;
-  const { t } = useNexSignVaultTranslation();
-  const searchLabel = t("secondary:contacts.search");
+function createContactStatusOptions(
+  t: ReturnType<typeof useNexSignVaultTranslation>["t"],
+) {
   const statusLabels: Record<Contact["status"], string> = {
     active: t("secondary:contacts.statusActive"),
     archived: t("secondary:contacts.statusArchived"),
   };
+  return [
+    { label: t("secondary:contacts.statusAll"), value: allStatusFilter },
+    ...Object.entries(statusLabels).map(([value, label]) => ({
+      label,
+      value,
+    })),
+  ];
+}
+
+/**
+ * Renders the localized search, status filter, and result count controls.
+ *
+ * @remarks
+ * Status choices use the existing contact lifecycle values through the shared
+ * listing toolbar composition.
+ *
+ * @param props - Controlled search, status, and count values.
+ *
+ * @param props.count - Number of contacts in the loaded collection.
+ *
+ * @param props.hasData - Whether the collection response has loaded.
+ *
+ * @param props.isCountPending - Whether the initial count is still loading.
+ *
+ * @param props.isSearchPending - Whether search waits on the active query.
+ *
+ * @param props.onSearch - Updates caller-owned search text.
+ *
+ * @param props.search - Current caller-owned search text.
+ *
+ * @param props.setStatus - Updates the selected status filter.
+ *
+ * @param props.status - Current status filter value.
+ *
+ * @returns The contact collection toolbar.
+ *
+ */
+function ContactFilters(props: ContactFiltersProps) {
+  const {
+    count,
+    hasData,
+    isCountPending,
+    isSearchPending,
+    search,
+    onSearch,
+    status,
+    setStatus,
+  } = props;
+  const { t } = useNexSignVaultTranslation();
+  const searchLabel = t("secondary:contacts.search");
+  const statusOptions = createContactStatusOptions(t);
+  const countText = hasData
+    ? t("secondary:contacts.resultCount", { count })
+    : undefined;
   return (
-    <>
-      <div className="workspace-collection-toolbar">
-        <TextInput
-          aria-label={searchLabel}
+    <ListingToolbar
+      controls={
+        <Select
+          className="listing-toolbar-control"
+          label={t("secondary:contacts.statusFilter")}
+          onValueChange={(nextValue) => {
+            const hasSelectedStatus = nextValue !== "";
+            if (hasSelectedStatus) {
+              setStatus(nextValue as ContactStatusFilter);
+            }
+          }}
+          options={statusOptions}
+          value={status}
+        />
+      }
+      count={countText}
+      isCountPending={isCountPending}
+      search={
+        <SearchInput
+          clearLabel={t("common:app.clearSearch")}
+          isPending={isSearchPending}
+          label={searchLabel}
+          onValueChange={onSearch}
+          pendingLabel={t("common:app.searching")}
           placeholder={searchLabel}
           value={search}
-          onChange={(event) => {
-            onSearch(event.currentTarget.value);
-          }}
         />
-      </div>
-      <div className="workspace-collection-filters">
-        {(
-          [
-            [allStatusFilter, t("secondary:contacts.statusAll")],
-            ...Object.entries(statusLabels),
-          ] as const
-        ).map(([value, label]) => {
-          const isSelected = status === value;
-          return (
-            <Button
-              key={value}
-              variant={isSelected ? "primary" : "secondary"}
-              onClick={() => {
-                setStatus(value);
-              }}
-            >
-              {label}
-            </Button>
-          );
-        })}
-      </div>
-    </>
+      }
+    />
   );
 }
 
@@ -221,24 +328,8 @@ interface ContactFeedbackProps {
 function ContactFeedback(props: ContactFeedbackProps) {
   const { collection } = props;
   const { t } = useNexSignVaultTranslation();
-  const shouldShowLoading = collection.isPending && !collection.hasData;
   const shouldShowError = collection.hasError;
-  const shouldShowEmptyState =
-    !shouldShowLoading && !shouldShowError && collection.items.length === 0;
-  return (
-    <>
-      {shouldShowLoading ? (
-        <WorkspaceCollectionSkeleton label={t("secondary:contacts.loading")} />
-      ) : null}
-      {shouldShowError ? (
-        <div role="alert">{t("secondary:contacts.error")}</div>
-      ) : null}
-      {shouldShowEmptyState ? (
-        <EmptyState
-          title={t("secondary:contacts.empty")}
-          detail={t("secondary:contacts.emptyDetail")}
-        />
-      ) : null}
-    </>
-  );
+  return shouldShowError ? (
+    <div role="alert">{t("secondary:contacts.error")}</div>
+  ) : null;
 }

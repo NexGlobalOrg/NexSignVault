@@ -7,6 +7,7 @@ import enNavigation from "@/locales/en/navigation.json";
 import enNotifications from "@/locales/en/notifications.json";
 import enSearch from "@/locales/en/search.json";
 import enSecondary from "@/locales/en/secondary.json";
+import enSettings from "@/locales/en/settings.json";
 import ptBrActivity from "@/locales/pt-BR/activity.json";
 import ptBrCommon from "@/locales/pt-BR/common.json";
 import ptBrDashboard from "@/locales/pt-BR/dashboard.json";
@@ -16,6 +17,7 @@ import ptBrNavigation from "@/locales/pt-BR/navigation.json";
 import ptBrNotifications from "@/locales/pt-BR/notifications.json";
 import ptBrSearch from "@/locales/pt-BR/search.json";
 import ptBrSecondary from "@/locales/pt-BR/secondary.json";
+import ptBrSettings from "@/locales/pt-BR/settings.json";
 
 /**
  * English translation resources grouped by namespace.
@@ -34,6 +36,7 @@ const englishResources = {
   notifications: enNotifications,
   search: enSearch,
   secondary: enSecondary,
+  settings: enSettings,
 } as const;
 
 /**
@@ -53,6 +56,7 @@ const brazilianPortugueseResources = {
   notifications: ptBrNotifications,
   search: ptBrSearch,
   secondary: ptBrSecondary,
+  settings: ptBrSettings,
 } satisfies typeof englishResources;
 
 /**
