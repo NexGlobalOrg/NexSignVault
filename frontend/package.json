@@ -27,6 +27,7 @@
     "implementation:validate": "node scripts/implementation-governance.mjs validate",
     "implementation:commit": "node scripts/implementation-governance.mjs commit",
     "implementation:push-range": "node scripts/implementation-governance.mjs push-range",
+    "implementation:pr": "node scripts/implementation-governance.mjs pr",
     "lint:architecture": "NEXSIGNVAULT_DEPCRUISE_TSCONFIG=tsconfig.app.json depcruise -c .dependency-cruiser.mjs src && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/contracts/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/contracts && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/validation/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/validation && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/mock-backend/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/mock-backend && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/eslint-plugin-nexsignvault/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/eslint-plugin-nexsignvault",
     "lint:duplicates": "jscpd --config .jscpd.json src packages",
     "lint:dead-code": "knip --no-suppressions --treat-config-hints-as-errors",
