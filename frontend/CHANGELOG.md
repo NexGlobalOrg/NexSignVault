@@ -7,6 +7,10 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- [IMP-0098 — Final engineering and release readiness audit](docs/implementation-plan/0098-final-engineering-and-release-readiness-audit.md): COMPLETED: audited governance, skills, workflows and remote results on main; `pnpm quality` passes with 650 web tests and 92.96% statement coverage, with the Nex UI dependency migration still blocked by the unpublished package.
+
+### Changed
+
 - [IMP-0095 — GitHub Actions modernization](docs/implementation-plan/0095-github-actions-modernization.md): In progress: upgrade workflow actions to Node 24-ready majors pinned to commit SHAs with version comments, add timeouts, concurrency, and job-level permissions, and assert the workflow policy in the quality-integrity suite.
 
 ### Changed
