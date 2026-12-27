@@ -403,6 +403,7 @@ const requiredRepositoryIgnorePatterns = [
   "*.key",
   "*.pem",
   ".DS_Store",
+  "/.flowgraph/state/",
   "**/graphify-out/cache/",
   "**/graphify-out/.graphify_build_state.json",
   "**/graphify-out/.graphify_partition_cache.json",
@@ -455,6 +456,14 @@ const forbiddenTrackedArtifactPatterns = [
   /^\.playwright-[^/]*\.(?:png|jpe?g|webp)$/u,
 ];
 /**
+ * Repository-root directory that holds project-local FlowGraph workflow definitions.
+ *
+ * @remarks
+ * Runtime state under `.flowgraph/state/` stays ignored and is never committed.
+ *
+ */
+const flowgraphDirectoryName = ".flowgraph";
+/**
  * Allowed root entries and their required filesystem kinds.
  *
  * @remarks
@@ -462,6 +471,7 @@ const forbiddenTrackedArtifactPatterns = [
  *
  */
 const allowedRootEntryKinds = new Map([
+  [flowgraphDirectoryName, directoryEntryKind],
   [".github", directoryEntryKind],
   [".husky", directoryEntryKind],
   [gitIgnoreFileName, regularFileEntryKind],
@@ -3921,6 +3931,7 @@ function inspectWorkspaceBoundary(
  */
 function inspectFrontendGlobalTooling(rootDirectory) {
   const repositoryToolingDirectories = new Set([
+    flowgraphDirectoryName,
     ".husky",
     ".serena",
     ".vscode",

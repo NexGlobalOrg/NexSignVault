@@ -118,6 +118,22 @@ const rootAllowlistDiagnosticFragment = "explicit repository-wide allowlist";
 const unregisteredRootPolicyEntryName = ".unregistered-policy";
 
 /**
+ * FlowGraph workflow directory name reused by repository-root ownership tests.
+ *
+ * @remarks
+ * Repository-wide tooling belongs at the monorepo root and not under `frontend/`.
+ *
+ */
+const flowgraphDirectoryName = ".flowgraph";
+/**
+ * Required root ignore pattern for local FlowGraph runtime state.
+ *
+ * @remarks
+ * Runtime state must stay ignored and must not be committed to the repository.
+ *
+ */
+const flowgraphStateIgnorePattern = "/.flowgraph/state/";
+/**
  * Runs a callback with an isolated filesystem representation of the repository
  * root and frontend workspace.
  *
@@ -1047,10 +1063,27 @@ describe("quality integrity checks", () => {
     expect(findings).toEqual([]);
   });
 
+  it("allows the FlowGraph workflow directory at the repository root", () => {
+    const findings = withRepositoryRoot((rootDirectory) => {
+      mkdirSync(flowgraphDirectoryName);
+      return inspectWorkspaceBoundary(
+        frontendWorkspaceFiles,
+        listRootDirectoryEntries(rootDirectory),
+        rootDirectory,
+      );
+    });
+
+    expect(findings).toEqual([]);
+  });
+
   it.each([
     {
       toolingDirectory: ".husky",
       createDirectory: () => mkdirSync("frontend/.husky"),
+    },
+    {
+      toolingDirectory: flowgraphDirectoryName,
+      createDirectory: () => mkdirSync(`frontend/${flowgraphDirectoryName}`),
     },
     {
       toolingDirectory: ".serena",
@@ -1485,6 +1518,7 @@ describe("repository hygiene policy", () => {
     "*.key",
     "*.pem",
     ".DS_Store",
+    flowgraphStateIgnorePattern,
     "**/graphify-out/cache/",
     "**/graphify-out/.graphify_build_state.json",
     "**/graphify-out/.graphify_partition_cache.json",
@@ -1505,6 +1539,17 @@ describe("repository hygiene policy", () => {
         ],
       }),
     ).toEqual([]);
+  });
+
+  it("requires the FlowGraph runtime state exclusion", () => {
+    const findings = inspectRepositoryHygiene({
+      gitIgnore: validIgnore.replace(`${flowgraphStateIgnorePattern}\n`, ""),
+      trackedPaths: [],
+    });
+
+    expect(findings.map((finding) => finding.message)).toContain(
+      `Root .gitignore must retain required hygiene pattern: ${flowgraphStateIgnorePattern}`,
+    );
   });
 
   it("reports missing required and broad forbidden ignore rules", () => {

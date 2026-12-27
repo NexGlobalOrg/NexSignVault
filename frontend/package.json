@@ -12,7 +12,7 @@
     "#startup/*": "./src/*"
   },
   "scripts": {
-    "lint": "pnpm lint:governance && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0 && pnpm lint:styles && pnpm agents:check && pnpm design:check && pnpm lint:architecture && pnpm lint:duplicates && pnpm lint:dead-code",
+    "lint": "pnpm lint:governance && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0 && pnpm lint:styles && node scripts/governance/validate-workflow-definitions.mjs && pnpm agents:check && pnpm design:check && pnpm lint:architecture && pnpm lint:duplicates && pnpm lint:dead-code",
     "lint:fix": "pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --fix --max-warnings=0",
     "docs:check": "pnpm lint",
     "design:check": "node scripts/documentation/validate-design-governance.mjs",
@@ -49,7 +49,7 @@
     "pretest": "pnpm build:workspace-deps",
     "lint:eslint:incremental": "eslint . --max-warnings=0 --cache --cache-strategy content --cache-location \"$(node scripts/shared/validation-cache.mjs eslint)\"",
     "lint:styles:incremental": "stylelint \"**/src/**/*.css\" --cache --cache-strategy content --cache-location \"$(node scripts/shared/validation-cache.mjs stylelint)\"",
-    "lint:incremental": "pnpm lint:governance && pnpm quality:no-suppressions && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && pnpm lint:eslint:incremental && pnpm lint:styles:incremental",
+    "lint:incremental": "pnpm lint:governance && pnpm quality:no-suppressions && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && pnpm lint:eslint:incremental && pnpm lint:styles:incremental && node scripts/governance/validate-workflow-definitions.mjs",
     "format:check:incremental": "prettier --check . ../README.md ../AGENTS.md ../agents.config.json ../contracts ../.github ../.husky ../.serena ../.vscode --cache --cache-strategy content --cache-location \"$(node scripts/shared/validation-cache.mjs prettier)\"",
     "test:incremental": "pnpm build:workspace-deps && pnpm --filter @nexsignvault/contracts exec vitest run --changed --passWithNoTests && pnpm --filter @nexsignvault/validation exec vitest run --changed --passWithNoTests && pnpm --filter @nexsignvault/mock-backend exec vitest run --changed --passWithNoTests && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault exec vitest run --changed --passWithNoTests && vitest run --changed --passWithNoTests --fsModuleCachePath \"$(node scripts/shared/validation-cache.mjs vitest)\"",
     "validate:incremental": "pnpm lint:incremental && pnpm typecheck && pnpm format:check:incremental && pnpm test:incremental",
@@ -73,6 +73,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@alvarolorentedev/opencode-flowgraph": "2.0.1",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@nexsignvault/eslint-config": "workspace:*",

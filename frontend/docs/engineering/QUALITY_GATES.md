@@ -11,7 +11,7 @@ the root `Makefile` provides repository-level delegates and
 
 ## Canonical commands
 
-- `pnpm lint` — governance, custom plugin build, workspace dependency build, full zero-warning ESLint, and Stylelint.
+- `pnpm lint` — governance, custom plugin build, workspace dependency build, full zero-warning ESLint, Stylelint, and FlowGraph workflow validation.
 - `pnpm lint:affected` — graph-backed affected lint via `scripts/shared/affected-module-validation.mjs lint`.
 - `pnpm test` — workspace and web unit tests.
 - `pnpm test:affected` — affected unit tests via `scripts/shared/affected-module-validation.mjs test`.
@@ -156,9 +156,9 @@ runtime — all actions must be Node 24-compatible.
 
 `pnpm lint` is the single static entry point: implementation governance and
 quality integrity, the custom ESLint plugin build, workspace package builds,
-zero-warning ESLint, Stylelint, agents and skills checks, design governance,
-dependency-cruiser architecture, duplicate-code detection, and Knip dead-code
-analysis. `docs:check` delegates to `pnpm lint`. `pnpm quality` stays
+zero-warning ESLint, Stylelint, FlowGraph workflow definition validation,
+agents and skills checks, design governance, dependency-cruiser architecture,
+duplicate-code detection, and Knip dead-code analysis. `docs:check` delegates to `pnpm lint`. `pnpm quality` stays
 authoritative and no longer repeats those commands: it runs
 `quality:no-suppressions`, `lint`, formatting, typecheck, coverage, the
 production build, and mock-isolation verification.
@@ -167,3 +167,17 @@ production build, and mock-isolation verification.
 commands; configuration, shared tooling, governance, and unmapped changes
 still fall back to comprehensive validation. Use `pnpm lint` for all static
 checks and `pnpm quality` before final closure.
+
+## FlowGraph workflow validation
+
+`pnpm lint` runs `node scripts/governance/validate-workflow-definitions.mjs`
+from the frontend workspace. The script executes the official standalone
+FlowGraph CLI from the pinned `@alvarolorentedev/opencode-flowgraph` development
+dependency against the monorepo-root `.flowgraph/` directory and fails when the
+validator reports an invalid workflow (YAML syntax, schema keys, unresolved
+route targets, missing or recursive workflow references).
+
+The standalone validator needs no OpenCode service, credentials, or global
+configuration, so local runs and CI match. It checks structure only; agent
+compatibility requires the OpenCode adapter and is verified locally through
+FlowGraph's plugin validation. See [workflow automation](./WORKFLOW_AUTOMATION.md).
