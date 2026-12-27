@@ -4,10 +4,10 @@ title: "Scripts organization and naming"
 repository: nexsignvault/frontend
 area: "quality-tooling"
 type: "tooling"
-status: IN_PROGRESS
+status: COMPLETED
 created: 2026-12-27
 updated: 2026-12-27
-completed: null
+completed: 2026-12-27
 related_implementations: ["IMP-0097"]
 related_issues: []
 related_pull_requests: []
@@ -55,7 +55,7 @@ expectations beyond paths.
 Only `AGENTS.md` and subdirectories live in `scripts/`; names use lowercase
 kebab-case with action prefixes; unit tests stay beside their implementation;
 the repository root resolves three levels above the script file; imports use
-`#scripts/<category>/<name>.mjs`.
+an alias such as `#scripts/governance/validate-skill-structure.mjs`.
 
 ## 8. Acceptance Criteria
 
@@ -186,16 +186,23 @@ Risk: missed reference — mitigated by the full pipeline and fixture tests.
 
 ## 34. Known Limitations
 
-Directory and file naming are not yet enforced automatically; the standard is
-documented in `frontend/scripts/AGENTS.md`.
+The validator enforces approved directories, kebab-case names, forbidden
+generic names, configuration references, and orphaned scripts; it does not
+enforce action prefixes because shared modules legitimately keep noun names.
 
 ## 35. Implementation Deviations
 
-Enforcement validation was deferred to a follow-up record.
+Enforcement was added by a follow-up commit recorded in this record rather than
+in a separate record.
 
 ## 36. Implementation Progress
 
 2026-12-27: Scripts moved and renamed, references migrated, validation run.
+
+2026-12-27: enforcement added as
+`scripts/governance/validate-script-organization.mjs` (path rules, configuration
+references, orphaned scripts) with eight unit tests and wired into `pnpm lint`
+before `pnpm agents:check`.
 
 ## 37. Related Resources
 

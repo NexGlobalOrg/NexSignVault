@@ -7,7 +7,7 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- [IMP-0099 — Scripts organization and naming](docs/implementation-plan/0099-scripts-organization-and-naming.md): In progress: reorganize the flat `frontend/scripts` directory into responsibility subdirectories with action-oriented kebab-case names and migrate every reference without changing behaviour.
+- [IMP-0099 — Scripts organization and naming](docs/implementation-plan/0099-scripts-organization-and-naming.md): COMPLETED: the flat `frontend/scripts` directory now uses responsibility subdirectories with action-oriented kebab-case names, every reference is migrated, and a tested validator enforces the structure, naming, references, and orphaned scripts inside `pnpm lint`.
 
 ### Changed
 

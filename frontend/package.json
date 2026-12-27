@@ -12,7 +12,7 @@
     "#startup/*": "./src/*"
   },
   "scripts": {
-    "lint": "pnpm lint:governance && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0 && pnpm lint:styles && pnpm agents:check && pnpm design:check && pnpm lint:architecture && pnpm lint:duplicates && pnpm lint:dead-code",
+    "lint": "pnpm lint:governance && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0 && pnpm lint:styles && node scripts/governance/validate-script-organization.mjs && pnpm agents:check && pnpm design:check && pnpm lint:architecture && pnpm lint:duplicates && pnpm lint:dead-code",
     "lint:fix": "pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --fix --max-warnings=0",
     "docs:check": "pnpm lint",
     "design:check": "node scripts/documentation/validate-design-governance.mjs",
