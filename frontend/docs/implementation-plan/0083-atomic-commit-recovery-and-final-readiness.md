@@ -851,21 +851,21 @@ frontend/packages/eslint-plugin-nexsignvault/tests/documentation-remarks.test.ts
 frontend/packages/eslint-plugin-nexsignvault/tests/no-inline-style-overrides.test.ts
 frontend/packages/eslint-plugin-nexsignvault/tests/no-simulated-async-delay.test.ts
 frontend/packages/eslint-plugin-nexsignvault/tests/no-unsupported-component-variants.test.ts
-frontend/scripts/check-component-padding.test.mjs
-frontend/scripts/check-design-governance.mjs
-frontend/scripts/check-design-governance.test.mjs
-frontend/scripts/check-documentation.mjs
-frontend/scripts/check-documentation.test.mjs
-frontend/scripts/check-eslint-plugin-integrity.test.mjs
-frontend/scripts/check-mock-isolation.mjs
-frontend/scripts/check-mock-isolation.test.mjs
-frontend/scripts/check-quality-integrity.mjs
-frontend/scripts/check-quality-integrity.test.mjs
-frontend/scripts/implementation-governance.mjs
-frontend/scripts/vite-spa-fallback.test.mjs
-frontend/scripts/vite-spa-fallback.ts
-frontend/scripts/vite-startup.test.mjs
-frontend/scripts/vite-startup.ts
+frontend/scripts/design/component-padding-contract.test.mjs
+frontend/scripts/documentation/validate-design-governance.mjs
+frontend/scripts/documentation/validate-design-governance.test.mjs
+frontend/scripts/documentation/validate-documentation.mjs
+frontend/scripts/documentation/validate-documentation.test.mjs
+frontend/scripts/governance/eslint-plugin-integrity.test.mjs
+frontend/scripts/build/verify-mock-isolation.mjs
+frontend/scripts/build/verify-mock-isolation.test.mjs
+frontend/scripts/governance/validate-quality-integrity.mjs
+frontend/scripts/governance/validate-quality-integrity.test.mjs
+frontend/scripts/governance/validate-implementation-records.mjs
+frontend/scripts/build/vite-spa-fallback.test.mjs
+frontend/scripts/build/vite-spa-fallback.ts
+frontend/scripts/build/vite-startup.test.mjs
+frontend/scripts/build/vite-startup.ts
 ```
 
 Staging and commit command (run from repository root):
@@ -889,21 +889,21 @@ git add -A -- \
     frontend/packages/eslint-plugin-nexsignvault/tests/no-inline-style-overrides.test.ts \
     frontend/packages/eslint-plugin-nexsignvault/tests/no-simulated-async-delay.test.ts \
     frontend/packages/eslint-plugin-nexsignvault/tests/no-unsupported-component-variants.test.ts \
-    frontend/scripts/check-component-padding.test.mjs \
-    frontend/scripts/check-design-governance.mjs \
-    frontend/scripts/check-design-governance.test.mjs \
-    frontend/scripts/check-documentation.mjs \
-    frontend/scripts/check-documentation.test.mjs \
-    frontend/scripts/check-eslint-plugin-integrity.test.mjs \
-    frontend/scripts/check-mock-isolation.mjs \
-    frontend/scripts/check-mock-isolation.test.mjs \
-    frontend/scripts/check-quality-integrity.mjs \
-    frontend/scripts/check-quality-integrity.test.mjs \
-    frontend/scripts/implementation-governance.mjs \
-    frontend/scripts/vite-spa-fallback.test.mjs \
-    frontend/scripts/vite-spa-fallback.ts \
-    frontend/scripts/vite-startup.test.mjs \
-    frontend/scripts/vite-startup.ts
+    frontend/scripts/design/component-padding-contract.test.mjs \
+    frontend/scripts/documentation/validate-design-governance.mjs \
+    frontend/scripts/documentation/validate-design-governance.test.mjs \
+    frontend/scripts/documentation/validate-documentation.mjs \
+    frontend/scripts/documentation/validate-documentation.test.mjs \
+    frontend/scripts/governance/eslint-plugin-integrity.test.mjs \
+    frontend/scripts/build/verify-mock-isolation.mjs \
+    frontend/scripts/build/verify-mock-isolation.test.mjs \
+    frontend/scripts/governance/validate-quality-integrity.mjs \
+    frontend/scripts/governance/validate-quality-integrity.test.mjs \
+    frontend/scripts/governance/validate-implementation-records.mjs \
+    frontend/scripts/build/vite-spa-fallback.test.mjs \
+    frontend/scripts/build/vite-spa-fallback.ts \
+    frontend/scripts/build/vite-startup.test.mjs \
+    frontend/scripts/build/vite-startup.ts
 # Stage only the CHANGELOG hunks for: IMP-0067
 git add -p -- frontend/CHANGELOG.md
 pnpm implementation:validate -- --staged
@@ -2133,11 +2133,11 @@ git commit \
 ```text
 .husky/pre-commit
 frontend/.prettierignore
-frontend/scripts/affected-validation-cli.test.mjs
-frontend/scripts/affected-validation.mjs
-frontend/scripts/affected-validation.test.mjs
-frontend/scripts/validation-cache.mjs
-frontend/scripts/validation-cache.test.mjs
+frontend/scripts/shared/affected-module-validation-cli.test.mjs
+frontend/scripts/shared/affected-module-validation.mjs
+frontend/scripts/shared/affected-module-validation.test.mjs
+frontend/scripts/shared/validation-cache.mjs
+frontend/scripts/shared/validation-cache.test.mjs
 frontend/vitest.config.ts
 frontend/vitest.base.config.ts
 frontend/packages/contracts/tsconfig.test.json
@@ -2157,11 +2157,11 @@ Staging and commit command (run from repository root):
 git add -A -- \
   .husky/pre-commit \
   frontend/.prettierignore \
-  frontend/scripts/affected-validation-cli.test.mjs \
-  frontend/scripts/affected-validation.mjs \
-  frontend/scripts/affected-validation.test.mjs \
-  frontend/scripts/validation-cache.mjs \
-  frontend/scripts/validation-cache.test.mjs \
+  frontend/scripts/shared/affected-module-validation-cli.test.mjs \
+  frontend/scripts/shared/affected-module-validation.mjs \
+  frontend/scripts/shared/affected-module-validation.test.mjs \
+  frontend/scripts/shared/validation-cache.mjs \
+  frontend/scripts/shared/validation-cache.test.mjs \
   frontend/vitest.config.ts \
   frontend/vitest.base.config.ts \
   frontend/packages/contracts/tsconfig.test.json \
@@ -2285,7 +2285,7 @@ git commit \
 - Exact files:
 
 ```text
-frontend/scripts/check-settings-composition.test.mjs
+frontend/scripts/design/settings-composition-contract.test.mjs
 frontend/src/modules/settings/presentation/SettingsAppearanceSection.test.tsx
 frontend/src/modules/settings/presentation/SettingsLanguageRegionSection.tsx
 frontend/src/modules/settings/presentation/SettingsPreferenceRow.tsx
@@ -2298,7 +2298,7 @@ Staging and commit command (run from repository root):
 
 ```sh
 git add -A -- \
-  frontend/scripts/check-settings-composition.test.mjs \
+  frontend/scripts/design/settings-composition-contract.test.mjs \
   frontend/src/modules/settings/presentation/SettingsAppearanceSection.test.tsx \
   frontend/src/modules/settings/presentation/SettingsLanguageRegionSection.tsx \
   frontend/src/modules/settings/presentation/SettingsPreferenceRow.tsx \

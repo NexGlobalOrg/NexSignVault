@@ -12,12 +12,12 @@ the root `Makefile` provides repository-level delegates and
 ## Canonical commands
 
 - `pnpm lint` — governance, custom plugin build, workspace dependency build, full zero-warning ESLint, and Stylelint.
-- `pnpm lint:affected` — graph-backed affected lint via `scripts/affected-validation.mjs lint`.
+- `pnpm lint:affected` — graph-backed affected lint via `scripts/shared/affected-module-validation.mjs lint`.
 - `pnpm test` — workspace and web unit tests.
-- `pnpm test:affected` — affected unit tests via `scripts/affected-validation.mjs test`.
+- `pnpm test:affected` — affected unit tests via `scripts/shared/affected-module-validation.mjs test`.
 - `pnpm typecheck` — workspace dependency build and recursive TypeScript checking.
 - `pnpm quality` — comprehensive frontend quality pipeline below; mandatory before closure, merge, or release.
-- `pnpm quality:affected` — affected lint, typecheck, tests, and architecture via `scripts/affected-validation.mjs quality`.
+- `pnpm quality:affected` — affected lint, typecheck, tests, and architecture via `scripts/shared/affected-module-validation.mjs quality`.
 
 `pnpm validate:affected` and the `*:incremental` scripts remain compatibility helpers and reuse the same validation cache and affected script. `pnpm quality` is the canonical frontend quality pipeline. It runs suppression
 scanner tests, zero-validation-suppression checks, source documentation,
@@ -147,7 +147,7 @@ Root workflows pin every third-party action to a 40-character commit SHA with a
 `permissions`, set `timeout-minutes` on every job, run on `ubuntu-latest`, and
 cancel superseded runs through `concurrency`. `actions/checkout` v7,
 `actions/setup-node` v7, `pnpm/action-setup` v6, and `github/codeql-action` v4
-run on the current Node runtime. `scripts/check-quality-integrity.test.mjs`
+run on the current Node runtime. `scripts/governance/validate-quality-integrity.test.mjs`
 asserts this policy during `pnpm quality`; actionlint is the recommended local
 linter for workflow syntax. Also test whether GitHub matches with fake Node.js
 runtime — all actions must be Node 24-compatible.

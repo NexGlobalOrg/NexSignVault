@@ -76,7 +76,7 @@ contract ensures README changes accompany functionality or visual changes.
   `frontend/docs/engineering/SCREENSHOT_GENERATION.md`.
 - Add concise professional writing and documentation-update rules and link
   them from AGENTS and existing documentation-related skills.
-- Add a dependency-free `frontend/scripts/check-documentation.mjs` validator
+- Add a dependency-free `frontend/scripts/documentation/validate-documentation.mjs` validator
   and focused tests covering README rules, local Markdown references/anchors,
   screenshot files/guide/orphans, documented commands, environment variables,
   and package/asset references.
@@ -126,7 +126,7 @@ contract ensures README changes accompany functionality or visual changes.
    checks.
 4. `frontend/docs/engineering/SCREENSHOT_GENERATION.md` documents current
    assets, capture steps, optimization, validation, cleanup, and review.
-5. `frontend/scripts/check-documentation.mjs` and focused tests validate all
+5. `frontend/scripts/documentation/validate-documentation.mjs` and focused tests validate all
    in-repository Markdown references/anchors, README rules, screenshot
    integrity, documented commands, environment variables, and package/asset
    references; the validator runs from `pnpm docs:check` and root repository
@@ -169,7 +169,7 @@ contract ensures README changes accompany functionality or visual changes.
   legacy screenshot files are removed.
 - Broken documentation links in five files and one fragment are corrected.
 - New standard and screenshot guide documents; updated quality-gates doc.
-- New `frontend/scripts/check-documentation.mjs` and tests; scripts/package.json,
+- New `frontend/scripts/documentation/validate-documentation.mjs` and tests; scripts/package.json,
   Makefile, and root hook integration; AGENTS/skills references.
 - IMP-0046 finalized; IMP-0047 record and changelog added.
 - No runtime/code/package dependency changes.
@@ -226,7 +226,7 @@ new packages.
    and repository references.
 4. Update README hero/nav/badges/screenshots/links; fix the 73 internal broken
    links and one invalid fragment.
-5. Add `frontend/scripts/check-documentation.mjs` and tests; wire scripts,
+5. Add `frontend/scripts/documentation/validate-documentation.mjs` and tests; wire scripts,
    docs:check, Makefile, and root pre-commit.
 6. Update root/frontend AGENTS, docs/scripts AGENTS, and existing skills; keep
    line limits.
@@ -264,8 +264,8 @@ will be replaced with verified results after execution.
   `frontend/docs/architecture/COMPONENT_INVENTORY.md`,
   `frontend/docs/implementation-plan/0025` through `0029`,
   `frontend/docs/ux/GUIDELINES.md`: corrected local links/fragment.
-- `frontend/scripts/check-documentation.mjs` and
-  `frontend/scripts/check-documentation.test.mjs`: new validator/tests.
+- `frontend/scripts/documentation/validate-documentation.mjs` and
+  `frontend/scripts/documentation/validate-documentation.test.mjs`: new validator/tests.
 - `frontend/package.json`, `Makefile`, `.husky/pre-commit`: validation wiring.
 - `AGENTS.md`, `frontend/AGENTS.md`, `frontend/scripts/AGENTS.md`, existing
   skills: standard references and update obligations.
@@ -343,7 +343,7 @@ produce actionable findings.
 
 ## 28. Unit Testing Strategy
 
-Add `frontend/scripts/check-documentation.test.mjs` using Vitest (existing test
+Add `frontend/scripts/documentation/validate-documentation.test.mjs` using Vitest (existing test
 dependency) with temporary fixture maps/files and negative mutations for broken
 links/anchors/assets, disallowed HTML, duplicate branding, invalid nav/badges,
 invalid screenshot name/dimension/pair/orphan/guide entry, stale pnpm/make/env
@@ -439,7 +439,7 @@ During implementation, verify:
 
 Commands:
 `cd frontend && pnpm docs:validate`,
-`pnpm exec vitest run scripts/check-documentation.test.mjs`,
+`pnpm exec vitest run scripts/documentation/validate-documentation.test.mjs`,
 `pnpm test:quality-integrity`, `pnpm implementation:validate`,
 `pnpm exec prettier --check` on touched files, `pnpm docs:check`,
 `make repository-check`, and attempt `make quality`. Record exact results and

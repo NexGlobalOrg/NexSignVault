@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 import ts from "typescript";
 
-import { resolveValidationCachePath } from "#scripts/validation-cache.mjs";
+import { resolveValidationCachePath } from "#scripts/shared/validation-cache.mjs";
 
 /**
  * Root workspace package name for the frontend application.
@@ -829,7 +829,7 @@ function runCli() {
   const isMissingMode = mode === null;
   if (isMissingMode || isMissing) {
     console.error(
-      "Usage: node scripts/affected-validation.mjs [lint|test|quality] [--base <ref>]",
+      "Usage: node scripts/shared/affected-module-validation.mjs [lint|test|quality] [--base <ref>]",
     );
     process.exitCode = 1;
     return;

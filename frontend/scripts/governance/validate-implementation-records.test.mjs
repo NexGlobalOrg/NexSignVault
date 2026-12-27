@@ -20,7 +20,7 @@ import {
   validateCommitRange,
   validateImplementationDocuments,
   validatePushUpdates,
-} from "#scripts/implementation-governance.mjs";
+} from "#scripts/governance/validate-implementation-records.mjs";
 
 vi.mock("node:child_process", () => ({
   execFileSync: vi.fn(),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isPageRequest } from "#scripts/vite-spa-fallback.ts";
+import { isPageRequest } from "#scripts/build/vite-spa-fallback.ts";
 
 /**
  * Route used to verify method and content negotiation.

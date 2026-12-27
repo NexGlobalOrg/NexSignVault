@@ -16,7 +16,7 @@ import { parse as parseYaml } from "yaml";
  */
 const repositoryRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  "../..",
+  "../../..",
 );
 /**
  * Maximum permitted physical line count for a skill instruction file.

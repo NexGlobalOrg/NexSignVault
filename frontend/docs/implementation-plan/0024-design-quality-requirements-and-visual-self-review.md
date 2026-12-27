@@ -120,7 +120,7 @@ Inspected `docs/ux/README.md`, `docs/ux/GUIDELINES.md`,
 `docs/ux/PAGE_ARCHETYPES.md`, `docs/ux/ANTI_PATTERNS.md`,
 `.github/skills/visual-quality/SKILL.md`, `frontend/AGENTS.md`,
 `docs/engineering/QUALITY_GATES.md`, `docs/engineering/ASYNC_FEEDBACK.md`,
-`scripts/check-agents.mjs`, `scripts/check-skills.mjs`, and
+`scripts/governance/validate-agent-instructions.mjs`, `scripts/governance/validate-skill-structure.mjs`, and
 `packages/eslint-plugin-nexsignvault`. The UX authority exists and is linked,
 but the twelve requirements are dispersed, the anti-pattern catalog lacks
 acceptable/unacceptable composition pairs, the skill does not require a
@@ -132,7 +132,7 @@ sub-token typography values; fixing them is page redesign and out of scope.
 
 Affected: `frontend/docs/ux/*`, `.github/skills/visual-quality/SKILL.md`,
 `frontend/AGENTS.md`, `frontend/CHANGELOG.md`, `frontend/package.json`, a new
-`scripts/check-design-governance.mjs` plus its unit tests, and
+`scripts/documentation/validate-design-governance.mjs` plus its unit tests, and
 `docs/engineering/QUALITY_GATES.md`. No application source, contracts, mock
 backends, or Nex UI public APIs change.
 
@@ -190,8 +190,8 @@ Replace this section with verified outcomes as work proceeds.
 - `docs/ux/README.md` — authority index and completion gate update.
 - `.github/skills/visual-quality/SKILL.md` — pattern inspection and self-review.
 - `frontend/AGENTS.md` — design gate update within the 200-line limit.
-- `scripts/check-design-governance.mjs` — design-governance validator.
-- `scripts/check-design-governance.test.mjs` — positive and negative tests.
+- `scripts/documentation/validate-design-governance.mjs` — design-governance validator.
+- `scripts/documentation/validate-design-governance.test.mjs` — positive and negative tests.
 - `package.json` — `design:check` script and `docs:check` wiring.
 - `docs/engineering/QUALITY_GATES.md` — command documentation.
 

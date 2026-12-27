@@ -17,8 +17,8 @@ import {
   getRequestedMode,
   readWorkspaceGraph,
   resolveBaseline,
-} from "#scripts/affected-validation.mjs";
-import { ensureDirectoryExists } from "#scripts/validation-cache.mjs";
+} from "#scripts/shared/affected-module-validation.mjs";
+import { ensureDirectoryExists } from "#scripts/shared/validation-cache.mjs";
 
 /**
  * Temporary git repositories created by affected-validation tests.

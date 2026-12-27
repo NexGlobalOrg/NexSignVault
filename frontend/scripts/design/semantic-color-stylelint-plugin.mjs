@@ -4,7 +4,7 @@ import stylelint from "stylelint";
 import {
   findHardcodedCssColors,
   findUndefinedNexColorTokens,
-} from "#scripts/check-css-semantic-colors.mjs";
+} from "#scripts/design/validate-css-semantic-colors.mjs";
 
 /**
  * Stylelint rule name used by the semantic color-token check.

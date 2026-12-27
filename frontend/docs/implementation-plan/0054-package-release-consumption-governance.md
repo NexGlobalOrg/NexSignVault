@@ -37,7 +37,7 @@ still permits packing a newly versioned vendor artifact in coordinated work,
 which conflicts with the permanent rule that vendored tarballs must not be
 reintroduced once published package consumption is available.
 
-`frontend/scripts/check-quality-integrity.mjs` enforces quality integrity,
+`frontend/scripts/governance/validate-quality-integrity.mjs` enforces quality integrity,
 root ownership, workflow and source suppression policy, and testing strategy,
 but does not validate Nex UI dependency pinning/vendor additions or scan project
 files for committed credentials. Existing `check-skills.mjs` and
@@ -125,12 +125,12 @@ published releases and implementation traceability.
   skills; no consumption skill exists.
 - `frontend/.github/skills/README.md` and `SKILL_ACTIVATION.md` list nine skills;
   new skill must be added to both.
-- `frontend/scripts/check-quality-integrity.mjs` has exported testable
+- `frontend/scripts/governance/validate-quality-integrity.mjs` has exported testable
   inspection helpers and tests in `check-quality-integrity.test.mjs`; it does
   not scan credentials or enforce Nex UI dependency/vendor rules.
-- `frontend/scripts/check-skills.mjs` enforces skill naming, frontmatter,
+- `frontend/scripts/governance/validate-skill-structure.mjs` enforces skill naming, frontmatter,
   required sections, line limit, and exact catalog/matrix parity.
-- `frontend/scripts/check-documentation.mjs` checks README vendor artifact
+- `frontend/scripts/documentation/validate-documentation.mjs` checks README vendor artifact
   references; docs updates must stay accurate.
 
 ## 10. Impact Analysis
@@ -215,8 +215,8 @@ recorded after execution.
 - `frontend/.github/skills/package-release-consumption/SKILL.md` (new)
 - `frontend/.github/skills/README.md`, `SKILL_ACTIVATION.md`
 - `AGENTS.md`, `frontend/AGENTS.md` (and relevant docs if links needed)
-- `frontend/scripts/check-quality-integrity.mjs`,
-  `frontend/scripts/check-quality-integrity.test.mjs`
+- `frontend/scripts/governance/validate-quality-integrity.mjs`,
+  `frontend/scripts/governance/validate-quality-integrity.test.mjs`
 - this record and `frontend/CHANGELOG.md`
 
 ## 18. Public API and Contract Changes

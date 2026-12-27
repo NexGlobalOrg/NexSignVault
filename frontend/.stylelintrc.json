@@ -1,6 +1,6 @@
 {
   "extends": ["stylelint-config-standard"],
-  "plugins": ["./scripts/semantic-color-stylelint-plugin.mjs"],
+  "plugins": ["./scripts/design/semantic-color-stylelint-plugin.mjs"],
   "rules": {
     "nexsignvault/semantic-color-contract": true,
     "declaration-property-value-disallowed-list": {

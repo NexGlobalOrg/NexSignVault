@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { expect, it } from "vitest";
 
-import { prebootstrapConfiguration } from "#scripts/vite-startup.ts";
+import { prebootstrapConfiguration } from "#scripts/build/vite-startup.ts";
 import en from "#startup/locales/en/common.json" with { type: "json" };
 import ptBr from "#startup/locales/pt-BR/common.json" with { type: "json" };
 

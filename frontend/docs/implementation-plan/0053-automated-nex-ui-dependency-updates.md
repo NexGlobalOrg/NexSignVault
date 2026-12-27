@@ -154,7 +154,7 @@ versions at runtime.
 - `.github/workflows/quality.yml` runs frozen install and `pnpm quality` on
   pull requests but has no GitHub Packages registry configuration or
   `packages: read` permission/auth.
-- `frontend/scripts/implementation-governance.mjs` requires Commitlint and
+- `frontend/scripts/governance/validate-implementation-records.mjs` requires Commitlint and
   exactly one `Implementation: IMP-####` trailer with matching record/changelog
   for commits touching frontend paths; no automated dependency update policy
   exists.

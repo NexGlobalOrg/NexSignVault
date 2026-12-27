@@ -53,7 +53,7 @@ const cacheInputNames = {
   stylelintManifest: "node_modules/stylelint/package.json",
   prettierManifest: "node_modules/prettier/package.json",
   vitestConfig: "vitest.config.ts",
-  scriptPath: "scripts/validation-cache.mjs",
+  scriptPath: "scripts/shared/validation-cache.mjs",
   rootTsconfigPattern: "tsconfig*.json",
   packageTsconfigPattern: "packages/*/tsconfig*.json",
 };
@@ -95,8 +95,8 @@ const cacheDefinitions = {
     patterns: [
       cacheInputNames.scriptPath,
       ".stylelintrc.json",
-      "scripts/semantic-color-stylelint-plugin.mjs",
-      "scripts/check-css-semantic-colors.mjs",
+      "scripts/design/semantic-color-stylelint-plugin.mjs",
+      "scripts/design/validate-css-semantic-colors.mjs",
       cacheInputNames.packageManifest,
       cacheInputNames.lockfile,
       cacheInputNames.stylelintManifest,
@@ -130,8 +130,8 @@ const cacheDefinitions = {
       cacheInputNames.packageTsconfigPattern,
       cacheInputNames.packageManifest,
       cacheInputNames.lockfile,
-      "scripts/vite-spa-fallback.ts",
-      "scripts/vite-startup.ts",
+      "scripts/build/vite-spa-fallback.ts",
+      "scripts/build/vite-startup.ts",
       cacheInputNames.vitestManifest,
       cacheInputNames.viteManifest,
       "node_modules/@vitejs/plugin-react/package.json",
@@ -260,7 +260,9 @@ export function resolveValidationCachePath(
 export function runCli() {
   const cacheName = process.argv[cacheNameArgumentIndex];
   if (cacheName === undefined || cacheName === "") {
-    console.error("Usage: node scripts/validation-cache.mjs <cache-name>");
+    console.error(
+      "Usage: node scripts/shared/validation-cache.mjs <cache-name>",
+    );
     process.exitCode = 1;
     return;
   }

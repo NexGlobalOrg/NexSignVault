@@ -147,14 +147,14 @@ leaving subjective aesthetic review to the documented visual self-review.
 - `packages/eslint-plugin-nexsignvault/src/index.ts` registers 11 rules;
   `packages/eslint-config/src/configurations/application.js` enables each as an
   error over `handwrittenFiles`.
-- `scripts/check-eslint-plugin-integrity.test.mjs` requires every rule to have
+- `scripts/governance/eslint-plugin-integrity.test.mjs` requires every rule to have
   source, a RuleTester suite, README reference and CUSTOM_ESLINT_RULES
   reference, and error activation on `src/main.tsx`.
 - `packages/eslint-plugin-nexsignvault/tests/no-native-title-tooltips.test.ts`
   shows the established RuleTester and import-alias/namespace testing pattern;
   `no-direct-external-ui-imports.ts` holds the external package list.
 - `.stylelintrc.json` composes `stylelint-config-standard` with
-  `semantic-color-stylelint-plugin.mjs`; `scripts/check-css-semantic-colors.test.mjs`
+  `semantic-color-stylelint-plugin.mjs`; `scripts/design/validate-css-semantic-colors.test.mjs`
   tests its scanner functions.
 - `src/styles.css` has no inline styles in TSX, no `!important`, no local
   `--nex-*` declarations, and three raw offset values in
@@ -168,7 +168,7 @@ leaving subjective aesthetic review to the documented visual self-review.
 
 Affected: new rule modules and tests, plugin `index.ts`, ESLint application
 config, `no-direct-external-ui-imports.ts` and its tests, `.stylelintrc.json`,
-`scripts/semantic-color-stylelint-plugin.mjs` and its tests, `src/styles.css`
+`scripts/design/semantic-color-stylelint-plugin.mjs` and its tests, `src/styles.css`
 (three offset token replacements), documentation files, record/changelog. No
 runtime application behavior or public package API changes.
 
@@ -250,8 +250,8 @@ Planned; record verified outcomes after implementation.
   `packages/eslint-plugin-nexsignvault/README.md`
 - `packages/eslint-plugin-nexsignvault/tests/*.test.ts`
 - `packages/eslint-config/src/configurations/application.js`
-- `.stylelintrc.json`, `scripts/semantic-color-stylelint-plugin.mjs`,
-  `scripts/check-css-semantic-colors.test.mjs`
+- `.stylelintrc.json`, `scripts/design/semantic-color-stylelint-plugin.mjs`,
+  `scripts/design/validate-css-semantic-colors.test.mjs`
 - `src/styles.css`
 - `docs/ux/GUIDELINES.md`, `docs/engineering/CUSTOM_ESLINT_RULES.md`,
   `docs/engineering/QUALITY_GATES.md`, `docs/engineering/ESLINT_RULES.md`
@@ -317,7 +317,7 @@ alternatives; malformed/dynamic syntax is skipped rather than guessed.
 RuleTester valid/invalid/edge cases for both new ESLint rules; extend
 `no-direct-external-ui-imports.test.ts` with icon/styling packages; add pure
 scanner + Stylelint config integration tests in
-`scripts/check-css-semantic-colors.test.mjs` (or the existing semantic-color
+`scripts/design/validate-css-semantic-colors.test.mjs` (or the existing semantic-color
 suite) covering valid and invalid CSS; keep plugin integrity tests green.
 
 ## 29. Actual Unit Test Results
@@ -383,7 +383,7 @@ Pending implementation.
 
 Run focused plugin rule tests:
 `pnpm --filter @nexsignvault/eslint-plugin-nexsignvault test` and the plugin
-integrity test `pnpm exec vitest run scripts/check-eslint-plugin-integrity.test.mjs`.
+integrity test `pnpm exec vitest run scripts/governance/eslint-plugin-integrity.test.mjs`.
 Run Stylelint tests `pnpm test:semantic-colors`, then `pnpm lint:styles` and
 `pnpm lint` over the workspace. Confirm new rules report valid/invalid examples
 and existing application code passes. Run `pnpm design:check`,

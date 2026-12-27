@@ -181,7 +181,7 @@ coverage gates; do not add browser or integration test suites.
 
 ## 29. Actual Unit Test Results
 
-`pnpm exec vitest run scripts/implementation-governance.test.mjs` passed
+`pnpm exec vitest run scripts/governance/validate-implementation-records.test.mjs` passed
 49 tests, including staged and range Git working-directory assertions. The
 successful `make quality` run passed 319 application tests and the existing
 contracts, validation, mock backend, and lint-plugin coverage suites.

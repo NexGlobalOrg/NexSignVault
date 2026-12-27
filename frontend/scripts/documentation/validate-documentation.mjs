@@ -13,7 +13,7 @@ import ts from "typescript";
  */
 const defaultRootDirectory = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  "../..",
+  "../../..",
 );
 /**
  * Directory names excluded from repository Markdown traversal.

@@ -12,7 +12,7 @@ import {
   validateMarkdownReferences,
   validateReadmeContent,
   validateScreenshotManifest,
-} from "#scripts/check-documentation.mjs";
+} from "#scripts/documentation/validate-documentation.mjs";
 
 /**
  * Absolute repository root resolved from the test file location.
@@ -22,7 +22,10 @@ import {
  * live in temporary directories.
  *
  */
-const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const rootDirectory = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../..",
+);
 /**
  * Current root README source used as the valid baseline fixture.
  *

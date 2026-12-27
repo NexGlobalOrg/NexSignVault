@@ -18,7 +18,7 @@ import { parse as parseYaml, parseAllDocuments } from "yaml";
  */
 const repositoryRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  "../..",
+  "../../..",
 );
 /**
  * Filesystem kind used for root entries that must be regular files.
@@ -794,7 +794,8 @@ const suppressionScriptName = "quality:no-suppressions";
  * Requiring the direct Node invocation prevents a success-shaped placeholder.
  *
  */
-const suppressionCheckerCommand = "node scripts/check-quality-integrity.mjs";
+const suppressionCheckerCommand =
+  "node scripts/governance/validate-quality-integrity.mjs";
 /**
  * Exact ESLint command required from the root lint script.
  *

@@ -84,7 +84,7 @@ Pending implementation.
 
 ## 17. Affected Files and Modules
 
-src/modules/**/presentation/**, src/modules/**/hooks/**, src/app/**, src/shared/**, src/styles.css, docs/ux/ASYNC_FEEDBACK.md (or existing async docs), .github/skills/visual-quality, scripts/check-design-governance.mjs, tests, docs/implementation-plan/0073*, CHANGELOG.md.
+src/modules/**/presentation/**, src/modules/**/hooks/**, src/app/**, src/shared/**, src/styles.css, docs/ux/ASYNC_FEEDBACK.md (or existing async docs), .github/skills/visual-quality, scripts/documentation/validate-design-governance.mjs, tests, docs/implementation-plan/0073*, CHANGELOG.md.
 
 ## 18. Public API and Contract Changes
 

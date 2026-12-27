@@ -96,7 +96,7 @@ Active NexSignVault references requiring review after transfer:
 - `README.md`: Nex UI link points to
   `https://github.com/GabrielAlmeidaFlores/nex-ui`; repository relationship text
   also references `@gabrielalmeidaflores/nex-ui` package scope.
-- `frontend/scripts/check-documentation.mjs`: README badge owner allowlist is
+- `frontend/scripts/documentation/validate-documentation.mjs`: README badge owner allowlist is
   `https://github.com/GabrielAlmeidaFlores/nexsignvault/actions/workflows/`.
 - Root/frontend AGENTS and README references to package scope
   `@gabrielalmeidaflores/nex-ui` are package identity references, not
@@ -159,7 +159,7 @@ unavailable. This record and changelog entry are the only NexSignVault changes.
 ## 17. Affected Files and Modules
 
 Future affected: local Git remote; `README.md`; active frontend docs links;
-`frontend/scripts/check-documentation.mjs` and tests if owner URL allowlist
+`frontend/scripts/documentation/validate-documentation.mjs` and tests if owner URL allowlist
 exists; possibly other active docs. Historical records and personal attribution
 are excluded.
 

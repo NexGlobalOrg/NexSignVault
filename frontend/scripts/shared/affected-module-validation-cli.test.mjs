@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ensureDirectoryExists } from "#scripts/validation-cache.mjs";
+import { ensureDirectoryExists } from "#scripts/shared/validation-cache.mjs";
 
 /**
  * Absolute path of the affected-validation CLI script under test.
@@ -17,7 +17,7 @@ import { ensureDirectoryExists } from "#scripts/validation-cache.mjs";
  */
 const affectedValidationScriptPath = resolve(
   process.cwd(),
-  "scripts/affected-validation.mjs",
+  "scripts/shared/affected-module-validation.mjs",
 );
 /**
  * Repository-relative fixture paths shared by CLI tests.

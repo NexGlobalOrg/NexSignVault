@@ -76,7 +76,7 @@ message; repository squash settings remain pull request title and body.
 
 ## 9. Existing Implementation Analysis
 
-`frontend/scripts/implementation-governance.mjs` validated one trailer per
+`frontend/scripts/governance/validate-implementation-records.mjs` validated one trailer per
 commit, `validateCommitRange` passed only head records, and the root
 `.github/workflows/quality.yml` validated only commit ranges. No nested
 `frontend/.github/workflows` file exists, so the repository-level workflow is
@@ -131,8 +131,8 @@ section message as well as the whole commit.
 
 ## 17. Affected Files and Modules
 
-`frontend/scripts/implementation-governance.mjs`,
-`frontend/scripts/implementation-governance.test.mjs`,
+`frontend/scripts/governance/validate-implementation-records.mjs`,
+`frontend/scripts/governance/validate-implementation-records.test.mjs`,
 `frontend/package.json`, `.github/workflows/quality.yml`,
 `.github/PULL_REQUEST_TEMPLATE.md`,
 `frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md`,
@@ -194,7 +194,7 @@ path, changelog collection, and ordinary-commit behaviour.
 
 ## 29. Actual Unit Test Results
 
-`pnpm exec vitest run scripts/implementation-governance.test.mjs` → 1 file,
+`pnpm exec vitest run scripts/governance/validate-implementation-records.test.mjs` → 1 file,
 60 tests passed (49 existing plus 11 new squash, footer, and reference cases).
 
 ## 30. Quality Gate Results
@@ -244,12 +244,12 @@ now removes the generated footer before trailer parsing: either the
 `Co-authored-by` paragraph GitHub appends without a separator. Both merged
 squash commits (`8a255a2` and `ed92f0d`) validate in the ordinary range check
 without any historical exception. Positive and negative tests cover both
-layouts; `pnpm exec vitest run scripts/implementation-governance.test.mjs`
+layouts; `pnpm exec vitest run scripts/governance/validate-implementation-records.test.mjs`
 passes with 60 tests.
 
 ## 37. Related Resources
 
-`frontend/scripts/implementation-governance.mjs`, `.github/workflows/quality.yml`,
+`frontend/scripts/governance/validate-implementation-records.mjs`, `.github/workflows/quality.yml`,
 `nex-ui:IMP-0099`, IMP-0083.
 
 ## 38. Final Outcome
@@ -259,7 +259,7 @@ local commits across hooks, CI, and the monorepo root workflow.
 
 ## 39. Validation Plan
 
-Run `pnpm exec vitest run scripts/implementation-governance.test.mjs`,
+Run `pnpm exec vitest run scripts/governance/validate-implementation-records.test.mjs`,
 `pnpm implementation:validate`, `pnpm lint`, `pnpm typecheck`,
 `pnpm lint:architecture`, `pnpm test`, and `pnpm quality` in `frontend/`;
 confirm the root workflow validates pull request messages and that repository

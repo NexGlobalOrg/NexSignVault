@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   countPhysicalLines,
   validateGovernance,
-} from "#scripts/check-agents.mjs";
+} from "#scripts/governance/validate-agent-instructions.mjs";
 
 /**
  * Stable repository paths used by governance fixtures.
@@ -139,7 +139,7 @@ const basePaths = [
   paths.skill,
   paths.customAgent,
   paths.scriptAgent,
-  "frontend/scripts/check-agents.mjs",
+  "frontend/scripts/governance/validate-agent-instructions.mjs",
   paths.examplePackageManifest,
   paths.examplePackageAgent,
   paths.envelopeModuleAgent,

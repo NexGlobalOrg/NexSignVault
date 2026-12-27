@@ -17,7 +17,7 @@ import { parse as parseYaml } from "yaml";
  */
 const repositoryRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  "../..",
+  "../../..",
 );
 /**
  * Canonical instruction filename whose capitalization is enforced.

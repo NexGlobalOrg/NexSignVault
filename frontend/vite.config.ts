@@ -4,8 +4,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
-import { pageHistoryFallback } from "#scripts/vite-spa-fallback.ts";
-import { prebootstrapConfiguration } from "#scripts/vite-startup.ts";
+import { pageHistoryFallback } from "#scripts/build/vite-spa-fallback.ts";
+import { prebootstrapConfiguration } from "#scripts/build/vite-startup.ts";
 
 /**
  * Groups stable third-party dependencies into cacheable production chunks.

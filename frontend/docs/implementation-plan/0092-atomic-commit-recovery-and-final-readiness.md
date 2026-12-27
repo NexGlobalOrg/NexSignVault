@@ -95,7 +95,7 @@ See appended delta section in IMP-0083 for exact S22–S27 file lists, commands,
 
 ## 17. Affected Files and Modules
 
-`frontend/src/shared/timezone/time-zone.test.ts`, `local-date-time.test.ts`; `frontend/scripts/affected-validation.mjs`, `affected-validation.test.mjs`; `frontend/scripts/validation-cache.mjs`, `validation-cache.test.mjs`; `frontend/src/modules/settings/presentation/SettingsPage.test.tsx`; `frontend/docs/implementation-plan/0083-*.md` (delta), prior formatted docs; this record; `frontend/CHANGELOG.md`.
+`frontend/src/shared/timezone/time-zone.test.ts`, `local-date-time.test.ts`; `frontend/scripts/shared/affected-module-validation.mjs`, `affected-validation.test.mjs`; `frontend/scripts/shared/validation-cache.mjs`, `validation-cache.test.mjs`; `frontend/src/modules/settings/presentation/SettingsPage.test.tsx`; `frontend/docs/implementation-plan/0083-*.md` (delta), prior formatted docs; this record; `frontend/CHANGELOG.md`.
 
 ## 18. Public API and Contract Changes
 
@@ -175,7 +175,7 @@ Only validation/coverage blockers and recovery documentation changed; no feature
 
 ## 37. Related Resources
 
-IMP-0083 base recovery plan; Nex UI IMP-0096; IMP-0085/0086–0091; `frontend/scripts/affected-validation.mjs`, `validation-cache.mjs`, `src/shared/timezone/*`, `src/modules/settings/presentation/*`.
+IMP-0083 base recovery plan; Nex UI IMP-0096; IMP-0085/0086–0091; `frontend/scripts/shared/affected-module-validation.mjs`, `validation-cache.mjs`, `src/shared/timezone/*`, `src/modules/settings/presentation/*`.
 
 ## 38. Final Outcome
 

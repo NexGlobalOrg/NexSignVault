@@ -149,7 +149,7 @@ Implementation has not started. Actual changes/results recorded after execution.
 
 Root `.gitignore`, `README.md`/docs if needed, `AGENTS.md`,
 `frontend/AGENTS.md`, `frontend/docs/engineering/REPOSITORY_HYGIENE.md`,
-`frontend/scripts/check-quality-integrity.mjs`/tests, root temp screenshot,
+`frontend/scripts/governance/validate-quality-integrity.mjs`/tests, root temp screenshot,
 `frontend/graphify-out/cache`/state files, this record and frontend changelog.
 
 ## 18. Public API and Contract Changes
