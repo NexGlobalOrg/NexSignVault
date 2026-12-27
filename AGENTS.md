@@ -26,6 +26,10 @@ rules.
   build, quality, and contract commands. It delegates to `frontend/` and
   installs with the frozen lockfile; direct pnpm commands run from
   `frontend/`.
+- Pin every GitHub Actions workflow dependency to a 40-character commit SHA
+  with a `# vN` version comment, keep explicit top-level and job-level
+  `permissions`, `timeout-minutes`, `concurrency`, and `ubuntu-latest` jobs,
+  and verify workflow syntax with actionlint before merging.
 - Keep root entries to the documented governance/orchestration allowlist.
   `make quality` checks actual filesystem entries, including ignored and
   hidden files. Update the validator, its tests, and repository hygiene docs

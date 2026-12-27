@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 
 import { describe, expect, it } from "vitest";
+import { parse as parseWorkflowYaml } from "yaml";
 
 import {
   inspectComments,
@@ -1534,6 +1535,47 @@ describe("repository hygiene policy", () => {
     expect(findings).toHaveLength(4);
     for (const finding of findings) {
       expect(finding.message).toContain("Tracked generated artifact");
+    }
+  });
+});
+
+describe("workflow actions policy", () => {
+  /**
+   * Workflow sources owned by the repository root.
+   *
+   * @remarks
+   * The frontend workspace validates the canonical root workflows.
+   *
+   */
+  const workflowSources = [
+    readFileSync("../.github/workflows/codeql.yml", "utf8"),
+    readFileSync("../.github/workflows/quality.yml", "utf8"),
+  ];
+
+  it("pins every action to a commit SHA with a version comment", () => {
+    for (const source of workflowSources) {
+      const usesLines = source
+        .split("\n")
+        .filter((line) => line.includes("uses:"));
+      expect(usesLines.length).toBeGreaterThan(0);
+      for (const line of usesLines) {
+        expect(line).toMatch(/@[0-9a-f]{40} # v\d+$/u);
+      }
+    }
+  });
+
+  it("declares least-privilege permissions, timeouts, and concurrency", () => {
+    for (const source of workflowSources) {
+      const workflow = parseWorkflowYaml(source);
+      expect(workflow.permissions).toBeTypeOf("object");
+      expect(workflow.concurrency).toMatchObject({
+        "cancel-in-progress": true,
+      });
+      for (const job of Object.values(workflow.jobs)) {
+        expect(job.permissions).toBeTypeOf("object");
+        expect(job["timeout-minutes"]).toBeTypeOf("number");
+        expect(job["runs-on"]).toBe("ubuntu-latest");
+      }
     }
   });
 });

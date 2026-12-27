@@ -25,6 +25,9 @@ record, changelog entry, commit message, hook, or commit-range finding.
    checks. Fix every finding at its source.
 4. Record only verified decisions, evidence, affected paths, tests, and
    limitations. Never claim an unexecuted command passed.
+   Dependabot commits use the documented `build(deps): Bump <package>` shape
+   over frontend dependency metadata only; pull requests still need a record
+   change and the `Implementation:` trailer in the pull request body.
 5. Use a scoped English Conventional Commit with a meaningful body and
    `Implementation: IMP-####` references against updated staged records for
    every change, including documentation, dependency, and configuration work.

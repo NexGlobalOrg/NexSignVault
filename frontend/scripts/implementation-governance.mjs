@@ -843,6 +843,90 @@ function validateChangelogCoverage(records, counts, findings) {
 }
 
 /**
+ * Matches the automated dependency subject produced by Dependabot.
+ *
+ * @remarks
+ * The narrow automated dependency policy accepts only this subject shape and
+ * constrains its changed files, so ordinary commits keep strict Commitlint
+ * validation.
+ *
+ */
+export const automatedDependencySubjectPattern =
+  /^build\(deps(?:-dev)?\): (?:Bump|bump) \S/u;
+
+/**
+ * Frontend dependency metadata files an automated dependency commit may change.
+ *
+ * @remarks
+ * Root-only GitHub Actions updates change no frontend path and are validated
+ * through Commitlint alone.
+ *
+ */
+const automatedDependencyFiles = new Set([
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+]);
+
+/**
+ * Reports whether a commit message uses the automated dependency subject.
+ *
+ * @remarks
+ * Root-only GitHub Actions updates change no frontend path, so the range
+ * validator only applies the frontend trim to the implementation policy.
+ *
+ * @param message - Complete commit message text.
+ *
+ * @returns Whether the subject matches the documented dependency shape.
+ *
+ */
+export function isAutomatedDependencyMessage(message) {
+  const subject = (message.split(/\r?\n/u)[0] ?? "").trim();
+  return automatedDependencySubjectPattern.test(subject);
+}
+
+/**
+ * Validates the narrow automated dependency update commit policy.
+ *
+ * @remarks
+ * Dependabot commits keep Conventional type and scope but cannot carry
+ * implementation trailers, so the policy accepts only their exact subject
+ * shape over frontend dependency metadata; everything else remains a normal
+ * governed commit.
+ *
+ * @param options - Commit message and changed frontend paths.
+ *
+ * @param options.message - Complete commit message text.
+ *
+ * @param options.changedPaths - Frontend-relative paths changed by the commit.
+ *
+ * @returns Actionable findings for automated dependency commits.
+ *
+ */
+export function validateAutomatedDependencyCommit({ message, changedPaths }) {
+  const findings = [];
+  const subject = (message.split(/\r?\n/u)[0] ?? "").trim();
+  if (!automatedDependencySubjectPattern.test(subject)) {
+    findings.push(
+      "Automated dependency commit subject must use build(deps): Bump <package>.",
+    );
+  }
+  if (changedPaths.length === 0) {
+    findings.push(
+      "Automated dependency commit must change dependency metadata.",
+    );
+  }
+  for (const changedPath of changedPaths) {
+    if (!automatedDependencyFiles.has(changedPath)) {
+      findings.push(
+        `Automated dependency commit cannot change ${changedPath}.`,
+      );
+    }
+  }
+  return findings;
+}
+
+/**
  * Validates one commit's implementation references and staged record updates.
  *
  * @remarks
@@ -1451,38 +1535,65 @@ export async function validateCommitRange(base, head) {
     : new Set();
 
   for (const commit of commits) {
-    const message = execFileSync("git", ["show", "-s", "--format=%B", commit], {
-      cwd: policy.repositoryRoot,
-      encoding: "utf8",
-    });
+    findings.push(
+      ...validateRangeCommit(commit, { changedPaths, changelogIds, records }),
+    );
+  }
+  return findings;
+}
+
+/**
+ * Validates one commit inside a base-to-head range.
+ *
+ * @remarks
+ * Automated dependency commits follow the narrow dependency policy instead of
+ * the implementation trailer rules, while every other commit keeps the full
+ * Commitlint and traceability contract.
+ *
+ * @param commit - Commit identifier being validated.
+ *
+ * @param context - Range validation context for the commit.
+ *
+ * @param context.changedPaths - Frontend-relative changed paths by commit.
+ *
+ * @param context.changelogIds - Identifiers with Unreleased changelog entries.
+ *
+ * @param context.records - Valid implementation records in the head snapshot.
+ *
+ * @returns Findings for this commit, prefixed with its short identifier.
+ *
+ */
+function validateRangeCommit(commit, { changedPaths, changelogIds, records }) {
+  const message = execFileSync("git", ["show", "-s", "--format=%B", commit], {
+    cwd: policy.repositoryRoot,
+    encoding: "utf8",
+  });
+  execFileSync("pnpm", ["exec", "commitlint"], {
+    cwd: policy.workspaceRoot,
+    input: message,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  for (const section of parseSquashCommitSections(message) ?? []) {
     execFileSync("pnpm", ["exec", "commitlint"], {
       cwd: policy.workspaceRoot,
-      input: message,
+      input: [section.subject, "", ...section.lines].join("\n"),
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
     });
-    for (const section of parseSquashCommitSections(message) ?? []) {
-      execFileSync("pnpm", ["exec", "commitlint"], {
-        cwd: policy.workspaceRoot,
-        input: [section.subject, "", ...section.lines].join("\n"),
-        encoding: "utf8",
-        stdio: ["pipe", "pipe", "pipe"],
-      });
-    }
-    const changed = changedPaths.get(commit);
-    if (changed.size === 0) continue;
-
-    findings.push(
-      ...validateCommitTraceability({
+  }
+  const changed = changedPaths.get(commit);
+  if (changed.size === 0) return [];
+  const commitFindings = isAutomatedDependencyMessage(message)
+    ? validateAutomatedDependencyCommit({ changedPaths: [...changed], message })
+    : validateCommitTraceability({
         message,
         trailers: parseTrailers(message),
         stagedPaths: changed,
         records,
         changelogIds,
-      }).map((finding) => `${commit.slice(0, 12)}: ${finding}`),
-    );
-  }
-  return findings;
+      });
+  return commitFindings.map((finding) => `${commit.slice(0, 12)}: ${finding}`);
 }
 
 /**

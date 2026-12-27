@@ -97,6 +97,13 @@ by section:
 No blanket exception exists for historical commits, and historical messages
 are never rewritten.
 
+Automated dependency commits use `build(deps): Bump <package>` or
+`build(deps-dev): Bump <package>` over frontend dependency metadata only;
+`commitlint` ignores that exact subject shape and the automated dependency
+policy validates the changed paths, while the pull request still carries the
+Conventional subject, a body, and the `Implementation:` trailer with a record
+changed by the same pull request.
+
 Automated dependency updates, release operations, merges, and reverts require
 narrowly documented handling; none is a generic bypass. Historical commit
 messages are never rewritten.
