@@ -17,15 +17,15 @@ mandatory before declaring any UI implementation complete.
 ## Implementation workflow
 
 1. Read [NexSignVault UX governance](../../../frontend/docs/ux/README.md), its
-   [guidelines](../../../frontend/docs/ux/GUIDELINES.md) including the canonical
-   [design quality requirements](../../../frontend/docs/ux/GUIDELINES.md#design-quality-requirements),
-   [page archetypes](../../../frontend/docs/ux/PAGE_ARCHETYPES.md), and
-   [anti-pattern catalog](../../../frontend/docs/ux/ANTI_PATTERNS.md), plus the
+   [guidelines](../../../frontend/docs/ux/guidelines.md) including the canonical
+   [design quality requirements](../../../frontend/docs/ux/guidelines.md#design-quality-requirements),
+   [page archetypes](../../../frontend/docs/ux/page-archetypes.md), and
+   [anti-pattern catalog](../../../frontend/docs/ux/anti-patterns.md), plus the
    application, shared CSS, affected modules, Nex UI public APIs, motion
    integration, and applicable `AGENTS.md` files.
 2. Inspect existing design patterns before composing a screen: neighboring
    pages, shared page frame and CSS tokens, the chosen archetype, and the
-   [concrete composition examples](../../../frontend/docs/ux/ANTI_PATTERNS.md#concrete-composition-examples).
+   [concrete composition examples](../../../frontend/docs/ux/anti-patterns.md#concrete-composition-examples).
    Reuse what already establishes the product's density, hierarchy, and
    container conventions instead of inventing a new layout language.
 3. Choose the documented page archetype and interaction scope before styling:
@@ -46,7 +46,7 @@ mandatory before declaring any UI implementation complete.
    container width, minimum intrinsic sizing, fixed columns, overflow, text
    wrapping, breadcrumbs, toolbars, tables, cards, and action placement.
 6. Use semantic tokens for spacing, radius, typography, and color according to
-   the measurable visual standards in `docs/ux/GUIDELINES.md`: 4px spacing
+   the measurable visual standards in `docs/ux/guidelines.md`: 4px spacing
    scale, 6/8/12px role-based radii, product page titles capped at 24px,
    border-only neutral content surfaces, no static card shadows, and accent
    reserved for the primary task or a meaningful selected state. Reject
@@ -96,7 +96,7 @@ mandatory before declaring any UI implementation complete.
    splash for blocking application bootstrap and use component-level loading
    feedback for individual actions through public Nex UI props without
    fabricated progress or artificial delays. Follow the mandatory loading-state
-   standard in `docs/engineering/ASYNC_FEEDBACK.md`.
+   standard in `docs/engineering/async-feedback.md`.
 9. Before declaring any UI-related implementation complete, inspect the
    rendered interface and verify compliance with the approved Resend-inspired
    visual identity across typography, spacing, alignment, component

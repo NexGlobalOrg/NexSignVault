@@ -11,7 +11,7 @@ commit-body details, hooks, and validation rules are NexSignVault conventions.
 
 Every feature, fix, refactor, documentation, dependency, and configuration
 change follows the
-[mandatory implementation workflow](./IMPLEMENTATION_WORKFLOW.md). A numbered
+[mandatory implementation workflow](./implementation-workflow.md). A numbered
 record and linked changelog entry are created and validated before edits;
 implementation, tests, skills, lint, type checks, build/architecture checks,
 violation correction, evidence, and atomic commits are mandatory steps.
@@ -156,3 +156,37 @@ active record. A later record may proceed only when its frontmatter lists every
 earlier active blocker in `remediation_of` and provides a substantive
 `remediation_reason`; earlier-only targets prevent circular remediation chains.
 Only the current `IMP-###` records participate in governance validation.
+
+## Workflow automation ownership
+
+OpenCode FlowGraph orchestration is centralized at the NexGlobal workspace level.
+NexSignVault has no `.flowgraph/` directory and no product-local FlowGraph
+dependency; its canonical quality commands remain fully executable without
+OpenCode, FlowGraph, or sibling repositories.
+
+## Configuration ownership
+
+- **Global:** `~/.config/opencode/opencode.jsonc` owns user-global MCP servers,
+  global plugins, and global agents/skills in `~/.config/opencode/`.
+- **Workspace:** `nex-workspace/opencode.jsonc` owns the pinned
+  `@alvarolorentedev/opencode-flowgraph@2.0.1` plugin and the shared skill
+  sources for the three product repositories.
+- **Repository:** this repository's root `opencode.jsonc` retains only the
+  repository-specific `./.github/skills` discovery source. Shared orchestration
+  keys such as `plugins` and global MCP servers must not be duplicated here.
+  Project-specific MCP integrations may still be configured under `mcp.servers`
+  when they are not shared global servers.
+
+The FlowGraph workflows live in the workspace `.flowgraph/` runtime directory,
+with a byte-identical canonical copy in the organization staging at
+`organization/workflows/workspace/`. NexSignVault keeps no local workflow
+definitions.
+
+## Validation
+
+Workflow schema validation and runtime/canonical parity are performed at the
+organization/workspace level using the pinned native FlowGraph CLI. The frontend
+quality pipeline validates only repository-specific configuration ownership and
+does not import or resolve the FlowGraph plugin.
+
+See [repository hygiene](./repository-hygiene.md) and [quality gates](./quality-gates.md).

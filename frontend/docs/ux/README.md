@@ -7,13 +7,13 @@ owns generic controls, tokens, themes, and shared patterns.
 
 ## Authority
 
-1. [UX guidelines](./GUIDELINES.md) define decision criteria, action hierarchy,
+1. [UX guidelines](./guidelines.md) define decision criteria, action hierarchy,
    information disclosure, states, responsiveness, accessibility, the
-   canonical [design quality requirements](./GUIDELINES.md#design-quality-requirements),
+   canonical [design quality requirements](./guidelines.md#design-quality-requirements),
    and the limits of static enforcement.
-2. [Page archetypes](./PAGE_ARCHETYPES.md) define the reusable NexSignVault
+2. [Page archetypes](./page-archetypes.md) define the reusable NexSignVault
    page and resource-management structures.
-3. [Visual anti-patterns](./ANTI_PATTERNS.md) capture recurring defects with
+3. [Visual anti-patterns](./anti-patterns.md) capture recurring defects with
    concrete incorrect/correct examples and review checks.
 4. [Nex UI design governance](../../../../nex-ui/docs/design/README.md) and
    [shared composition patterns](../../../../nex-ui/docs/design/COMPOSITION_PATTERNS.md)
@@ -42,7 +42,7 @@ verify compliance with the approved Resend-inspired visual identity across
 typography, spacing, alignment, component proportions, visual hierarchy, color
 usage, responsiveness, interactive states, loading states, and light and dark
 themes. Complete the binary visual quality gate and
-[visual self-review](./GUIDELINES.md#visual-self-review) at representative wide
+[visual self-review](./guidelines.md#visual-self-review) at representative wide
 and narrow widths, reviewing loading, empty, error, long-content, focus, and
 pending states as relevant. When browser inspection capabilities are available,
 capture and record before-and-after screenshots and compare rendered components

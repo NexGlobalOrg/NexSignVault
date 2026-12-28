@@ -27,9 +27,9 @@ const repositoryRoot = resolve(
  */
 export const designGovernancePaths = {
   uxIndex: "frontend/docs/ux/README.md",
-  guidelines: "frontend/docs/ux/GUIDELINES.md",
-  archetypes: "frontend/docs/ux/PAGE_ARCHETYPES.md",
-  antiPatterns: "frontend/docs/ux/ANTI_PATTERNS.md",
+  guidelines: "frontend/docs/ux/guidelines.md",
+  archetypes: "frontend/docs/ux/page-archetypes.md",
+  antiPatterns: "frontend/docs/ux/anti-patterns.md",
   visualQualitySkill: ".github/skills/frontend-accessibility/SKILL.md",
   frontendAgents: "frontend/AGENTS.md",
 };
@@ -171,9 +171,9 @@ const requiredReferencePhrases = [
   {
     path: designGovernancePaths.uxIndex,
     phrases: [
-      "GUIDELINES.md",
-      "PAGE_ARCHETYPES.md",
-      "ANTI_PATTERNS.md",
+      "guidelines.md",
+      "page-archetypes.md",
+      "anti-patterns.md",
       visualSelfReviewPhrase,
       beforeAfterScreenshotsPhrase,
       storybookExamplesPhrase,
@@ -196,9 +196,9 @@ const requiredReferencePhrases = [
     path: designGovernancePaths.visualQualitySkill,
     phrases: [
       uxReadmeReference,
-      "docs/ux/GUIDELINES.md",
-      "docs/ux/PAGE_ARCHETYPES.md",
-      "docs/ux/ANTI_PATTERNS.md",
+      "docs/ux/guidelines.md",
+      "docs/ux/page-archetypes.md",
+      "docs/ux/anti-patterns.md",
       "existing design patterns",
       settingsCompositionPhrase,
       visualSelfReviewPhrase,

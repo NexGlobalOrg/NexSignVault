@@ -17,7 +17,7 @@ files.
 1. Read the root `AGENTS.md` and each applicable instruction file along the
    target paths; do not assume every client discovers nested files
    automatically. Consult
-   `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md` when instruction
+   `docs/engineering/agent-governance.md` when instruction
    boundaries or inheritance are in scope.
 2. Inventory requirements from architecture contracts, engineering standards,
    workspace manifests, every `.gitignore`, ESLint and other tool configuration,
@@ -91,7 +91,7 @@ substantial scope expansion. Report genuine blockers rather than claiming
 compliance.
 
 For repository hygiene, follow
-[REPOSITORY_HYGIENE.md](../../../frontend/docs/engineering/REPOSITORY_HYGIENE.md). Do not
+[repository-hygiene.md](../../../frontend/docs/engineering/repository-hygiene.md). Do not
 remove files from tracking or delete local files until ownership and purpose
 are verified.
 

@@ -19,9 +19,9 @@ const fixtureDocuments = {
   antiPatternsHeading: "## Other examples",
   frontendInstructionsHeading: "# Web application instructions",
   qualityHeading: "## Frontend accessibility workflow",
-  uxAntiPatternsReference: "docs/ux/ANTI_PATTERNS.md",
-  uxGuidelinesReference: "docs/ux/GUIDELINES.md",
-  uxArchetypesReference: "docs/ux/PAGE_ARCHETYPES.md",
+  uxAntiPatternsReference: "docs/ux/anti-patterns.md",
+  uxGuidelinesReference: "docs/ux/guidelines.md",
+  uxArchetypesReference: "docs/ux/page-archetypes.md",
   uxReadmeReference: "docs/ux/README.md",
 };
 
@@ -58,9 +58,9 @@ function createValidDocuments() {
     [designGovernancePaths.uxIndex]: [
       "# UX governance",
       "",
-      "[guidelines](./GUIDELINES.md)",
-      "[archetypes](./PAGE_ARCHETYPES.md)",
-      "[anti-patterns](./ANTI_PATTERNS.md)",
+      "[guidelines](./guidelines.md)",
+      "[archetypes](./page-archetypes.md)",
+      "[anti-patterns](./anti-patterns.md)",
       "",
       "Complete the visual self-review before completion.",
       evidenceSentence,

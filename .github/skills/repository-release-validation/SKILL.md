@@ -15,10 +15,10 @@ installation/build behavior, or any question about vendored tarballs.
 
 1. Read the canonical consumer and repository contracts before changing a
    dependency or registry setting:
-   `docs/engineering/QUALITY_GATES.md`,
-   `docs/engineering/IMPLEMENTATION_TRACEABILITY.md`,
-   `docs/engineering/REPOSITORY_HYGIENE.md`,
-   `docs/architecture/ARCHITECTURAL_CONTRACTS.md`,
+   `docs/engineering/quality-gates.md`,
+   `docs/engineering/implementation-traceability.md`,
+   `docs/engineering/repository-hygiene.md`,
+   `docs/architecture/architectural-contracts.md`,
    and the applicable root/frontend `AGENTS.md`.
 2. Consume Nex UI only through the canonical public package
    `@nexglobalorg/nex-ui` published to GitHub Packages. Use only public exports

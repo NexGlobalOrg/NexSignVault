@@ -12,8 +12,8 @@ presence, reduced-motion behavior, or motion tokens in NexSignVault or Nex UI.
 
 ## Implementation workflow
 
-1. Read `docs/engineering/MOTION_SYSTEM.md`, the
-   [integration checklist](../../../frontend/docs/audits/MOTION_INTEGRATION.md), the
+1. Read `docs/engineering/motion-system.md`, the
+   [integration checklist](../../../frontend/docs/engineering/motion-system.md#motion-integration-checklist-and-surface-matrix), the
    relevant source, and the applicable `AGENTS.md` chain.
 2. Keep generic motion behavior in public `@nex-ui/react` APIs. Keep product
    state, translations, request lifecycle, and decisions about which surfaces
@@ -32,7 +32,7 @@ presence, reduced-motion behavior, or motion tokens in NexSignVault or Nex UI.
    Keep loading feedback contextual and avoid duplicate banners; reserve the
    content region rather than placing both states in document flow. Loading
    indicators must follow the mandatory loading-state standard in
-   `docs/engineering/ASYNC_FEEDBACK.md`: actual request promises drive state,
+   `docs/engineering/async-feedback.md`: actual request promises drive state,
    cached rows remain mounted during revalidation, and no frontend timer
    fabricates progress or completion.
 6. Preserve keyboard, focus, screen-reader, and responsive behavior. Update

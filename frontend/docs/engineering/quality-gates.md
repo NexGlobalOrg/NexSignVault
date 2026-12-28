@@ -1,7 +1,7 @@
 # Quality gates
 
 Every change type follows the
-[mandatory implementation workflow](./IMPLEMENTATION_WORKFLOW.md). The sections
+[mandatory implementation workflow](./implementation-workflow.md). The sections
 below define the repository-specific commands that implement its mandatory
 validation steps.
 
@@ -78,7 +78,7 @@ The NexSignVault remote currently has no default branch or ruleset. CI
 validation is therefore a repository workflow check, not a configured
 required-merge protection. NexSignVault has no release workflow; do not infer
 or create one as part of local traceability validation. See
-[implementation traceability](./IMPLEMENTATION_TRACEABILITY.md) for record,
+[implementation traceability](./implementation-traceability.md) for record,
 commit, and lifecycle requirements.
 
 `pnpm lint` builds the custom ESLint plugin and workspace dependencies, then
@@ -94,7 +94,7 @@ matrix, metadata, required workflow sections, and 200-physical-line limit.
 keep the design quality requirements, the acceptable and unacceptable
 composition examples, the existing-pattern inspection step, and the visual
 self-review boundary; it does not certify rendered visual quality.
-The [instruction-governance policy](AGENT_INSTRUCTION_GOVERNANCE.md) documents
+The [instruction-governance policy](agent-governance.md) documents
 the registry and inheritance model. The pre-commit and pre-push hooks and the
 CI quality workflow run `docs:check`; those hooks also run the broader
 repository quality-integrity check. The ESLint Flat Config rejects inline
@@ -134,7 +134,7 @@ imports instead.
 
 No mandatory check may use optional execution, `continue-on-error`, command
 fallbacks, or an ignore mechanism designed to hide findings. See
-[ZERO_VALIDATION_SUPPRESSION.md](./ZERO_VALIDATION_SUPPRESSION.md).
+[zero-validation-suppression.md](./zero-validation-suppression.md).
 
 ## Affected-module validation
 
@@ -187,4 +187,25 @@ FlowGraph validation is centralized at the workspace/organization level using
 the pinned native CLI and runtime/canonical parity checks. NexSignVault has no
 `.flowgraph` directory or FlowGraph dependency, so its quality gates do not
 require OpenCode, FlowGraph, or a sibling workspace. See
-[workflow automation](./WORKFLOW_AUTOMATION.md).
+[workflow automation](./implementation-traceability.md).
+
+## Code quality policy
+
+Quality findings must be resolved at their root cause. Do not hide, bypass,
+ignore, suppress, or weaken findings through comments, configuration, skipped
+tests, artificial entry points, reduced thresholds, optional commands, or
+success-shaped fallbacks.
+
+Use strict TypeScript, zero-warning ESLint, tested architectural boundaries,
+and meaningful documentation. Preserve business behavior and public contracts.
+If a genuine tool incompatibility cannot be fixed without changing centralized
+policy, report evidence and request approval before changing it.
+
+Declare each external dependency in the workspace that directly imports or
+executes it. When Knip reports a dependency as unused, inspect its owning
+manifest and trace imports with `pnpm exec knip --trace-dependency <name>`;
+never add an artificial import or `ignoreDependencies` entry to retain it.
+
+See [zero-validation-suppression.md](./zero-validation-suppression.md),
+[source-code-documentation.md](./source-code-documentation.md), and
+[quality-gates.md](./quality-gates.md).

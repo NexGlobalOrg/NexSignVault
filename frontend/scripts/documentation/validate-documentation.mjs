@@ -109,7 +109,7 @@ const screenshotDirectory = "frontend/docs/screenshots/readme";
  *
  */
 const screenshotGuidePath =
-  "frontend/docs/engineering/SCREENSHOT_GENERATION.md";
+  "frontend/docs/engineering/screenshot-generation.md";
 /**
  * Documentation standard path relative to the repository root.
  *
@@ -118,7 +118,7 @@ const screenshotGuidePath =
  *
  */
 const documentationStandardPath =
-  "frontend/docs/engineering/DOCUMENTATION_STANDARDS.md";
+  "frontend/docs/engineering/documentation-standards.md";
 /**
  * Standard screenshot dimensions in CSS pixels.
  *
@@ -212,9 +212,9 @@ const requiredStandardHeadings = [
 const requiredReadmeContent = [
   "NexSignVault",
   "./frontend/README.md",
-  "./frontend/docs/engineering/DOCUMENTATION_STANDARDS.md",
-  "./frontend/docs/engineering/SCREENSHOT_GENERATION.md",
-  "./frontend/docs/engineering/QUALITY_GATES.md",
+  "./frontend/docs/engineering/documentation-standards.md",
+  "./frontend/docs/engineering/screenshot-generation.md",
+  "./frontend/docs/engineering/quality-gates.md",
   "./CONTRIBUTING.md",
   "./SECURITY.md",
   "Implemented in the current prototype",
@@ -242,8 +242,8 @@ const requiredDocumentationFiles = [
   "frontend/README.md",
   documentationStandardPath,
   screenshotGuidePath,
-  "frontend/docs/engineering/QUALITY_GATES.md",
-  "frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md",
+  "frontend/docs/engineering/quality-gates.md",
+  "frontend/docs/engineering/implementation-workflow.md",
   implementationTemplatePath,
   "CONTRIBUTING.md",
   "SECURITY.md",
@@ -958,7 +958,7 @@ function inspectScreenshotReference(input, reference, seenTargets, findings) {
   inspectScreenshotDimensions(input, parsed.viewport, target, findings);
   if (!input.guideContent.includes(fileName)) {
     findings.push(
-      `README screenshot is not listed in frontend/docs/engineering/SCREENSHOT_GENERATION.md: ${fileName}.`,
+      `README screenshot is not listed in frontend/docs/engineering/screenshot-generation.md: ${fileName}.`,
     );
   }
 }
@@ -2116,6 +2116,289 @@ function validateStandardDocument(rootDirectory, fileExists, readText) {
 }
 
 /**
+ * Category used by numbered implementation records.
+ *
+ * @remarks
+ * Implementation records preserve evidence and remain located in this category.
+ *
+ */
+const implementationPlanCategory = "implementation-plan";
+/**
+ * Allowed top-level documentation responsibility categories.
+ *
+ * @remarks
+ * Frontend documentation is grouped by enduring subject rather than dated snapshots.
+ *
+ */
+const allowedDocumentationCategories = new Set([
+  "architecture",
+  "branding",
+  "engineering",
+  implementationPlanCategory,
+  "screenshots",
+  "ux",
+]);
+/**
+ * Conventional uppercase documentation filenames preserved by policy.
+ *
+ * @remarks
+ * These files anchor repository navigation and workflow templates.
+ *
+ */
+const conventionalDocumentationNames = new Set([
+  "AGENTS.md",
+  "README.md",
+  "TEMPLATE.md",
+]);
+/**
+ * Repository-relative documentation directory.
+ *
+ * @remarks
+ * Findings and traversal use this directory as their documentation root.
+ *
+ */
+const documentationDirectory = "frontend/docs";
+/**
+ * Prefix used in documentation structure findings.
+ *
+ * @remarks
+ * Findings report repository-root relative paths.
+ *
+ */
+const documentationRootPrefix = `${documentationDirectory}/`;
+/**
+ * Patterns that identify prohibited dated or temporary path names.
+ *
+ * @remarks
+ * Audit findings belong in implementation records, CHANGELOG entries, and Git history.
+ *
+ */
+const prohibitedDocumentationNamePatterns = [
+  /^(?:19|20)\d{2}-\d{2}-\d{2}/u,
+  /^\d{8}(?:[T_-]|$)/u,
+  /^(?:audits?|snapshots?|temp|tmp|draft|wip|consolidation|readiness|milestone|phase-\d+)$/iu,
+];
+/**
+ * Reports whether a path segment is a prohibited dated or temporary name.
+ *
+ * @remarks
+ * Both directories and filename stems are checked against the same policy.
+ *
+ * @param name - Directory or file segment without an extension.
+ *
+ * @returns True when the segment matches a prohibited pattern.
+ *
+ */
+function isProhibitedDocumentationName(name) {
+  return prohibitedDocumentationNamePatterns.some((pattern) =>
+    pattern.test(name),
+  );
+}
+/**
+ * Reports whether a documentation segment uses lowercase kebab-case.
+ *
+ * @remarks
+ * Hyphen-separated lowercase alphanumeric words are accepted.
+ *
+ * @param name - Directory or file segment to check.
+ *
+ * @returns True when the segment contains only lowercase kebab-case words.
+ *
+ */
+function isLowercaseKebabCase(name) {
+  if (name.length === 0) return false;
+  return name
+    .split("-")
+    .every((part) => part.length > 0 && /^[a-z0-9]+$/u.test(part));
+}
+/**
+ * Reports whether a filename is a numbered implementation record.
+ *
+ * @remarks
+ * Numbered records use a three-digit prefix and lowercase kebab-case title.
+ *
+ * @param category - Top-level documentation category.
+ *
+ * @param name - Documentation filename.
+ *
+ * @returns True when the filename matches the numbered plan format.
+ *
+ */
+function isNumberedImplementationPlan(category, name) {
+  return (
+    category === implementationPlanCategory &&
+    /^\d{3}-[a-z0-9-]+\.md$/u.test(name)
+  );
+}
+/**
+ * Validates one documentation file entry.
+ *
+ * @remarks
+ * Filename validation covers naming conventions and implementation record headings.
+ *
+ * @param directoryPath - Absolute directory containing the file.
+ *
+ * @param entryName - File name to validate.
+ *
+ * @param relativePath - Path relative to `frontend/docs`.
+ *
+ * @param findings - Finding collection that receives violations.
+ *
+ * @returns Nothing.
+ *
+ */
+function inspectDocumentationFile(
+  directoryPath,
+  entryName,
+  relativePath,
+  findings,
+) {
+  const baseName = entryName.replace(/\.[a-z0-9]+$/iu, "");
+  if (isProhibitedDocumentationName(baseName)) {
+    findings.push(
+      `${documentationRootPrefix}${relativePath}: dated, temporary, audit-snapshot, or milestone documentation files are prohibited.`,
+    );
+  }
+  const category = relativePath.split("/")[0] ?? "";
+  const isImplementationPlan = isNumberedImplementationPlan(
+    category,
+    entryName,
+  );
+  const isPreserved = conventionalDocumentationNames.has(entryName);
+  const extension = entryName.slice(baseName.length);
+  const isKebab =
+    (extension === ".md" || extension === ".webp") &&
+    isLowercaseKebabCase(baseName);
+  if (!isPreserved && !isImplementationPlan && !isKebab) {
+    findings.push(
+      `${documentationRootPrefix}${relativePath}: documentation filenames must use lowercase kebab-case (conventional names, numbered plans, and assets are preserved).`,
+    );
+  }
+  if (isImplementationPlan) {
+    const content = readTextFile(join(directoryPath, entryName));
+    const prefix = entryName.slice(0, 3);
+    const hasMatchingHeading = content
+      .split(/\r?\n/u)
+      .some((line) => line.startsWith(`# IMP-${prefix} — `));
+    if (!hasMatchingHeading) {
+      findings.push(
+        `${documentationRootPrefix}${relativePath}: implementation record heading must match its numbered filename prefix.`,
+      );
+    }
+  }
+}
+/**
+ * Validates one documentation directory entry.
+ *
+ * @remarks
+ * Validation covers prohibited names, top-level categories, and kebab-case naming.
+ *
+ * @param entryName - Directory name to validate.
+ *
+ * @param relativeDirectory - Parent path relative to `frontend/docs`.
+ *
+ * @param relativePath - Path relative to `frontend/docs`.
+ *
+ * @param findings - Finding collection that receives violations.
+ *
+ * @returns Nothing.
+ *
+ */
+function inspectDocumentationDirectory(
+  entryName,
+  relativeDirectory,
+  relativePath,
+  findings,
+) {
+  if (isProhibitedDocumentationName(entryName)) {
+    findings.push(
+      `${documentationRootPrefix}${relativePath}: dated, temporary, audit-snapshot, or milestone documentation directories are prohibited.`,
+    );
+  }
+  if (
+    relativeDirectory === "" &&
+    !allowedDocumentationCategories.has(entryName)
+  ) {
+    findings.push(
+      `${documentationRootPrefix}${entryName}: documentation must use an enduring responsibility category.`,
+    );
+  }
+  if (!isLowercaseKebabCase(entryName)) {
+    findings.push(
+      `${documentationRootPrefix}${relativePath}: documentation directories must use lowercase kebab-case names.`,
+    );
+  }
+}
+/**
+ * Validates documentation directory ownership, naming, empty directories, and implementation record naming.
+ *
+ * @remarks
+ * Enforces the enduring-subject documentation layout under `frontend/docs/`,
+ * rejects dated/temporary snapshot paths, preserves conventional and numbered
+ * record names, and keeps deterministic structural issues in the existing
+ * documentation validator.
+ *
+ * @param rootDirectory - Absolute repository root.
+ *
+ * @returns Actionable documentation-structure findings.
+ *
+ */
+export function validateDocumentationStructure(
+  rootDirectory = defaultRootDirectory,
+) {
+  const findings = [];
+  const docsRoot = join(rootDirectory, documentationDirectory);
+  if (!pathExists(docsRoot)) return findings;
+  /**
+   * Walks one documentation directory recursively.
+   *
+   * @remarks
+   * Each visited entry is validated before traversal continues.
+   *
+   * @param directoryPath - Absolute directory being inspected.
+   *
+   * @param relativeDirectory - Relative path from the documentation root.
+   *
+   * @returns Nothing.
+   *
+   */
+  const walk = (directoryPath, relativeDirectory = "") => {
+    const entries = readDirectoryEntries(directoryPath);
+    if (entries.length === 0) {
+      findings.push(
+        `${relativeDirectory || documentationDirectory}: empty documentation directory is prohibited.`,
+      );
+    }
+    for (const entry of entries) {
+      const relativePath = relativeDirectory
+        ? `${relativeDirectory}/${entry.name}`
+        : entry.name;
+      if (entry.isDirectory()) {
+        inspectDocumentationDirectory(
+          entry.name,
+          relativeDirectory,
+          relativePath,
+          findings,
+        );
+        walk(join(directoryPath, entry.name), relativePath);
+        continue;
+      }
+      if (!entry.name.endsWith(".md") && !entry.name.endsWith(".webp")) {
+        continue;
+      }
+      inspectDocumentationFile(
+        directoryPath,
+        entry.name,
+        relativePath,
+        findings,
+      );
+    }
+  };
+  walk(docsRoot);
+  return findings;
+}
+
+/**
  * Validates all repository documentation contracts.
  *
  * @param rootDirectory - Absolute repository root.
@@ -2134,6 +2417,7 @@ export function validateDocumentation(rootDirectory = defaultRootDirectory) {
     }
   }
   if (findings.length > 0) return findings;
+  findings.push(...validateDocumentationStructure(rootDirectory));
   findings.push(
     ...validateStandardDocument(rootDirectory, pathExists, readTextFile),
   );

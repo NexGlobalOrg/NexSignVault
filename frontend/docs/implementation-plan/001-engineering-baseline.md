@@ -160,7 +160,7 @@ Update validator tests for `IMP-###`, 3-digit filenames, prospective sequencing,
 ## 29. Actual Unit Test Results
 
 - `pnpm lint`: **exit 0** — governance and quality-integrity validation, workspace/plugin builds, ESLint, Stylelint, agent/skill checks, design governance, dependency-cruiser, duplication detection (**0 clones**) and Knip.
-- `pnpm format:check`: **exit 0** after correcting Prettier findings in `docs/architecture/ARCHITECTURE_COMPLIANCE.md`, `docs/engineering/REPOSITORY_HYGIENE.md`, and `scripts/governance/validate-quality-integrity.mjs`.
+- `pnpm format:check`: **exit 0** after correcting Prettier findings in `docs/architecture/architecture-compliance.md`, `docs/engineering/repository-hygiene.md`, and `scripts/governance/validate-quality-integrity.mjs`.
 - `pnpm typecheck`: **exit 0**.
 - `pnpm test`: **exit 0** — web **105 files / 680 tests**; contracts **6 / 23**; validation **8 / 52**; mock-backend **18 / 95**; eslint-plugin **16 / 202**; total **153 files / 1,052 tests passed**.
 - `pnpm test:coverage`: **exit 0** — web coverage **92.83% statements, 85.05% branches, 94.42% functions, 93.39% lines**; all package suites passed. A focused test for an absent `.gitignore` restored branch coverage above the 85% threshold without lowering it.
@@ -199,7 +199,7 @@ None yet; any deviation from this plan will be recorded from observed work.
 
 ## 37. Related Resources
 
-[Repository hygiene](../engineering/REPOSITORY_HYGIENE.md), [implementation workflow](../engineering/IMPLEMENTATION_WORKFLOW.md), [traceability](../engineering/IMPLEMENTATION_TRACEABILITY.md), `AGENTS.md`, root `contracts/`.
+[Repository hygiene](../engineering/repository-hygiene.md), [implementation workflow](../engineering/implementation-workflow.md), [traceability](../engineering/implementation-traceability.md), `AGENTS.md`, root `contracts/`.
 
 ## 38. Final Outcome
 

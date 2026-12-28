@@ -15,7 +15,7 @@ architecture validation reports a finding.
 
 1. Re-run the exact failing command and capture the full diagnostic.
 2. Read the
-   [mandatory implementation workflow](../../../frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md),
+   [mandatory implementation workflow](../../../frontend/docs/engineering/implementation-workflow.md),
    the finding's source, callers, owning package, tests, configuration, and
    applicable root-to-target `AGENTS.md` chain.
 3. Determine whether the cause is an implementation defect, stale code, a
@@ -34,7 +34,7 @@ architecture validation reports a finding.
 7. Update applicable `AGENTS.md` files, skills, canonical documentation, and
    Graphify whenever policy or dependency relationships change. When
    instruction boundaries change, update `agents.config.json`, its governance
-   tests, and `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md`.
+   tests, and `docs/engineering/agent-governance.md`.
 8. For `.flowgraph` definitions, never parse workflow YAML in repository code.
    Keep the `pnpm lint` wrapper calling the official FlowGraph CLI from the
    pinned dependency and add fixture tests for every supported diagnostic.
@@ -79,7 +79,7 @@ repository-wide requirements audit, and
 source declarations or architectural contracts change.
 
 Canonical policy:
-`docs/engineering/ZERO_VALIDATION_SUPPRESSION.md`.
+`docs/engineering/zero-validation-suppression.md`.
 
 ## Tooling ownership
 

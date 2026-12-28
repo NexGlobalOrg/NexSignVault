@@ -8,4 +8,4 @@
 
 - Own shared UTC-Z timestamp, date-only, IANA timezone, and user-preference
   schemas; reject offsets and timezone-less absolute values. Follow the
-  [UTC and timezone policy](../../docs/engineering/UTC_AND_TIMEZONE.md).
+  [UTC and timezone policy](../../docs/engineering/utc-and-timezone.md).

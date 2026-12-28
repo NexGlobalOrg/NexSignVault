@@ -95,8 +95,8 @@ plan and Validation Plan before edits, then actual validation commands and
 results, deviations, and remaining limitations. Update the linked changelog
 summary to verified delivery. Mark a record `COMPLETED` only when all
 acceptance criteria and applicable gates pass. See
-[quality gates](./QUALITY_GATES.md) and
-[implementation traceability](./IMPLEMENTATION_TRACEABILITY.md) for canonical
+[quality gates](./quality-gates.md) and
+[implementation traceability](./implementation-traceability.md) for canonical
 commands and lifecycle rules.
 
 ## Lifecycle states, sequencing and evidence

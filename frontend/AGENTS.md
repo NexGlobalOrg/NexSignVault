@@ -58,11 +58,11 @@
   boundaries, date-only `YYYY-MM-DD` calendar values without timezone shifting,
   and user-scoped IANA presentation timezone. Use shared UTC/timezone formatting
   and validation helpers; never store fixed offsets as timezone identities.
-  Follow [UTC and timezone policy](docs/engineering/UTC_AND_TIMEZONE.md).
+  Follow [UTC and timezone policy](docs/engineering/utc-and-timezone.md).
 - Before visible UI/style changes, read [UX guidance](docs/ux/README.md), the
   measurable visual standards and AI-generated UI anti-patterns in
-  [UX guidelines](docs/ux/GUIDELINES.md) and
-  [anti-patterns](docs/ux/ANTI_PATTERNS.md), and activate
+  [UX guidelines](docs/ux/guidelines.md) and
+  [anti-patterns](docs/ux/anti-patterns.md), and activate
   [visual quality](../.github/skills/frontend-accessibility/SKILL.md). Reuse existing design
   patterns and public Nex UI components; use
   [product completeness](../.github/skills/frontend-development/SKILL.md) for
@@ -82,7 +82,7 @@
 ## Loading, navigation, and domain behavior
 
 - Loading and async feedback requirements are owned by
-  [async feedback](docs/engineering/ASYNC_FEEDBACK.md). Every asynchronous read
+  [async feedback](docs/engineering/async-feedback.md). Every asynchronous read
   or mutation exposes real pending state, preserves cached controls and rows
   during revalidation, prevents duplicate submissions, and distinguishes loading,
   success, empty, and error states. Never fabricate request completion with
@@ -106,20 +106,20 @@
   belongs to quality governance.
 - Source documentation must communicate meaningful, implementation-verified
   purpose or behavior; comment presence, format labels, and tag-only blocks are
-  insufficient. Follow [source documentation](docs/engineering/SOURCE_CODE_DOCUMENTATION.md).
+  insufficient. Follow [source documentation](docs/engineering/source-code-documentation.md).
 - Unit tests are the only authorized automated testing strategy. Keep assertions
   isolated with controlled fixtures and mocks; do not introduce browser,
   integration, visual-regression, screenshot, acceptance, or E2E infrastructure
   without explicit authorization.
 - Every frontend implementation, bug fix, refactor, documentation change,
   dependency change, and configuration change follows the
-  [mandatory implementation workflow](docs/engineering/IMPLEMENTATION_WORKFLOW.md).
+  [mandatory implementation workflow](docs/engineering/implementation-workflow.md).
   Read applicable AGENTS/skills, create and validate the plan and linked
   changelog entry before edits, implement with unit tests, execute applicable
   skills and lint, run affected tests, type checks and build/architecture
   checks, fix every finding, record actual results, and commit atomically.
   Follow
-  [implementation traceability](docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
+  [implementation traceability](docs/engineering/implementation-traceability.md)
   for record lifecycle, trailers, and staged/range validation. Squash merges
   use the pull request title and body, so the title carries the Conventional
   Commit header and the body ends with one `Implementation: IMP-###` trailer

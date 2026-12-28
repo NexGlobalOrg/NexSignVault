@@ -7,7 +7,7 @@ directory being changed. Applicable instructions accumulate; do not rely on an
 assumed precedence order or on links being loaded automatically. Local rules
 may specialize this guidance but must not weaken repository-wide requirements.
 
-The [instruction-governance policy](frontend/docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md)
+The [instruction-governance policy](frontend/docs/engineering/agent-governance.md)
 records verified discovery behavior, registered boundaries, and maintenance
 rules.
 
@@ -17,7 +17,7 @@ rules.
   `CONTRIBUTING.md`, `SECURITY.md`, this file, `README.md`, and `Makefile` govern the entire monorepo.
 - FlowGraph delivery workflows are centralized in `nex-workspace/.flowgraph`,
   with a sanitized canonical copy in the organization staging; see
-  [workflow automation](frontend/docs/engineering/WORKFLOW_AUTOMATION.md).
+  [workflow automation](frontend/docs/engineering/implementation-traceability.md).
   NexSignVault has no `.flowgraph` directory or FlowGraph dependency and its
   quality gates remain independent of OpenCode/FlowGraph. Each repository keeps
   its own branch, commits, PR, review, CI, merge, and post-merge governance.
@@ -81,7 +81,7 @@ rules.
   contracts, API, persistence, and mocks; preserve date-only `YYYY-MM-DD`
   calendar values without timezone conversion; render local presentation time
   only through shared locale + IANA timezone utilities. Follow the
-  [UTC and timezone policy](frontend/docs/engineering/UTC_AND_TIMEZONE.md).
+  [UTC and timezone policy](frontend/docs/engineering/utc-and-timezone.md).
 - Prefer public Nex UI skeleton compositions for predictable pending content.
   NexSignVault owns loading state, accessible labels, and localized copy; do not
   replace cached content during background refresh or expose fake controls.
@@ -96,19 +96,19 @@ rules.
   revalidation, loading indicators and duplicate-submission guards on actions,
   and distinct loading, success, empty, and error states. Never fabricate
   loading with frontend timers; follow the mandatory loading-state standard in
-  [async feedback](frontend/docs/engineering/ASYNC_FEEDBACK.md).
+  [async feedback](frontend/docs/engineering/async-feedback.md).
 - Preserve the zero-validation-suppression policy and source documentation
   standard in the linked canonical policies.
 - Every implementation, bug fix, refactor, documentation change, dependency
   change, and configuration change follows the
-  [mandatory implementation workflow](frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md).
+  [mandatory implementation workflow](frontend/docs/engineering/implementation-workflow.md).
   Create and validate a frontend-owned implementation record and linked
   changelog entry before edits; execute applicable skills, lint, affected unit
   tests, type checks, and build/architecture checks; correct every finding;
   record actual results; and create atomic Conventional Commits with the
   implementation trailer.
 - Follow
-  [implementation traceability](frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
+  [implementation traceability](frontend/docs/engineering/implementation-traceability.md)
   for record lifecycle, commit trailers, staged validation, and CI ranges.
 - Pull requests land on `main` as squash commits whose subject and body are
   the pull request title and body. Title the pull request with the
@@ -138,14 +138,14 @@ rules.
 
 ## Canonical policies
 
-- [Quality gates](frontend/docs/engineering/QUALITY_GATES.md)
-- [Zero validation suppression](frontend/docs/engineering/ZERO_VALIDATION_SUPPRESSION.md)
-- [Source code documentation](frontend/docs/engineering/SOURCE_CODE_DOCUMENTATION.md)
-- [Repository hygiene](frontend/docs/engineering/REPOSITORY_HYGIENE.md)
-- [Implementation traceability](frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md)
-- [UTC and timezone policy](frontend/docs/engineering/UTC_AND_TIMEZONE.md)
-- [Mandatory implementation workflow](frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md)
+- [Quality gates](frontend/docs/engineering/quality-gates.md)
+- [Zero validation suppression](frontend/docs/engineering/zero-validation-suppression.md)
+- [Source code documentation](frontend/docs/engineering/source-code-documentation.md)
+- [Repository hygiene](frontend/docs/engineering/repository-hygiene.md)
+- [Implementation traceability](frontend/docs/engineering/implementation-traceability.md)
+- [UTC and timezone policy](frontend/docs/engineering/utc-and-timezone.md)
+- [Mandatory implementation workflow](frontend/docs/engineering/implementation-workflow.md)
 
-- Implementation lifecycle states are `PLANNED`, `IN_PROGRESS`, `LOCALLY_VALIDATED`, `AWAITING_DELIVERY`, `BLOCKED`, and `COMPLETED`; `LOCALLY_VALIDATED` requires unit-test and quality evidence, `AWAITING_DELIVERY` requires a recorded pending delivery action or blocker, `BLOCKED` requires the precise blocker and resolution action, and `COMPLETED` requires observed delivery and post-merge evidence. Strict prospective sequencing applies to the current IMP-### records; later active/completed work requires documented non-circular remediation of every earlier active blocker. See `frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md`.
+- Implementation lifecycle states are `PLANNED`, `IN_PROGRESS`, `LOCALLY_VALIDATED`, `AWAITING_DELIVERY`, `BLOCKED`, and `COMPLETED`; `LOCALLY_VALIDATED` requires unit-test and quality evidence, `AWAITING_DELIVERY` requires a recorded pending delivery action or blocker, `BLOCKED` requires the precise blocker and resolution action, and `COMPLETED` requires observed delivery and post-merge evidence. Strict prospective sequencing applies to the current IMP-### records; later active/completed work requires documented non-circular remediation of every earlier active blocker. See `frontend/docs/engineering/implementation-workflow.md`.
 
 - Workspace FlowGraph delivery automation uses existing Nex agents and unchanged Ralph-Coordinator for objective/repository/dependency/skill discovery, independent plan review, local quality, parallel independent skill validation, bounded correction, Git delivery, comprehensive PR review, CI monitoring, automatic squash merge after all preconditions pass, post-merge validation, repository sync and completion. No routine human approval node is used; repository protections, hooks and required checks are never bypassed.

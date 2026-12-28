@@ -14,8 +14,8 @@ record, changelog entry, commit message, hook, or commit-range finding.
 ## Implementation workflow
 
 1. Read the
-   [mandatory implementation workflow](../../../frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md),
-   [the canonical traceability policy](../../../frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md),
+   [mandatory implementation workflow](../../../frontend/docs/engineering/implementation-workflow.md),
+   [the canonical traceability policy](../../../frontend/docs/engineering/implementation-traceability.md),
    the record index, template, and applicable `AGENTS.md` instructions.
 2. Allocate the next unused `IMP-###` identifier. Create a frontend-owned
    record with the mandatory workflow checklist and a linked `[Unreleased]`

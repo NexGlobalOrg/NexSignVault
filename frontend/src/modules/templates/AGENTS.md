@@ -17,5 +17,5 @@
 - Follow the frontend architecture and mock-backend skills when changing
   feature boundaries or simulated service behavior.
 - Keep detailed API and module requirements in
-  [architectural contracts](../../../docs/architecture/ARCHITECTURAL_CONTRACTS.md).
+  [architectural contracts](../../../docs/architecture/architectural-contracts.md).
 - Every template collection/mutation must expose actual pending-state feedback: matching skeletons for initial/search loads, preserved rows and filters during background revalidation, loading/disabled actions, and independent error/empty states.

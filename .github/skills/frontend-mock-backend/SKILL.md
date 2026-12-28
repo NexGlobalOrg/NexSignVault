@@ -14,7 +14,7 @@ between the web app and mock services.
 ## Implementation workflow
 
 1. Read `frontend/packages/mock-backend/AGENTS.md`,
-   `docs/architecture/ARCHITECTURAL_CONTRACTS.md`, the compliance matrix, and
+   `docs/architecture/architectural-contracts.md`, the compliance matrix, and
    the owning code and tests.
 2. Keep handlers and transport concerns in adapters, business operations in
    application use cases, and state access behind application-owned ports.
@@ -25,7 +25,7 @@ between the web app and mock services.
    Validate timestamps as UTC RFC 3339 with `Z`, serialize with
    `serializeUtcTimestamp`, preserve date-only calendar values, and store IANA
    timezone preferences instead of offsets. Follow the
-   [UTC and timezone policy](../../../frontend/docs/engineering/UTC_AND_TIMEZONE.md).
+   [UTC and timezone policy](../../../frontend/docs/engineering/utc-and-timezone.md).
 4. Keep deterministic in-memory persistence for tests and workspace-scoped
    browser persistence in versioned IndexedDB. Migrate legacy local-storage
    state only after the IndexedDB transaction commits; retain the old value on
