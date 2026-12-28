@@ -1,0 +1,33 @@
+{
+  "title": "Settings",
+  "description": "Manage appearance, language, and region preferences.",
+  "appearance": {
+    "title": "Appearance",
+    "description": "Control how NexSignVault looks on this device.",
+    "themeDescription": "Choose Light, Dark, or System to match your device."
+  },
+  "languageRegion": {
+    "title": "Language and region",
+    "description": "Set how text and local time are presented in your workspace.",
+    "languageDescription": "Choose the language used across NexSignVault."
+  },
+  "timeZone": {
+    "label": "Time zone",
+    "description": "Automatic follows this browser; choose a timezone to set it manually.",
+    "automatic": "Automatic",
+    "identifier": "Timezone identifier",
+    "searchLabel": "Search timezones",
+    "searchPlaceholder": "Search city, region, timezone, or UTC offset",
+    "searchClearLabel": "Clear timezone search",
+    "placeholder": "Choose a timezone",
+    "empty": "No matching timezones",
+    "loadFailed": "Timezones could not be loaded.",
+    "loading": "Loading timezones.",
+    "loadingMore": "Loading more timezones.",
+    "clearSearch": "Clear search",
+    "saveFailed": "Timezone preference could not be saved.",
+    "saved": "Timezone preference saved.",
+    "updating": "Saving timezone preference.",
+    "preview": "Local time"
+  }
+}

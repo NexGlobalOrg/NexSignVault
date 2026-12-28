@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "maxLines": 200,
+  "packageRoot": "frontend/packages",
+  "mandatoryBoundaries": [
+    {
+      "path": ".",
+      "reason": "Repository-wide engineering, architecture, authorization, and quality requirements."
+    },
+    {
+      "path": "contracts",
+      "reason": "Language-independent API source files are owned separately from the frontend workspace."
+    },
+    {
+      "path": "frontend",
+      "reason": "The independently managed web application and sole JavaScript workspace."
+    },
+    {
+      "path": "frontend/docs",
+      "reason": "Documentation ownership and canonical-source rules shared by all frontend documentation."
+    }
+  ],
+  "businessModules": [
+    {
+      "path": "frontend/src/modules/contacts",
+      "reason": "Contact application ports, contract-backed HTTP adapters, and contact collection workflows are owned here."
+    },
+    {
+      "path": "frontend/src/modules/documents",
+      "reason": "Workspace document ports, HTTP validation, and file-library presentation are owned here."
+    },
+    {
+      "path": "frontend/src/modules/envelopes",
+      "reason": "Envelope application contracts, validation and HTTP adapters, and user-facing workflows are owned here."
+    },
+    {
+      "path": "frontend/src/modules/global-search",
+      "reason": "Workspace-scoped search contracts, the persisted-envelope adapter, and navigable-page presentation are owned here."
+    },
+    {
+      "path": "frontend/src/modules/templates",
+      "reason": "Template application ports, contract-backed HTTP adapters, and template lifecycle workflows are owned here."
+    }
+  ],
+  "specializedBoundaries": [
+    {
+      "path": ".github",
+      "reason": "Repository-root GitHub configuration owns CI workflows, Copilot project instructions, custom-agent profiles, and skill workflows."
+    },
+    {
+      "path": ".husky",
+      "reason": "Repository-root Git hooks route monorepo-wide and frontend-specific validation by affected paths."
+    },
+    {
+      "path": "frontend/scripts",
+      "reason": "Repository tooling owns AST-based integrity checks, physical root ownership validation, and deterministic policy tests."
+    },
+    {
+      "path": "frontend/docs/implementation-plan",
+      "reason": "Numbered frontend engineering records and plan-specific authoring rules form an independent traceability boundary."
+    }
+  ],
+  "agentProfiles": [
+    {
+      "name": "frontend-architecture",
+      "path": ".github/agents/frontend-architecture.agent.md",
+      "mode": "implementation",
+      "ownerSkill": ".github/skills/frontend-architecture/SKILL.md",
+      "capabilities": [
+        "Feature boundaries",
+        "Dependency direction",
+        "Application composition"
+      ]
+    },
+    {
+      "name": "frontend-mock-backend",
+      "path": ".github/agents/frontend-mock-backend.agent.md",
+      "mode": "implementation",
+      "ownerSkill": ".github/skills/frontend-mock-backend/SKILL.md",
+      "capabilities": [
+        "Mock API behavior",
+        "Demo data isolation",
+        "Persistence and fixtures"
+      ]
+    },
+    {
+      "name": "frontend-motion-system",
+      "path": ".github/agents/frontend-motion-system.agent.md",
+      "mode": "implementation",
+      "ownerSkill": ".github/skills/frontend-motion-system/SKILL.md",
+      "capabilities": [
+        "Motion token usage",
+        "Reduced-motion behavior",
+        "Presence transitions"
+      ]
+    },
+    {
+      "name": "frontend-source-documentation",
+      "path": ".github/agents/frontend-source-documentation.agent.md",
+      "mode": "implementation",
+      "ownerSkill": ".github/skills/frontend-source-documentation/SKILL.md",
+      "capabilities": [
+        "Source declaration documentation",
+        "OpenAPI descriptions",
+        "Documentation lint"
+      ]
+    },
+    {
+      "name": "frontend-quality-validation",
+      "path": ".github/agents/frontend-quality-validation.agent.md",
+      "mode": "implementation",
+      "ownerSkill": ".github/skills/frontend-quality-validation/SKILL.md",
+      "capabilities": [
+        "Root-cause quality remediation",
+        "Architecture checks",
+        "Unit test validation",
+        "Implementation record and commit-range enforcement"
+      ]
+    },
+    {
+      "name": "repository-compliance",
+      "path": ".github/agents/repository-compliance.agent.md",
+      "mode": "read-only",
+      "ownerSkill": ".github/skills/repository-compliance/SKILL.md",
+      "capabilities": [
+        "Evidence-based requirement audit",
+        "Policy gap reporting",
+        "Compliance traceability"
+      ]
+    }
+  ],
+  "agentRequiredSections": [
+    "## Responsibility",
+    "## Workflow",
+    "## Constraints"
+  ],
+  "generatedDirectoryNames": [
+    "build",
+    "cache",
+    "coverage",
+    "dist",
+    "generated",
+    "graphify-out",
+    "node_modules",
+    ".cache",
+    ".next",
+    ".turbo",
+    ".vite",
+    "temp",
+    "tmp"
+  ],
+  "externalRoots": ["frontend/vendor"]
+}

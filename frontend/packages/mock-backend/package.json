@@ -1,0 +1,37 @@
+{
+  "name": "@nexsignvault/mock-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "dependencies": {
+    "@nexsignvault/contracts": "workspace:*",
+    "@nexsignvault/validation": "workspace:*",
+    "dexie": "4.4.7",
+    "msw": "3.0.13",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@nexsignvault/typescript-config": "workspace:*",
+    "@types/node": "24.19.5",
+    "fake-indexeddb": "6.2.9",
+    "tsc-alias": "1.9.12",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  }
+}

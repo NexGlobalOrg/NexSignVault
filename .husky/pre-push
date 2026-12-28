@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+
+set -e
+repository_root="$(git rev-parse --show-toplevel)"
+cd "$repository_root/frontend"
+pnpm quality
+pnpm implementation:push-range -- "$1"

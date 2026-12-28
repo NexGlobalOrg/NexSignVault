@@ -1,0 +1,128 @@
+{
+  "name": "@nexsignvault/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "imports": {
+    "#scripts/*": "./scripts/*",
+    "#startup/*": "./src/*"
+  },
+  "scripts": {
+    "lint": "pnpm lint:governance && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --max-warnings=0 && pnpm lint:styles && pnpm agents:check && pnpm design:check && pnpm lint:architecture && pnpm lint:duplicates && pnpm lint:dead-code",
+    "lint:fix": "pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && eslint . --fix --max-warnings=0",
+    "docs:check": "pnpm lint",
+    "design:check": "node scripts/documentation/validate-design-governance.mjs",
+    "test:semantic-colors": "vitest run scripts/design/validate-css-semantic-colors.test.mjs",
+    "quality:no-suppressions": "node scripts/governance/validate-quality-integrity.mjs",
+    "agents:check": "node scripts/governance/validate-agent-instructions.mjs && pnpm skills:check",
+    "skills:check": "node scripts/governance/validate-skill-structure.mjs",
+    "test:quality-integrity": "vitest run scripts/governance/validate-quality-integrity.test.mjs scripts/governance/validate-agent-instructions.test.mjs scripts/governance/validate-skill-structure.test.mjs scripts/documentation/validate-design-governance.test.mjs",
+    "lint:governance": "node scripts/governance/validate-implementation-records.mjs validate && pnpm quality:no-suppressions",
+    "lint:commits": "node scripts/governance/validate-implementation-records.mjs range",
+    "implementation:new": "node scripts/governance/validate-implementation-records.mjs new",
+    "implementation:validate": "node scripts/governance/validate-implementation-records.mjs validate",
+    "implementation:commit": "node scripts/governance/validate-implementation-records.mjs commit",
+    "implementation:push-range": "node scripts/governance/validate-implementation-records.mjs push-range",
+    "implementation:pr": "node scripts/governance/validate-implementation-records.mjs pr",
+    "lint:architecture": "NEXSIGNVAULT_DEPCRUISE_TSCONFIG=tsconfig.app.json depcruise -c .dependency-cruiser.mjs src && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/contracts/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/contracts && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/validation/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/validation && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/mock-backend/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/mock-backend && NEXSIGNVAULT_DEPCRUISE_TSCONFIG=packages/eslint-plugin-nexsignvault/tsconfig.json depcruise -c .dependency-cruiser.mjs packages/eslint-plugin-nexsignvault",
+    "lint:duplicates": "jscpd --config .jscpd.json src packages",
+    "lint:dead-code": "knip --no-suppressions --treat-config-hints-as-errors",
+    "lint:styles": "stylelint \"**/src/**/*.css\"",
+    "lint:semantic-colors": "stylelint \"src/**/*.css\"",
+    "format": "prettier --write . ../README.md ../AGENTS.md ../agents.config.json ../opencode.jsonc ../contracts ../.github ../.husky ../.serena ../.vscode",
+    "format:check": "prettier --check . ../README.md ../AGENTS.md ../agents.config.json ../opencode.jsonc ../contracts ../.github ../.husky ../.serena ../.vscode",
+    "typecheck": "pnpm build:workspace-deps && pnpm --recursive --if-present typecheck && tsc -b --pretty false",
+    "test": "pnpm --recursive --if-present test && vitest run --fsModuleCachePath \"$(node scripts/shared/validation-cache.mjs vitest)\"",
+    "test:coverage": "pnpm --filter @nexsignvault/contracts test:coverage && pnpm --filter @nexsignvault/validation test:coverage && pnpm --filter @nexsignvault/mock-backend test:coverage && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault test:coverage && vitest run --coverage --fsModuleCachePath \"$(node scripts/shared/validation-cache.mjs vitest)\"",
+    "quality": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:coverage && pnpm --filter @nexsignvault/web build && node scripts/build/verify-mock-isolation.mjs",
+    "prepare": "pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && cd .. && husky .husky",
+    "build:workspace-deps": "pnpm --filter @nexsignvault/contracts build && pnpm --filter @nexsignvault/validation build && pnpm --filter @nexsignvault/mock-backend build",
+    "predev": "pnpm build:workspace-deps",
+    "dev": "vite",
+    "build": "pnpm build:workspace-deps && tsc -b && vite build",
+    "build:demo": "pnpm build:workspace-deps && tsc -b && vite build --mode demo",
+    "preview": "vite preview",
+    "pretest": "pnpm build:workspace-deps",
+    "lint:eslint:incremental": "eslint . --max-warnings=0 --cache --cache-strategy content --cache-location \"$(node scripts/shared/validation-cache.mjs eslint)\"",
+    "lint:styles:incremental": "stylelint \"**/src/**/*.css\" --cache --cache-strategy content --cache-location \"$(node scripts/shared/validation-cache.mjs stylelint)\"",
+    "lint:incremental": "pnpm lint:governance && pnpm quality:no-suppressions && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault build && pnpm build:workspace-deps && pnpm lint:eslint:incremental && pnpm lint:styles:incremental",
+    "format:check:incremental": "prettier --check . ../README.md ../AGENTS.md ../agents.config.json ../opencode.jsonc ../contracts ../.github ../.husky ../.serena ../.vscode --cache --cache-strategy content --cache-location \"$(node scripts/shared/validation-cache.mjs prettier)\"",
+    "test:incremental": "pnpm build:workspace-deps && pnpm --filter @nexsignvault/contracts exec vitest run --changed --passWithNoTests && pnpm --filter @nexsignvault/validation exec vitest run --changed --passWithNoTests && pnpm --filter @nexsignvault/mock-backend exec vitest run --changed --passWithNoTests && pnpm --filter @nexsignvault/eslint-plugin-nexsignvault exec vitest run --changed --passWithNoTests && vitest run --changed --passWithNoTests --fsModuleCachePath \"$(node scripts/shared/validation-cache.mjs vitest)\"",
+    "validate:incremental": "pnpm lint:incremental && pnpm typecheck && pnpm format:check:incremental && pnpm test:incremental",
+    "validate:affected": "node scripts/shared/affected-module-validation.mjs",
+    "lint:affected": "node scripts/shared/affected-module-validation.mjs lint",
+    "test:affected": "node scripts/shared/affected-module-validation.mjs test",
+    "quality:affected": "node scripts/shared/affected-module-validation.mjs quality"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "7.0.25",
+    "@nex-ui/react": "file:vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz",
+    "@nexsignvault/contracts": "workspace:*",
+    "@nexsignvault/validation": "workspace:*",
+    "@tanstack/react-query": "^5.108.9",
+    "i18next": "27.2.16",
+    "pdfjs-dist": "6.5.438",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-hook-form": "7.94.0",
+    "react-i18next": "18.0.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@nexsignvault/eslint-config": "workspace:*",
+    "@nexsignvault/eslint-plugin-nexsignvault": "workspace:*",
+    "@nexsignvault/mock-backend": "workspace:*",
+    "@nexsignvault/typescript-config": "workspace:*",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.1",
+    "@types/node": "24.19.5",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@typescript-eslint/parser": "8.77.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "9.39.5",
+    "husky": "9.1.7",
+    "jscpd": "5.4.4",
+    "jsdom": "31.3.0",
+    "knip": "6.57.0",
+    "msw": "3.0.13",
+    "postcss": "8.5.35",
+    "prettier": "3.10.3",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-static-copy": "4.1.1",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  },
+  "knip": {
+    "workspaces": {
+      ".": {
+        "entry": [
+          "vitest.base.config.ts"
+        ]
+      },
+      "packages/mock-backend": {
+        "entry": [
+          "src/browser.ts"
+        ]
+      }
+    }
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

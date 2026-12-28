@@ -1,0 +1,14 @@
+{
+  "extends": "../typescript-config/node.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "noEmit": true,
+    "types": ["node", "vitest/globals"],
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.validation.test.tsbuildinfo"
+  },
+  "include": ["src", "tests"]
+}

@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "settings": "Settings",
+    "overview": "Overview",
+    "envelopes": "Envelopes",
+    "documents": "Documents",
+    "templates": "Templates",
+    "contacts": "Contacts"
+  },
+  "primaryNav": "Primary navigation",
+  "workspace": "Workspace"
+}

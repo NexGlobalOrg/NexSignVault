@@ -1,0 +1,93 @@
+{
+  "actions": {
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "retry": "Tentar novamente"
+  },
+  "language": {
+    "label": "Idioma",
+    "portugueseBrazil": "Português (Brasil)",
+    "english": "English",
+    "updating": "Atualizando idioma"
+  },
+  "theme": {
+    "label": "Preferência de tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
+  },
+  "app": {
+    "closeMenu": "Fechar menu",
+    "collapseMenu": "Recolher menu",
+    "openMenu": "Abrir menu",
+    "openProfile": "Abrir perfil",
+    "searchDocuments": "Buscar em tudo",
+    "searchShortcut": "Buscar",
+    "clearSearch": "Limpar busca",
+    "loadingEnvelopes": "Carregando envelopes…",
+    "refreshingEnvelopes": "Atualizando envelopes…",
+    "retryingEnvelopeQuery": "Tentando buscar envelopes novamente…",
+    "searchingEnvelopes": "Buscando envelopes…",
+    "waitingForConnection": "Aguardando conexão…",
+    "notFoundTitle": "Página não encontrada",
+    "notFoundDetail": "Esta página não existe ou não está disponível.",
+    "goToDashboard": "Ir para o painel",
+    "starting": "Preparando o NexSignVault…",
+    "startupError": "Não foi possível iniciar o NexSignVault. Tente novamente.",
+    "searching": "Buscando…",
+    "startupStages": {
+      "preferences": "Carregando preferências…",
+      "configuration": "Validando configuração…",
+      "translations": "Carregando traduções…",
+      "infrastructure": "Preparando serviços do espaço de trabalho…",
+      "session": "Restaurando sua sessão…",
+      "workspace": "Carregando contexto do espaço de trabalho…"
+    },
+    "loadingPage": "Carregando página…"
+  },
+  "footer": {
+    "brand": "NexSignVault"
+  },
+  "toast": {
+    "close": "Fechar aviso",
+    "createDraftSuccess": "Rascunho criado. Você pode continuar editando quando quiser.",
+    "languageChangeFailed": "Não foi possível alterar o idioma."
+  },
+  "workspace": {
+    "current": "Seu espaço atual",
+    "spaces": "Seus espaços",
+    "scope": "Escopo do espaço ativo",
+    "loading": "Carregando espaço"
+  },
+  "profile": {
+    "loading": "Carregando perfil",
+    "loadError": "Não foi possível carregar o perfil",
+    "loadErrorDetail": "Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente",
+    "retrying": "Tentando carregar a sessão novamente"
+  },
+  "time": {
+    "now": "Agora",
+    "today": "Hoje"
+  },
+  "fileSize": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB"
+  },
+  "fileTypes": {
+    "file": "Arquivo",
+    "pdf": "PDF"
+  },
+  "pagination": {
+    "currentPage": "Página {{page}} de {{total}}",
+    "firstPage": "Primeira página",
+    "lastPage": "Última página",
+    "nextPage": "Próxima página",
+    "page": "Página {{page}}",
+    "pageSize": "Itens por página",
+    "previousPage": "Página anterior",
+    "range": "Exibindo {{from}}–{{to}} de {{total}}"
+  }
+}

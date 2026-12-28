@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">NexSignVault icon</title>
+  <rect width="256" height="256" fill="#101012"/><g transform="translate(51 51) scale(1.54)"><path d="M50 7 C63 14 77 18 90 20 V48 C90 72 73 87 50 96 C27 87 10 72 10 48 V20 C23 18 37 14 50 7 Z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+    <g fill="#FFFFFF" transform="translate(29 28) scale(.064) translate(-299 -324)">
+      <path d="M299 530 V417 C299 361 350 329 421 329 C459 329 486 345 512 367 L794 607 V379 L954 324 V625 C954 707 870 758 762 756 C739 756 728 745 712 732 L470 526 C423 486 379 470 335 496 C319 505 306 515 299 530 Z"/><path d="M299 943 V681 C299 620 351 570 454 569 C471 569 480 578 497 592 L746 805 C785 838 836 842 875 822 C906 806 933 782 954 758 V856 C954 910 911 947 851 947 H782 C748 947 722 935 695 913 L455 717 V871 Z"/>
+    </g></g>
+</svg>

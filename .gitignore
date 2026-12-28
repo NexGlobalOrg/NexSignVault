@@ -1,0 +1,83 @@
+# Installed dependencies and local package-manager state
+node_modules/
+/.pnpm-store/
+/.npm/
+/.husky/_/
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Reproducible workspace build output
+/frontend/dist/
+/frontend/packages/*/dist/
+/frontend/storybook-static/
+*.tsbuildinfo
+
+# Local validation and tool caches
+/.cache/
+/frontend/.cache/
+/.vite/
+/frontend/.vite/
+/.turbo/
+/frontend/.turbo/
+/.next/
+/frontend/.next/
+
+# Test reports and coverage
+coverage/
+/.playwright-mcp/
+/frontend/.playwright-mcp/
+/test-results/
+/frontend/test-results/
+/playwright-report/
+/frontend/playwright-report/
+
+# Temporary package archives, screenshots, logs, and build artifacts
+*.tgz
+!/frontend/vendor/*.tgz
+*.zip
+*.log
+*.tmp
+*.temp
+*.out
+/.playwright-*.png
+/playwright-*.png
+
+# Environment files and private credentials
+.env
+.env.*
+!.env.example
+!.env.template
+!/frontend/.env.demo
+!/frontend/.env.development
+!/frontend/.env.test
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+id_ecdsa
+
+# Canonical Graphify output is repository-root graphify-out; nested generated trees are ignored
+/*/graphify-out/
+# Future dated snapshots require deliberate retention; existing tracked snapshots remain
+/graphify-out/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
+
+# Disposable Graphify caches and build state; graph, report, visualization, manifest, labels, and root marker stay eligible
+**/graphify-out/cache/
+**/graphify-out/.graphify_build_state.json
+**/graphify-out/.graphify_partition_cache.json
+**/graphify-out/.graphify_labels.pending.json
+
+# Operating-system and editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.#*

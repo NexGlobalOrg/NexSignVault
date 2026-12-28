@@ -1,0 +1,14 @@
+{
+  "minTokens": 80,
+  "minLines": 10,
+  "format": ["javascript", "typescript", "jsx", "tsx"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.generated.*",
+    "public/mockServiceWorker.js"
+  ],
+  "reporters": ["console"],
+  "threshold": 0
+}

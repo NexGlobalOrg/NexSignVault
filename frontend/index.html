@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Protótipo NexSignVault para explorar fluxos de documentos com dados fictícios."
+    />
+    <meta name="theme-color" content="#f6f7f9" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/branding/nexsignvault-icon-light.svg"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/branding/nexsignvault-icon-dark.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>NexSignVault — Documentos em movimento</title>
+    <script>
+      const prebootstrap = __NEX_PREBOOTSTRAP_CONFIGURATION__;
+      let themePreference = null;
+      let languagePreference = null;
+      let legacyLanguagePreference = null;
+      try {
+        themePreference = localStorage.getItem("nex-ui:theme-preference");
+      } catch {
+        themePreference = null;
+      }
+      try {
+        languagePreference = localStorage.getItem("nexsignvault.locale");
+        legacyLanguagePreference = localStorage.getItem("nexdoc.locale");
+      } catch {
+        languagePreference = null;
+      }
+      const systemDark =
+        typeof matchMedia === "function" &&
+        matchMedia("(prefers-color-scheme: dark)").matches;
+      const dark =
+        themePreference === "dark" ||
+        (themePreference !== "light" && systemDark);
+      document.documentElement.dataset.nexTheme = dark ? "dark" : "light";
+      const locale = Object.hasOwn(prebootstrap.messages, languagePreference)
+        ? languagePreference
+        : Object.hasOwn(prebootstrap.messages, legacyLanguagePreference)
+          ? legacyLanguagePreference
+          : Object.hasOwn(prebootstrap.messages, prebootstrap.defaultLocale)
+            ? prebootstrap.defaultLocale
+            : "pt-BR";
+      document.documentElement.lang = locale;
+      document.documentElement.style.setProperty(
+        "--nex-color-primary",
+        prebootstrap.primary,
+      );
+      document.documentElement.style.setProperty(
+        "--nex-color-primary-foreground",
+        prebootstrap.primaryForeground,
+      );
+      document.documentElement.style.setProperty(
+        "--nex-font-family-sans",
+        prebootstrap.sans,
+      );
+      let prebootstrapFailed = false;
+      function showPrebootstrapError() {
+        prebootstrapFailed = true;
+        const loading = document.getElementById("prebootstrap-loading");
+        const error = document.getElementById("prebootstrap-error");
+        if (loading && error) {
+          loading.hidden = true;
+          error.hidden = false;
+        }
+      }
+      window.addEventListener(
+        "error",
+        (event) => {
+          if (
+            (event.target instanceof HTMLScriptElement &&
+              event.target.type === "module") ||
+            (event.target === window &&
+              document.getElementById("prebootstrap-loading"))
+          ) {
+            showPrebootstrapError();
+          }
+        },
+        true,
+      );
+      window.setTimeout(() => {
+        if (document.getElementById("prebootstrap-loading")) {
+          showPrebootstrapError();
+        }
+      }, 30000);
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="prebootstrap">
+        <div class="prebootstrap-content">
+          <div class="prebootstrap-identity">
+            <img
+              id="prebootstrap-logo"
+              src="/branding/nexsignvault-icon-light.svg"
+              alt=""
+              width="48"
+              height="48"
+            />
+            <strong>NexSignVault</strong>
+          </div>
+          <div id="prebootstrap-loading" class="prebootstrap-feedback">
+            <span id="prebootstrap-message" role="status"></span>
+            <div
+              id="prebootstrap-progress"
+              class="prebootstrap-progress"
+              role="progressbar"
+            >
+              <span></span>
+            </div>
+          </div>
+          <div id="prebootstrap-error" hidden role="alert">
+            <p id="prebootstrap-error-message"></p>
+            <button
+              type="button"
+              onclick="window.location.reload()"
+              id="prebootstrap-retry"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const startupMessages = prebootstrap.messages[locale];
+      document.getElementById("prebootstrap-logo").src =
+        `/branding/nexsignvault-icon-${dark ? "dark" : "light"}.svg`;
+      document.getElementById("prebootstrap-message").textContent =
+        startupMessages.starting;
+      document
+        .getElementById("prebootstrap-progress")
+        .setAttribute("aria-label", startupMessages.starting);
+      document.getElementById("prebootstrap-error-message").textContent =
+        startupMessages.error;
+      document.getElementById("prebootstrap-retry").textContent =
+        startupMessages.retry;
+      if (prebootstrapFailed) showPrebootstrapError();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

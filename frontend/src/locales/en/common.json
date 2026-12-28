@@ -1,0 +1,93 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again"
+  },
+  "language": {
+    "label": "Language",
+    "portugueseBrazil": "Português (Brasil)",
+    "english": "English",
+    "updating": "Updating language"
+  },
+  "theme": {
+    "label": "Theme preference",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "app": {
+    "closeMenu": "Close menu",
+    "collapseMenu": "Collapse menu",
+    "openMenu": "Open menu",
+    "openProfile": "Open profile",
+    "searchDocuments": "Search everything",
+    "searchShortcut": "Search",
+    "clearSearch": "Clear search",
+    "loadingEnvelopes": "Loading envelopes…",
+    "refreshingEnvelopes": "Refreshing envelopes…",
+    "retryingEnvelopeQuery": "Retrying envelope request…",
+    "searchingEnvelopes": "Searching envelopes…",
+    "waitingForConnection": "Waiting for a connection…",
+    "notFoundTitle": "Page not found",
+    "notFoundDetail": "This page does not exist or is not available.",
+    "goToDashboard": "Go to dashboard",
+    "starting": "Preparing NexSignVault…",
+    "startupError": "NexSignVault could not start. Please try again.",
+    "searching": "Searching…",
+    "startupStages": {
+      "preferences": "Loading preferences…",
+      "configuration": "Validating configuration…",
+      "translations": "Loading translations…",
+      "infrastructure": "Preparing workspace services…",
+      "session": "Restoring your session…",
+      "workspace": "Loading workspace context…"
+    },
+    "loadingPage": "Loading page…"
+  },
+  "footer": {
+    "brand": "NexSignVault"
+  },
+  "toast": {
+    "close": "Close notification",
+    "createDraftSuccess": "Draft created. You can continue editing it later.",
+    "languageChangeFailed": "The language could not be changed."
+  },
+  "workspace": {
+    "current": "Current workspace",
+    "spaces": "Your workspaces",
+    "scope": "Active workspace scope",
+    "loading": "Loading workspace"
+  },
+  "profile": {
+    "loading": "Loading profile",
+    "loadError": "Profile could not be loaded",
+    "loadErrorDetail": "Check your connection and try again.",
+    "retry": "Retry",
+    "retrying": "Retrying session"
+  },
+  "time": {
+    "now": "Now",
+    "today": "Today"
+  },
+  "fileSize": {
+    "byte": "B",
+    "kibibyte": "KiB",
+    "mebibyte": "MiB",
+    "gibibyte": "GiB"
+  },
+  "fileTypes": {
+    "file": "File",
+    "pdf": "PDF"
+  },
+  "pagination": {
+    "currentPage": "Page {{page}} of {{total}}",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "nextPage": "Next page",
+    "page": "Page {{page}}",
+    "pageSize": "Items per page",
+    "previousPage": "Previous page",
+    "range": "Showing {{from}}–{{to}} of {{total}}"
+  }
+}

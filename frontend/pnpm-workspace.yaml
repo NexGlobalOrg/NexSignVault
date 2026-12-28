@@ -1,0 +1,24 @@
+packages:
+  - packages/*
+overrides:
+  rollup: 4.59.0
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - "@typescript-eslint/eslint-plugin@8.77.0"
+  - "@typescript-eslint/parser@8.77.0"
+  - "@typescript-eslint/project-service@8.77.0"
+  - "@typescript-eslint/scope-manager@8.77.0"
+  - "@typescript-eslint/tsconfig-utils@8.77.0"
+  - "@typescript-eslint/type-utils@8.77.0"
+  - "@typescript-eslint/types@8.77.0"
+  - "@typescript-eslint/typescript-estree@8.77.0"
+  - "@typescript-eslint/utils@8.77.0"
+  - "@typescript-eslint/visitor-keys@8.77.0"
+  - globals@17.15.1
+  - typescript-eslint@8.77.0
+  - "@hookform/resolvers@7.0.25"
+  - "@typescript-eslint/rule-tester@8.77.0"
+permissions:
+  "@alvarolorentedev/opencode-flowgraph":
+    skills: false
