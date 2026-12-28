@@ -7,12 +7,23 @@
  *
  */
 const automatedDependencySubject = /^build\(deps(?:-dev)?\): (?:Bump|bump) \S/u;
+/**
+ * Matches a GitHub-generated squash subject whose Conventional header fits the
+ * line limit before GitHub appends its pull request number suffix.
+ *
+ * @remarks
+ * Squash subjects are the pull request title plus ` (#NN)`; the validator
+ * checks the original title length, so the generated suffix is ignored.
+ *
+ */
+const generatedSquashSubject = /^.{1,72} \(#\d+\)$/u;
 
 export default {
   extends: ["@commitlint/config-conventional"],
   ignores: [
     (message) =>
-      automatedDependencySubject.test(message.split(/\r?\n/u)[0] ?? ""),
+      automatedDependencySubject.test(message.split(/\r?\n/u)[0] ?? "") ||
+      generatedSquashSubject.test(message.split(/\r?\n/u)[0] ?? ""),
   ],
   rules: {
     "type-enum": [

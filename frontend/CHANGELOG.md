@@ -5,6 +5,10 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- [IMP-0105 — GitHub squash subject suffix allowance](docs/implementation-plan/0105-github-squash-subject-suffix.md): COMPLETED: accept GitHub's generated ` (#N)` squash subject suffix when the underlying Conventional header fits the 72-character limit, restoring the main push Quality workflow after PR #19; `pnpm quality` passes with 674 tests.
+
 ### Changed
 
 - [IMP-0104 — Agent and skill naming governance](docs/implementation-plan/0104-agent-and-skill-naming-governance.md): COMPLETED: rename repository-owned agents and skills to approved ownership-prefixed kebab-case names, add the `frontend-component-testing` skill, and enforce naming, ownership, reference, and discovery rules with unit tests.
