@@ -10,7 +10,8 @@ updated: 2026-12-28
 completed: null
 related_implementations: []
 related_issues: []
-related_pull_requests: []
+related_pull_requests:
+  - "https://github.com/NexGlobalOrg/NexSignVault/pull/21"
 related_decisions: []
 depends_on: []
 remediation_of:
@@ -227,7 +228,7 @@ Consolidation decisions:
 
 Expanded enforcement: existing documentation/governance validators must enforce allowed documentation structure and naming, rejection of date/timestamp/temporary milestone/snapshot directories and files, no empty documentation directories, valid internal links/asset references, implementation-record naming/ownership, and preserved conventional/sequential/asset exclusions. Integrate with existing canonical lint commands; add positive/negative tests; do not duplicate validators, Husky or CI logic.
 
-Unresolved findings preserved from removed NexSignVault/frontend audit reports: dependency license/advisory review and local secret scanning not run; environment files explicit unignore confirmation; full module-by-module responsibilities/complexity/source-doc semantic review; complete responsive/theme/accessibility/visual regression evidence and baselines; NexSignVault coverage evidence and i18n error/format review; readiness/compliance items remain not fully verified as recorded in removed matrix; no production backend/cloud/deployment is claimed. Cross-repository Nex UI catalog gaps are preserved in the Nex UI implementation record.
+Unresolved findings preserved from removed NexSignVault/frontend audit reports: dependency license/advisory review and local secret scanning not run; `.env.demo`, `.env.development`, and `.env.test` are explicitly unignored and their non-secret content was not inspected; full module-by-module responsibilities/complexity/source-doc semantic review; complete keyboard/screen-reader/accessibility/theme/visual regression evidence and baselines; NexSignVault coverage evidence and i18n error/format review; no Storybook setup or production-build script; the frontend JS bundle is 504.63 kB (155.12 kB gzip) and triggers the >500 kB warning, with no runtime performance profile or bundle-size budget established; readiness/compliance items remain not fully verified as recorded in the removed matrix; no production backend/cloud/deployment is claimed. Cross-repository Nex UI catalog gaps are preserved in the Nex UI implementation record.
 
 ## 42. Exact enforcement impact and rename exclusions
 

@@ -32,9 +32,9 @@ with the [Nex UI motion contract](../../../../nex-ui/docs/design/motion-system.m
 
 ## Surfaces in this application
 
-The current integration and its evidence are tracked in the
-this document's [motion integration checklist and surface matrix](./motion-system.md#motion-integration-checklist-and-surface-matrix).
-Update that record whenever a surface is added, removed, or verified. Keep
+The current integration and its evidence are tracked in the motion integration
+checklist and surface matrix below. Update that record whenever a surface is
+added, removed, or verified. Keep
 implementation, automated evidence, and visual inspection as separate status
 fields; do not infer a visual pass from source or tests.
 
@@ -53,7 +53,7 @@ contains the behavior; `UNIT_VERIFIED` and `BUILD_VERIFIED` are limited to the
 named checks. `NOT_VERIFIED` is intentional and must not be read as a pass. Manual visual
 inspection is recorded below for the explicitly listed viewports and states.
 
-## Durable checklist
+### Durable checklist
 
 - [x] Define shared semantic motion tokens and reduced-motion overrides in
       Nex UI.
@@ -71,7 +71,7 @@ inspection is recorded below for the explicitly listed viewports and states.
 - [x] Record any visual defects found during manual inspection and verify
       their fixes.
 
-## Surface matrix
+### Surface matrix
 
 | Surface                                                   | Motion behavior implemented                                                                              | Reduced/accessibility behavior                                                                          | Automated evidence                                                                                                                  | Visual evidence                                                                                                |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ inspection is recorded below for the explicitly listed viewports and states.
 | Loading, error, empty, and progress states                | Shared loading animations use Nex UI tokens                                                              | Reduced-motion rules disable indefinite loading animation without removing status or progress semantics | `IMPLEMENTED`; existing query status and feedback tests cover semantics, not visual timing                                          | `NOT_VERIFIED`                                                                                                 |
 | Theme switching                                           | Theme preference changes through `ThemeSwitcher`; no blanket color-transition rule is added              | Nex UI `Select` and consumer-localized labels remain available in all preferences                       | `IMPLEMENTED`; existing theme-switcher test                                                                                         | Profile `ThemeSwitcher` visually changed the portal between light and dark                                     |
 
-## Recorded verification
+### Recorded verification
 
 Verified locally:
 

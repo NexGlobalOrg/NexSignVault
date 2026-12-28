@@ -16,7 +16,7 @@ owns generic controls, tokens, themes, and shared patterns.
 3. [Visual anti-patterns](./anti-patterns.md) capture recurring defects with
    concrete incorrect/correct examples and review checks.
 4. [Nex UI design governance](../../../../nex-ui/docs/design/README.md) and
-   [shared composition patterns](../../../../nex-ui/docs/design/COMPOSITION_PATTERNS.md)
+   [shared composition patterns](../../../../nex-ui/docs/design/composition-patterns.md)
    define public design-system and application-independent contracts.
 5. Implementation workflows: [visual quality](../../../.github/skills/frontend-accessibility/SKILL.md),
    [product completeness](../../../.github/skills/frontend-development/SKILL.md),
