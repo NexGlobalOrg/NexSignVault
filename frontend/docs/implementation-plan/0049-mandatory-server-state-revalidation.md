@@ -513,8 +513,8 @@ None at planning time.
 - [Async feedback](../engineering/ASYNC_FEEDBACK.md)
 - [Architectural contracts](../architecture/ARCHITECTURAL_CONTRACTS.md)
 - [Quality gates](../engineering/QUALITY_GATES.md)
-- [Frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md)
-- [Product completeness skill](../../.github/skills/product-completeness/SKILL.md)
+- [Frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md)
+- [Product completeness skill](../../../.github/skills/frontend-development/SKILL.md)
 - [CHANGELOG](../../CHANGELOG.md)
 
 ## 38. Final Outcome

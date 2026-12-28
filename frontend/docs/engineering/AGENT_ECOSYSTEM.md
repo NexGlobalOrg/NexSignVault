@@ -3,26 +3,34 @@
 ## Scope and discovery
 
 Open the repository root as the VS Code workspace; the shared editor settings
-resolve frontend tools from `frontend/`. Frontend-specific customizations stay
-in `frontend/.github/agents/` and `frontend/.github/skills/`. The six profiles
-below own existing frontend capabilities only. No backend directory or
-backend agent is defined.
+resolve frontend tools from `frontend/`. Copilot custom agents and skills are
+discovered from the repository-root `.github/agents/` and `.github/skills/`
+directories. The six profiles below own existing frontend and repository
+capabilities only. No backend directory or backend agent is defined.
 
 ## Activation and ownership matrix
 
-| Request or finding                                                      | Agent                   | Canonical skill               | Mode           |
-| ----------------------------------------------------------------------- | ----------------------- | ----------------------------- | -------------- |
-| Feature composition, module ownership, dependency direction             | `frontend-architect`    | `frontend-architecture`       | Implementation |
-| Mock API, persistence, fixtures, demo isolation                         | `mock-backend-engineer` | `mock-backend`                | Implementation |
-| Accessible transitions, presence, reduced motion                        | `motion-specialist`     | `motion-system`               | Implementation |
-| Source declarations, OpenAPI, generated contract documentation          | `source-documentation`  | `source-code-documentation`   | Implementation |
-| A concrete lint, type, architecture, dependency, or unit-test failure   | `quality-gate-engineer` | `quality-gate-integrity`      | Implementation |
-| Implementation records, changelog, commit trailers, or Git range checks | `quality-gate-engineer` | `implementation-traceability` | Implementation |
-| Repository-wide policy or requirement assessment                        | `compliance-auditor`    | `project-compliance-audit`    | Read-only      |
+| Request or finding                                                      | Agent                           | Canonical skill                 | Mode           |
+| ----------------------------------------------------------------------- | ------------------------------- | ------------------------------- | -------------- |
+| Feature composition, module ownership, dependency direction             | `frontend-architecture`         | `frontend-architecture`         | Implementation |
+| Mock API, persistence, fixtures, demo isolation                         | `frontend-mock-backend`         | `frontend-mock-backend`         | Implementation |
+| Accessible transitions, presence, reduced motion                        | `frontend-motion-system`        | `frontend-motion-system`        | Implementation |
+| Source declarations, OpenAPI, generated contract documentation          | `frontend-source-documentation` | `frontend-source-documentation` | Implementation |
+| A concrete lint, type, architecture, dependency, or unit-test failure   | `frontend-quality-validation`   | `frontend-quality-validation`   | Implementation |
+| Implementation records, changelog, commit trailers, or Git range checks | `frontend-quality-validation`   | `repository-governance`         | Implementation |
+| Repository-wide policy or requirement assessment                        | `repository-compliance`         | `repository-compliance`         | Read-only      |
 
-Use the compliance auditor to gather evidence, not to make changes. Choose one
-implementation owner for a bounded change and involve the quality-gate
-engineer only when a concrete gate finding needs remediation. Combine skills
+Names use approved ownership prefixes: `frontend-` for frontend-application
+capabilities, `repository-` for repository-wide governance, compliance, and
+release validation, and `backend-` reserved for a future backend application.
+The `frontend-development` and `frontend-accessibility` and
+`frontend-component-testing` skills have no dedicated agent profile; they are
+activated by the owning implementation agent for that work.
+
+Use the `repository-compliance` agent to gather evidence, not to make changes.
+Choose one implementation owner for a bounded change and involve the
+`frontend-quality-validation` agent only when a concrete gate finding needs
+remediation. Combine skills
 when a task crosses responsibilities; the skill remains the detailed
 procedure, while the agent profile identifies ownership and constraints.
 
@@ -39,7 +47,7 @@ procedure, while the agent profile identifies ownership and constraints.
 These complexity labels guide scope selection; they do not authorize broader
 changes. Root `contracts/` remains the canonical API source outside the
 frontend workspace. There is no dedicated contract-generation agent yet;
-use the source-documentation specialist only for documentation tasks and
+use the `frontend-source-documentation` agent only for documentation tasks and
 escalate contract-generation ownership rather than inventing a new workflow.
 
 ## Handoff and permissions
@@ -48,7 +56,7 @@ The profiles do not declare automatic `handoffs` or an orchestrator. Pass a
 concise handoff containing the requirement, changed paths, evidence, remaining
 risks, and exact validation status when changing roles. Implementation profiles
 use the editor's default tool access and must follow their profile constraints.
-The compliance auditor is restricted to `read` and `search` tools and must not
+The `repository-compliance` agent is restricted to `read` and `search` tools and must not
 edit files or invoke mutating commands.
 
 All roles preserve the permanent unit-test-only strategy across both

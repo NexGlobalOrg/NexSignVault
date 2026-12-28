@@ -18,7 +18,7 @@ import {
 const fixtureDocuments = {
   antiPatternsHeading: "## Other examples",
   frontendInstructionsHeading: "# Web application instructions",
-  qualityHeading: "## Visual quality workflow",
+  qualityHeading: "## Frontend accessibility workflow",
   uxAntiPatternsReference: "docs/ux/ANTI_PATTERNS.md",
   uxGuidelinesReference: "docs/ux/GUIDELINES.md",
   uxArchetypesReference: "docs/ux/PAGE_ARCHETYPES.md",
@@ -97,7 +97,7 @@ function createValidDocuments() {
       fixtureDocuments.frontendInstructionsHeading,
       "",
       fixtureDocuments.uxReadmeReference,
-      "visual-quality/SKILL.md",
+      "frontend-accessibility/SKILL.md",
       "visual self-review",
       "measurable visual standards AI-generated UI anti-patterns visual quality gate browser inspection",
       "before-and-after screenshots Storybook examples visually unverified",
@@ -226,7 +226,7 @@ describe("inspectDesignGovernance", () => {
       `${designGovernancePaths.frontendAgents} is missing the required design governance reference "docs/ux/README.md".`,
     );
     expect(findings).toContain(
-      `${designGovernancePaths.frontendAgents} is missing the required design governance reference "visual-quality/SKILL.md".`,
+      `${designGovernancePaths.frontendAgents} is missing the required design governance reference "frontend-accessibility/SKILL.md".`,
     );
   });
 });

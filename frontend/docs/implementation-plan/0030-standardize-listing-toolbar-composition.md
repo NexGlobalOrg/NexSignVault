@@ -245,7 +245,7 @@ Planned; to be replaced with verified implementation outcomes.
 - `src/locales/en/secondary.json`, `src/locales/pt-BR/secondary.json`,
   `src/locales/en/common.json`, `src/locales/pt-BR/common.json`.
 - Related presentation tests and test support fixtures.
-- `.github/skills/visual-quality/SKILL.md`, `docs/ux/PAGE_ARCHETYPES.md`,
+- `.github/skills/frontend-accessibility/SKILL.md`, `docs/ux/PAGE_ARCHETYPES.md`,
   `docs/architecture/COMPONENT_INVENTORY.md`, record and changelog.
 
 ## 18. Public API and Contract Changes
@@ -376,7 +376,7 @@ None at planning time.
 - [UX guidelines](../ux/GUIDELINES.md)
 - [Page archetypes](../ux/PAGE_ARCHETYPES.md)
 - [Visual anti-patterns](../ux/ANTI_PATTERNS.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 - [Component inventory](../architecture/COMPONENT_INVENTORY.md)
 
 ## 38. Final Outcome

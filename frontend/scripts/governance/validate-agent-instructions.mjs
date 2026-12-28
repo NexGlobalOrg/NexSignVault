@@ -33,8 +33,9 @@ const agentFileName = "AGENTS.md";
  *
  * @remarks
  *
- * Skill paths are interpreted relative to the frontend workspace unless
- * explicitly prefixed with `frontend/`.
+ * Skill paths resolve from the repository root `.github/skills/` boundary;
+ * legacy `frontend/`-prefixed paths are still extracted and then reported as
+ * missing so stale references cannot pass validation.
  *
  */
 const skillReferencePattern =
@@ -48,17 +49,51 @@ const skillReferencePattern =
  * similarly named sibling paths.
  *
  */
-const customAgentDirectory = "frontend/.github/agents/";
+const customAgentDirectory = ".github/agents/";
 /**
  * Canonical path shape for discoverable Copilot custom-agent profiles.
  *
  * @remarks
- * Profiles are scoped to the frontend workspace and use VS Code's `.agent.md`
- * filename convention.
+ * Profiles live in the repository-root `.github/agents/` directory and use
+ * VS Code's `.agent.md` filename convention.
  *
  */
-const customAgentPathPattern =
-  /^frontend\/\.github\/agents\/([a-z0-9-]+)\.agent\.md$/;
+const customAgentPathPattern = /^\.github\/agents\/([a-z0-9-]+)\.agent\.md$/;
+/**
+ * Allowed ownership prefixes for repository-owned custom-agent names.
+ *
+ * @remarks
+ * Frontend capabilities use `frontend-`, cross-cutting repository capabilities
+ * use `repository-`, and `backend-` is reserved for a future backend
+ * application.
+ *
+ */
+const customAgentNamePrefixes = new Set(["frontend", "repository", "backend"]);
+
+/**
+ * Reports whether a custom-agent name starts with an approved ownership prefix.
+ *
+ * @remarks
+ * Kebab-case segments split on hyphens; the first segment must be an approved
+ * ownership prefix and at least one descriptor segment must follow.
+ *
+ * @param name - Custom-agent identifier from the registry.
+ *
+ * @returns Whether the identifier carries an approved ownership prefix.
+ *
+ */
+function hasCustomAgentOwnershipPrefix(name) {
+  const [prefix, ...segments] = name.split("-");
+  return customAgentNamePrefixes.has(prefix ?? "") && segments.length > 0;
+}
+/**
+ * Marker file that proves a backend application exists.
+ *
+ * @remarks
+ * The reserved `backend-` prefix is rejected while this marker is absent.
+ *
+ */
+const backendApplicationMarker = "backend/go.mod";
 /**
  * Tool identifiers permitted for profiles that cannot modify repository state.
  *
@@ -316,7 +351,11 @@ function registerCustomAgentProfile(profile, registry, repositoryFiles) {
   }
 
   const { name, path, mode, ownerSkill, capabilities } = profile;
-  const findings = validateCustomAgentName(name, registry.names);
+  const findings = validateCustomAgentName(
+    name,
+    registry.names,
+    repositoryFiles,
+  );
   findings.push(...validateCustomAgentPath(name, path, registry));
   findings.push(...validateCustomAgentMode(name, mode));
   findings.push(...validateCustomAgentOwner(name, ownerSkill, repositoryFiles));
@@ -369,7 +408,7 @@ function validateCustomAgentMode(name, mode) {
 function validateCustomAgentOwner(name, ownerSkill, repositoryFiles) {
   const isOwnedSkill =
     typeof ownerSkill === "string" &&
-    /^frontend\/\.github\/skills\/[a-z0-9-]+\/SKILL\.md$/.test(ownerSkill) &&
+    /^\.github\/skills\/[a-z0-9-]+\/SKILL\.md$/.test(ownerSkill) &&
     repositoryFiles.has(ownerSkill);
 
   return isOwnedSkill
@@ -635,19 +674,34 @@ function validateCustomAgentSections(filePath, content, requiredSections) {
  *
  * @param names - Previously registered names.
  *
+ * @param repositoryFiles - Git-visible repository-relative file paths.
+ *
  * @returns Findings for invalid or duplicate names.
  *
  */
-function validateCustomAgentName(name, names) {
+function validateCustomAgentName(name, names, repositoryFiles) {
   if (typeof name !== "string" || !/^[a-z0-9-]+$/.test(name)) {
     return ["Every custom agent must have a kebab-case name."];
   }
-  if (names.has(name)) {
-    return [`Custom agent name "${name}" is registered more than once.`];
+  const findings = [];
+  if (!hasCustomAgentOwnershipPrefix(name)) {
+    findings.push(
+      `Custom agent name "${name}" must use a frontend-, repository-, or backend- kebab-case prefix.`,
+    );
   }
-
+  if (
+    name.startsWith("backend-") &&
+    !repositoryFiles.has(backendApplicationMarker)
+  ) {
+    findings.push(
+      `Custom agent name "${name}" uses the reserved backend- prefix before a backend application exists.`,
+    );
+  }
+  if (names.has(name)) {
+    findings.push(`Custom agent name "${name}" is registered more than once.`);
+  }
   names.add(name);
-  return [];
+  return findings;
 }
 
 /**
@@ -670,9 +724,7 @@ function validateCustomAgentPath(name, path, registry) {
   const pathMatch =
     typeof path === "string" && path.match(customAgentPathPattern);
   if (typeof path !== "string" || pathMatch === null) {
-    return [
-      `${String(name)} must use frontend/.github/agents/<name>.agent.md.`,
-    ];
+    return [`${String(name)} must use .github/agents/<name>.agent.md.`];
   }
 
   const findings = [];
@@ -1200,8 +1252,7 @@ function resolveWorkspaceDocumentationReference(reference) {
  *
  * @remarks
  *
- * Unprefixed skill paths resolve from the frontend workspace; root-level
- * references use the explicit `frontend/` prefix.
+ * Skill paths resolve from the repository root `.github/skills/` boundary.
  *
  * @param filePath - Repository-relative path to the referring instruction file.
  *
@@ -1216,11 +1267,7 @@ function validateSkillReferences(filePath, content, repositoryFiles) {
   const findings = [];
 
   for (const reference of getSkillReferences(content)) {
-    const workspaceReference = reference.startsWith("frontend/")
-      ? reference
-      : `frontend/${reference}`;
-
-    if (!pathExists(workspaceReference, repositoryFiles)) {
+    if (!pathExists(reference, repositoryFiles)) {
       findings.push(`${filePath} references a missing skill: ${reference}.`);
     }
   }
@@ -1477,7 +1524,11 @@ function listRepositoryFiles() {
     { cwd: repositoryRoot, encoding: "utf8" },
   )
     .split("\0")
-    .filter((filePath) => filePath.length > 0);
+    .filter(
+      (filePath) =>
+        filePath.length > 0 &&
+        ts.sys.fileExists(resolve(repositoryRoot, filePath)),
+    );
 }
 
 /**

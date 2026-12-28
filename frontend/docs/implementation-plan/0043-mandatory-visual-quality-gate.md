@@ -37,7 +37,7 @@ cannot be performed. No E2E tests or application changes are introduced.
 
 NexSignVault already has:
 
-- `.github/skills/visual-quality/SKILL.md` with activation, workflow,
+- `.github/skills/frontend-accessibility/SKILL.md` with activation, workflow,
   binary visual gate, validation and boundaries.
 - `AGENTS.md` requiring the skill, measurable standards, anti-patterns and a
   recorded visual self-review, with unavailable browser inspection recorded as
@@ -126,7 +126,7 @@ design:check`, `pnpm agents:check`, `pnpm skills:check` and docs checks pass.
 
 ## 9. Existing Implementation Analysis
 
-- `frontend/.github/skills/visual-quality/SKILL.md` has a binary gate that
+- `frontend/.github/skills/frontend-accessibility/SKILL.md` has a binary gate that
   requires recording inspected screen/viewport/theme/states and not claiming
   PASS when browser inspection is unavailable, but does not require
   before-and-after screenshots, Storybook comparison, full category list, or
@@ -198,7 +198,7 @@ unstaged and report the boundary.
 ## 16. Detailed Implementation
 
 Made the rendered visual quality gate mandatory in
-`.github/skills/visual-quality/SKILL.md`, `AGENTS.md`, `docs/ux/README.md`, and
+`.github/skills/frontend-accessibility/SKILL.md`, `AGENTS.md`, `docs/ux/README.md`, and
 the `docs/ux/GUIDELINES.md` visual self-review. The instructions now require
 inspecting the rendered interface against the approved Resend-inspired visual
 identity for typography, spacing, alignment, component proportions, visual
@@ -218,7 +218,7 @@ application code, CSS, E2E tooling or unrelated changes were made.
 
 ## 17. Affected Files and Modules
 
-- `.github/skills/visual-quality/SKILL.md`
+- `.github/skills/frontend-accessibility/SKILL.md`
 - `AGENTS.md`
 - `docs/ux/README.md`, `docs/ux/GUIDELINES.md`
 - `scripts/documentation/validate-design-governance.mjs`,
@@ -352,7 +352,7 @@ ESLint plugin were reported as blockers rather than fixed or suppressed.
 - [Nex UI visual gate record](../../../../nex-ui/docs/implementation-plan/0035-mandatory-visual-quality-gate.md)
 - [UX guidelines](../ux/GUIDELINES.md)
 - [UX governance](../ux/README.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

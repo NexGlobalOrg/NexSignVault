@@ -397,7 +397,7 @@ None at planning time.
 - [Page archetypes](../ux/PAGE_ARCHETYPES.md)
 - [Visual anti-patterns](../ux/ANTI_PATTERNS.md)
 - [Brand identity](../branding/IDENTITY.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

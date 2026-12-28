@@ -1,8 +1,8 @@
 # Architecture review
 
 > Historical snapshot: the directory tree below records the workspace layout
-> observed during this review. Current frontend Copilot customizations live in
-> `frontend/.github/`.
+> observed during this review. Current Copilot customizations live in the
+> repository-root `.github/`.
 
 ## Observed structure
 

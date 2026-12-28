@@ -703,12 +703,12 @@ git commit \
 frontend/.github/skills/README.md
 frontend/.github/skills/SKILL_ACTIVATION.md
 frontend/.github/skills/frontend-architecture/SKILL.md
-frontend/.github/skills/mock-backend/SKILL.md
-frontend/.github/skills/motion-system/SKILL.md
-frontend/.github/skills/package-release-consumption/SKILL.md
-frontend/.github/skills/product-completeness/SKILL.md
-frontend/.github/skills/quality-gate-integrity/SKILL.md
-frontend/.github/skills/visual-quality/SKILL.md
+frontend/.github/skills/frontend-mock-backend/SKILL.md
+frontend/.github/skills/frontend-motion-system/SKILL.md
+frontend/.github/skills/repository-release-validation/SKILL.md
+frontend/.github/skills/frontend-development/SKILL.md
+frontend/.github/skills/frontend-quality-validation/SKILL.md
+frontend/.github/skills/frontend-accessibility/SKILL.md
 frontend/docs/implementation-plan/0066-skills-ecosystem-audit-and-improvement.md
 ```
 
@@ -719,12 +719,12 @@ git add -A -- \
     frontend/.github/skills/README.md \
     frontend/.github/skills/SKILL_ACTIVATION.md \
     frontend/.github/skills/frontend-architecture/SKILL.md \
-    frontend/.github/skills/mock-backend/SKILL.md \
-    frontend/.github/skills/motion-system/SKILL.md \
-    frontend/.github/skills/package-release-consumption/SKILL.md \
-    frontend/.github/skills/product-completeness/SKILL.md \
-    frontend/.github/skills/quality-gate-integrity/SKILL.md \
-    frontend/.github/skills/visual-quality/SKILL.md \
+    frontend/.github/skills/frontend-mock-backend/SKILL.md \
+    frontend/.github/skills/frontend-motion-system/SKILL.md \
+    frontend/.github/skills/repository-release-validation/SKILL.md \
+    frontend/.github/skills/frontend-development/SKILL.md \
+    frontend/.github/skills/frontend-quality-validation/SKILL.md \
+    frontend/.github/skills/frontend-accessibility/SKILL.md \
     frontend/docs/implementation-plan/0066-skills-ecosystem-audit-and-improvement.md
 # Stage only the CHANGELOG hunks for: IMP-0066
 git add -p -- frontend/CHANGELOG.md
@@ -2094,7 +2094,7 @@ pnpm -C nex-sign-vault/frontend implementation:validate -- --staged
 .husky/AGENTS.md
 .husky/commit-msg
 frontend/.github/AGENTS.md
-frontend/.github/skills/implementation-traceability/SKILL.md
+frontend/.github/skills/repository-governance/SKILL.md
 frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md
 frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md
 frontend/docs/implementation-plan/0086-mandatory-implementation-quality-gates.md
@@ -2110,7 +2110,7 @@ git add -A -- \
   .husky/AGENTS.md \
   .husky/commit-msg \
   frontend/.github/AGENTS.md \
-  frontend/.github/skills/implementation-traceability/SKILL.md \
+  frontend/.github/skills/repository-governance/SKILL.md \
   frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md \
   frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md \
   frontend/docs/implementation-plan/0086-mandatory-implementation-quality-gates.md \

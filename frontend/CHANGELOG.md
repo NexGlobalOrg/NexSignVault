@@ -5,6 +5,14 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- [IMP-0104 — Agent and skill naming governance](docs/implementation-plan/0104-agent-and-skill-naming-governance.md): COMPLETED: rename repository-owned agents and skills to approved ownership-prefixed kebab-case names, add the `frontend-component-testing` skill, and enforce naming, ownership, reference, and discovery rules with unit tests.
+
+### Changed
+
+- [IMP-0103 — Centralize GitHub configuration at the repository root](docs/implementation-plan/0103-centralize-github-configuration.md): COMPLETED: move Copilot custom agents and skills from `frontend/.github/` into root `.github/`, merge the GitHub instruction files, update configuration, validators, tests, and documentation, and reject future nested `.github` directories through a unit-tested quality-integrity rule; `pnpm quality` passed with 674 tests.
+
 ### Added
 
 - [IMP-0102 — Workspace FlowGraph orchestration](docs/implementation-plan/0102-workspace-flowgraph-orchestration.md): COMPLETED: document in `frontend/docs/engineering/WORKFLOW_AUTOMATION.md` and the root `AGENTS.md` that the same FlowGraph workflows also run from the `nex-workspace` directory for one, several, or all repositories, with canonical workspace definitions in `nex-workspace/.flowgraph`, a sanitized versioned copy in the organization staging, and unchanged per-repository branch, commit, pull request, review, CI, merge, and post-merge governance; pull request #17 was squash-merged as `ec35c57`, and this follow-up restores the squash body the merge dropped.

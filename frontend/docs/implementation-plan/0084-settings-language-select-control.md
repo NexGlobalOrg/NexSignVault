@@ -166,7 +166,7 @@ No implementation deviation. Browser inspection used the existing manual Playwri
 
 ## 37. Related Resources
 
-`docs/ux/README.md`, `docs/ux/GUIDELINES.md`, `.github/skills/visual-quality/SKILL.md`, `src/modules/settings/presentation/SettingsLanguageSection.tsx`, Nex UI `Select` public types, records IMP-0077 and IMP-0083.
+`docs/ux/README.md`, `docs/ux/GUIDELINES.md`, `.github/skills/frontend-accessibility/SKILL.md`, `src/modules/settings/presentation/SettingsLanguageSection.tsx`, Nex UI `Select` public types, records IMP-0077 and IMP-0083.
 
 ## 38. Final Outcome
 

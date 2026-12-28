@@ -254,7 +254,7 @@ None at planning time.
 - [Nex UI Dialog composition standard](../../../../nex-ui/docs/implementation-plan/0020-dialog-composition-standard.md)
 - [Nex UI design governance](../../../../nex-ui/docs/design/README.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md)
+- [Frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md)
 - [Template module instructions](../../src/modules/templates/AGENTS.md)
 
 ## 38. Final Outcome

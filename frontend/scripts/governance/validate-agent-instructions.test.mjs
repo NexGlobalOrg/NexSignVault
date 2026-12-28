@@ -22,10 +22,10 @@ const paths = {
   docsAgent: "frontend/docs/AGENTS.md",
   hooksBoundary: ".husky",
   hooksAgent: ".husky/AGENTS.md",
-  customizationsBoundary: "frontend/.github",
-  customizationsAgent: "frontend/.github/AGENTS.md",
-  customAgent: "frontend/.github/agents/example-agent.agent.md",
-  skill: "frontend/.github/skills/example/SKILL.md",
+  customizationsBoundary: ".github",
+  customizationsAgent: ".github/AGENTS.md",
+  customAgent: ".github/agents/frontend-example.agent.md",
+  skill: ".github/skills/frontend-example/SKILL.md",
   scriptBoundary: "frontend/scripts",
   scriptAgent: "frontend/scripts/AGENTS.md",
   packagesRoot: "frontend/packages",
@@ -87,7 +87,6 @@ const fixtureConfig = {
     },
   ],
   specializedBoundaries: [
-    { path: ".github", reason: "CI workflows enforce mandatory validation." },
     {
       path: paths.hooksBoundary,
       reason: "Monorepo Git hooks route required validation by affected paths.",
@@ -95,7 +94,7 @@ const fixtureConfig = {
     {
       path: paths.customizationsBoundary,
       reason:
-        "Frontend Copilot instructions, agent profiles, and skill workflows.",
+        "GitHub workflows, instructions, agent profiles, and skill workflows.",
     },
     {
       path: paths.scriptBoundary,
@@ -104,7 +103,7 @@ const fixtureConfig = {
   ],
   agentProfiles: [
     {
-      name: "example-agent",
+      name: "frontend-example",
       path: paths.customAgent,
       mode: "read-only",
       ownerSkill: paths.skill,
@@ -126,7 +125,6 @@ const fixtureConfig = {
  */
 const basePaths = [
   paths.rootAgent,
-  ".github/AGENTS.md",
   ".github/workflows/ci.yml",
   paths.hooksAgent,
   ".husky/pre-commit",
@@ -164,7 +162,7 @@ const baseContents = Object.fromEntries(
 );
 baseContents[paths.customAgent] = [
   "---",
-  "name: example-agent",
+  "name: frontend-example",
   "description: Reviews repository changes against documented requirements.",
   paths.readOnlyTools,
   "---",
@@ -173,7 +171,7 @@ baseContents[paths.customAgent] = [
   "",
   ...requiredAgentSections,
   "",
-  "Use the [example skill](../skills/example/SKILL.md) for the review workflow.",
+  "Use the [example skill](../skills/frontend-example/SKILL.md) for the review workflow.",
   "",
 ].join("\n");
 
@@ -209,13 +207,13 @@ describe("validateGovernance", () => {
     });
 
     expect(findings).toContain(
-      'Custom agent name "example-agent" is registered more than once.',
+      'Custom agent name "frontend-example" is registered more than once.',
     );
     expect(findings).toContain(
       `${paths.customAgent} is registered more than once.`,
     );
     expect(findings).toContain(
-      "example-agent must declare implementation or read-only mode.",
+      "frontend-example must declare implementation or read-only mode.",
     );
   });
 
@@ -357,7 +355,7 @@ describe("validateGovernance", () => {
         "[External](https://example.com/missing.md)",
         "[Anchor](#instructions)",
         "See `frontend/docs/engineering/QUALITY_GATES.md#checks`.",
-        "Use `.github/skills/example/SKILL.md`.",
+        `Use \`${paths.skill}\`.`,
       ].join("\n"),
     };
 
@@ -404,7 +402,7 @@ describe("validateGovernance", () => {
       "Every custom agent must have a kebab-case name.",
     );
     expect(findings).toContain(
-      "Bad_Name must use frontend/.github/agents/<name>.agent.md.",
+      "Bad_Name must use .github/agents/<name>.agent.md.",
     );
     expect(findings).toContain(
       "Bad_Name must declare at least one capability.",
@@ -416,10 +414,10 @@ describe("validateGovernance", () => {
 
   it("rejects orphaned custom agents and profiles without capability owners", () => {
     const findings = validateFixture({
-      paths: [...basePaths, "frontend/.github/agents/orphan.agent.md"],
+      paths: [...basePaths, ".github/agents/orphan.agent.md"],
       contents: {
         ...baseContents,
-        "frontend/.github/agents/orphan.agent.md":
+        ".github/agents/orphan.agent.md":
           "---\nname: orphan\ndescription: Orphaned agent profile.\n---\n",
       },
       config: {
@@ -427,7 +425,7 @@ describe("validateGovernance", () => {
         agentProfiles: [
           {
             ...fixtureConfig.agentProfiles[0],
-            ownerSkill: "frontend/.github/skills/missing/SKILL.md",
+            ownerSkill: ".github/skills/missing/SKILL.md",
             capabilities: [],
           },
         ],
@@ -435,13 +433,13 @@ describe("validateGovernance", () => {
     });
 
     expect(findings).toContain(
-      "frontend/.github/agents/orphan.agent.md is not registered in agents.config.json.",
+      ".github/agents/orphan.agent.md is not registered in agents.config.json.",
     );
     expect(findings).toContain(
-      "example-agent must reference an existing owning skill.",
+      "frontend-example must reference an existing owning skill.",
     );
     expect(findings).toContain(
-      "example-agent must declare at least one capability.",
+      "frontend-example must declare at least one capability.",
     );
   });
 
@@ -455,13 +453,68 @@ describe("validateGovernance", () => {
     });
 
     expect(findings).toContain(
-      `${paths.customAgent} frontmatter name must match example-agent.`,
+      `${paths.customAgent} frontmatter name must match frontend-example.`,
     );
     expect(findings).toContain(
       `${paths.customAgent} must declare a non-empty description.`,
     );
     expect(findings).toContain(
       `${paths.customAgent} is read-only and must allow only read and search tools.`,
+    );
+  });
+
+  it("requires approved ownership prefixes and reserves backend- names", () => {
+    const backendPath = ".github/agents/backend-example.agent.md";
+    const backendSkill = ".github/skills/backend-example/SKILL.md";
+    const backendProfile = {
+      ...fixtureConfig.agentProfiles[0],
+      name: "backend-example",
+      path: backendPath,
+      ownerSkill: backendSkill,
+    };
+    const backendFindings = validateFixture({
+      paths: [
+        ...basePaths.filter(
+          (path) => path !== paths.customAgent && path !== paths.skill,
+        ),
+        backendPath,
+        backendSkill,
+      ],
+      contents: {
+        ...baseContents,
+        [backendPath]:
+          "---\nname: backend-example\ndescription: Reserved backend profile.\n---\n",
+      },
+      config: { ...fixtureConfig, agentProfiles: [backendProfile] },
+    }).join("\n");
+    expect(backendFindings).toContain(
+      "uses the reserved backend- prefix before a backend application exists",
+    );
+
+    const legacyAgentPath = ".github/agents/legacy-agent.agent.md";
+    const legacyFindings = validateFixture({
+      paths: [
+        ...basePaths.filter((path) => path !== paths.customAgent),
+        legacyAgentPath,
+      ],
+      contents: {
+        ...baseContents,
+        [legacyAgentPath]:
+          "---\nname: legacy-agent\ndescription: Legacy profile.\n---\n",
+      },
+      config: {
+        ...fixtureConfig,
+        agentProfiles: [
+          {
+            ...fixtureConfig.agentProfiles[0],
+            name: "legacy-agent",
+            path: legacyAgentPath,
+          },
+        ],
+      },
+    }).join("\n");
+    expect(legacyFindings).toContain(
+      "must use a frontend-, repository-, or backend- kebab-case prefix",
     );
   });
 

@@ -32,13 +32,12 @@ references, names, and size.
 | `contracts/`                      | Language-independent API sources are owned outside the frontend workspace.                                             |
 | `frontend/`                       | Independently managed web application and sole JavaScript workspace.                                                   |
 | `frontend/docs/`                  | Shared documentation ownership and canonical-source rules.                                                             |
-| `frontend/.github/`               | Native Copilot instruction, custom-agent, and skill discovery for the frontend workspace.                              |
 | `frontend/packages/<package>/`    | Each direct-child package manifest defines an independently maintained workspace package.                              |
 | `frontend/src/modules/contacts/`  | Owns contact application ports, contract-backed HTTP adapters, and contact collection workflows.                       |
 | `frontend/src/modules/envelopes/` | Owns envelope application contracts, API/validation adapters, display models, forms, and workflows.                    |
 | `frontend/src/modules/documents/` | Owns workspace document ports, HTTP validation, and file-library presentation.                                         |
 | `frontend/src/modules/templates/` | Owns template application ports, contract-backed HTTP adapters, and template lifecycle workflows.                      |
-| `.github/`                        | CI workflows enforce mandatory checks and fail explicitly on errors.                                                   |
+| `.github/`                        | Repository-root GitHub configuration: CI workflows, project instructions, custom-agent profiles, and skill workflows.  |
 | `.husky/`                         | Repository-root Git hooks route validation for the monorepo and affected frontend paths.                               |
 | `frontend/scripts/`               | Repository governance and quality tooling uses specialized parsing, physical root ownership checks, and focused tests. |
 
@@ -64,15 +63,39 @@ activation, complexity, handoff, permissions, and current limitations.
 - Keep independent package guidance at the package root. Subdirectories
   inherit it unless they have a separately approved invariant that cannot be
   expressed there.
-- Keep frontend documentation under `frontend/docs/` and Copilot
-  customizations under `frontend/.github/`; no `backend/` directory is created
-  by this policy.
+- Keep frontend documentation under `frontend/docs/`; GitHub-specific
+  configuration, including Copilot instructions, custom agents, and skills,
+  belongs to the repository-root `.github/` directory. Do not create nested
+  `.github` directories; the quality-integrity validator rejects them outside
+  dependency, generated, and fixture subtrees. No `backend/` directory is
+  created by this policy.
 - Keep Serena and VS Code project configuration at the repository root. Add an
   `AGENTS.md` only when a distinct instruction boundary needs specialized
   rules; configuration directories do not automatically require one.
 - Do not add project instruction files to generated output, caches, vendored
   content, or third-party dependency directories. Put generation guidance at
   the owning source boundary.
+
+## Naming and ownership
+
+- Repository-owned agents and skills use descriptive lowercase kebab-case names
+  with an approved ownership prefix: `frontend-` for frontend-application
+  capabilities, `repository-` for cross-cutting repository governance,
+  compliance, and release validation, and `backend-` for a future backend
+  application.
+- `backend-` names are reserved and rejected while the backend application does
+  not exist (`backend/go.mod` absent); do not create empty backend agents or
+  skills prematurely.
+- Cross-cutting skills use repository-wide names instead of an incorrect
+  `frontend-` or `backend-` prefix.
+- Canonical discovery paths are repository-root `.github/agents/<name>.agent.md`
+  and `.github/skills/<name>/SKILL.md`; the skill directory and metadata name
+  must match. Do not maintain duplicate copies at nested `.github` locations or
+  in tool-specific directories; `AGENTS.md`, `AGENTS.md`-based agents, and the
+  repository skills are the single source consumed by supported integrations.
+- `pnpm agents:check` validates agent and skill naming, ownership prefixes,
+  owner-skill references, and discovery paths; the quality-integrity validator
+  rejects nested `.github` directories.
 
 ## Content and validation
 
@@ -81,8 +104,10 @@ activation, complexity, handoff, permissions, and current limitations.
 - State only actionable, scope-specific rules. Link to canonical policies
   rather than duplicating global requirements.
 - Use exact `AGENTS.md` capitalization. Keep Markdown references and
-  `.github/skills/<name>/SKILL.md` references valid. Custom agents belong in
-  `.github/agents/<name>.agent.md` and must have valid VS Code agent frontmatter.
+  repository-root `.github/skills/<name>/SKILL.md` references valid. Custom
+  agents belong in repository-root `.github/agents/<name>.agent.md` and must
+  have valid VS Code agent frontmatter. GitHub discovers these customizations
+  from the repository-root `.github/` directory.
 - `agents.config.json` discovers package roots and domain/application module
   candidates, validates explicit justification, rejects stale registrations,
   and rejects unregistered instruction files. `pnpm agents:check` also

@@ -31,7 +31,7 @@ existing design-governance validator. No application components are changed.
 
 NexSignVault owns `docs/ux/GUIDELINES.md`, `ANTI_PATTERNS.md`,
 `PAGE_ARCHETYPES.md`, `docs/ux/README.md`,
-`.github/skills/visual-quality/SKILL.md`, `SKILL_ACTIVATION.md`, and
+`.github/skills/frontend-accessibility/SKILL.md`, `SKILL_ACTIVATION.md`, and
 `frontend/AGENTS.md`. IMP-0036 added measurable standards and anti-patterns,
 but some subjective wording remains ("refined, premium"), the skill activation
 language does not clearly block every visible UI/style edit, the visual gate is
@@ -108,7 +108,7 @@ record and skill.
 - `docs/ux/GUIDELINES.md` has measurable standards and AI anti-patterns but
   begins with subjective "refined, neutral, premium SaaS experience" and uses
   "Professional SaaS composition" heading.
-- `.github/skills/visual-quality/SKILL.md` is ~100 lines and detailed but its
+- `.github/skills/frontend-accessibility/SKILL.md` is ~100 lines and detailed but its
   activation wording is not explicitly blocking for every visible UI/style edit;
   validation section has guidance but no binary pass/fail record format.
 - `frontend/AGENTS.md` requires reading docs/ux/README and activating skill, but
@@ -183,7 +183,7 @@ enforce the instruction phrases. No application components were changed.
 
 - `docs/ux/GUIDELINES.md`, `ANTI_PATTERNS.md`, `README.md`,
   `PAGE_ARCHETYPES.md` (wording only)
-- `.github/skills/visual-quality/SKILL.md`, `SKILL_ACTIVATION.md`
+- `.github/skills/frontend-accessibility/SKILL.md`, `SKILL_ACTIVATION.md`
 - `frontend/AGENTS.md`
 - `scripts/documentation/validate-design-governance.mjs`,
   `scripts/documentation/validate-design-governance.test.mjs`
@@ -302,7 +302,7 @@ unrelated lint/typecheck errors from prior work are resolved.
 - [Nex UI skill-effectiveness record](../../../../nex-ui/docs/implementation-plan/0028-design-skill-effectiveness.md)
 - [AI aesthetic elimination record](./0036-ai-aesthetic-elimination.md)
 - [UX governance](../ux/README.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

@@ -41,6 +41,42 @@ const requiredSkillSections = [
   "## Boundaries",
 ];
 /**
+ * Allowed ownership prefixes for repository-owned skill names.
+ *
+ * @remarks
+ * Frontend capabilities use `frontend-`, cross-cutting repository capabilities
+ * use `repository-`, and `backend-` is reserved for a future backend
+ * application.
+ *
+ */
+const skillNamePrefixes = new Set(["frontend", "repository", "backend"]);
+
+/**
+ * Reports whether a skill name uses an approved ownership prefix.
+ *
+ * @remarks
+ * The whole identifier must be kebab-case and its first segment must be an
+ * approved ownership prefix with at least one descriptor segment.
+ *
+ * @param name - Skill metadata identifier.
+ *
+ * @returns Whether the identifier carries an approved ownership prefix.
+ *
+ */
+function hasSkillOwnershipPrefix(name) {
+  if (!isKebabCaseName(name)) return false;
+  const [prefix, ...segments] = name.split("-");
+  return skillNamePrefixes.has(prefix ?? "") && segments.length > 0;
+}
+/**
+ * Marker file that proves a backend application exists.
+ *
+ * @remarks
+ * The reserved `backend-` prefix is rejected while this marker is absent.
+ *
+ */
+const backendApplicationMarker = "backend/go.mod";
+/**
  * Repository paths for the canonical skill catalog and activation matrix.
  *
  * @remarks
@@ -48,8 +84,8 @@ const requiredSkillSections = [
  *
  */
 const skillIndexes = [
-  "frontend/.github/skills/README.md",
-  "frontend/.github/skills/SKILL_ACTIVATION.md",
+  ".github/skills/README.md",
+  ".github/skills/SKILL_ACTIVATION.md",
 ];
 
 /**
@@ -119,7 +155,7 @@ function parseSkillMetadata(fileName, content) {
  */
 export function inspectSkillDocument(fileName, content) {
   const pathMatch = fileName.match(
-    /^frontend\/\.github\/skills\/([a-z0-9-]+)\/SKILL\.md$/,
+    /^\.github\/skills\/([a-z0-9-]+)\/SKILL\.md$/,
   );
   const { metadata, findings: metadataFindings } = parseSkillMetadata(
     fileName,
@@ -128,9 +164,7 @@ export function inspectSkillDocument(fileName, content) {
   const expectedName = pathMatch?.[1];
   const pathFindings =
     pathMatch === null
-      ? [
-          `${fileName} must be stored at frontend/.github/skills/<name>/SKILL.md.`,
-        ]
+      ? [`${fileName} must be stored at .github/skills/<name>/SKILL.md.`]
       : [];
   const findings = [
     ...inspectSkillLineLimit(fileName, content),
@@ -199,6 +233,10 @@ function inspectSkillMetadata(fileName, expectedName, metadata) {
 
   if (!isNameValid) {
     findings.push(`${fileName} must declare a kebab-case name.`);
+  } else if (!hasSkillOwnershipPrefix(metadata.name)) {
+    findings.push(
+      `${fileName} metadata name must use a frontend-, repository-, or backend- kebab-case prefix.`,
+    );
   } else if (expectedName !== undefined && metadata.name !== expectedName) {
     findings.push(
       `${fileName} metadata name must match its directory (${expectedName}).`,
@@ -321,8 +359,9 @@ function listSkillFiles() {
     .split("\0")
     .filter(
       (fileName) =>
-        fileName.startsWith("frontend/.github/skills/") &&
-        fileName.endsWith("/SKILL.md"),
+        fileName.startsWith(".github/skills/") &&
+        fileName.endsWith("/SKILL.md") &&
+        ts.sys.fileExists(resolve(repositoryRoot, fileName)),
     )
     .sort();
 }
@@ -351,6 +390,68 @@ function readRequiredFile(fileName) {
 }
 
 /**
+ * Reads and validates every discovered skill document.
+ *
+ * @remarks
+ * Returns the accumulated findings and the metadata names used for duplicate
+ * and index checks.
+ *
+ * @param skillFiles - Repository-relative skill document paths.
+ *
+ * @returns Findings and discovered skill metadata names.
+ *
+ */
+function inspectSkillFiles(skillFiles) {
+  const findings = [];
+  const skillNames = [];
+
+  if (skillFiles.length === 0) {
+    findings.push("No skills were discovered under .github/skills/.");
+  }
+
+  for (const fileName of skillFiles) {
+    const inspection = inspectSkillDocument(
+      fileName,
+      readRequiredFile(fileName),
+    );
+    findings.push(...inspection.findings);
+
+    if (typeof inspection.metadata?.name === "string") {
+      skillNames.push(inspection.metadata.name);
+    }
+  }
+
+  return { findings, skillNames };
+}
+
+/**
+ * Rejects reserved `backend-` skill names before a backend application exists.
+ *
+ * @remarks
+ * Backend-specific names stay reserved until `backend/go.mod` proves the
+ * backend application exists.
+ *
+ * @param skillNames - Metadata names discovered from skill documents.
+ *
+ * @param backendApplicationExists - Whether `backend/go.mod` is present.
+ *
+ * @returns Findings for names that use the reserved prefix prematurely.
+ *
+ */
+function inspectReservedBackendSkillNames(
+  skillNames,
+  backendApplicationExists,
+) {
+  if (backendApplicationExists) return [];
+  return skillNames
+    .filter((skillName) => skillName.startsWith("backend-"))
+    .map(
+      (skillName) =>
+        `Skill name "${skillName}" uses the reserved backend- prefix before a backend application exists.`,
+    );
+}
+
+/**
  * Runs skill document and index validation and prints its findings.
  *
  * @remarks
@@ -366,24 +467,14 @@ function readRequiredFile(fileName) {
  */
 export function runCheck() {
   const skillFiles = listSkillFiles();
-  const findings = [];
-  const skillNames = [];
+  const { findings, skillNames } = inspectSkillFiles(skillFiles);
 
-  if (skillFiles.length === 0) {
-    findings.push("No skills were discovered under frontend/.github/skills/.");
-  }
-
-  for (const fileName of skillFiles) {
-    const inspection = inspectSkillDocument(
-      fileName,
-      readRequiredFile(fileName),
-    );
-    findings.push(...inspection.findings);
-
-    if (typeof inspection.metadata?.name === "string") {
-      skillNames.push(inspection.metadata.name);
-    }
-  }
+  findings.push(
+    ...inspectReservedBackendSkillNames(
+      skillNames,
+      ts.sys.fileExists(resolve(repositoryRoot, backendApplicationMarker)),
+    ),
+  );
 
   const hasDuplicateNames = new Set(skillNames).size !== skillNames.length;
 

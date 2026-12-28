@@ -16,7 +16,7 @@
 - Keep application and domain code independent of infrastructure adapters; verify
   dependency direction with `pnpm lint:architecture`.
 - Consume Nex UI only through its public package contract and follow
-  [package release consumption](.github/skills/package-release-consumption/SKILL.md).
+  [package release consumption](../.github/skills/repository-release-validation/SKILL.md).
   The canonical published dependency is `@gabrielalmeidaflores/nex-ui` from
   GitHub Packages with an exact version pin. The existing `@nex-ui/react` and
   `frontend/vendor/` baseline is a migration-blocked exception only. Do not add
@@ -49,9 +49,9 @@
   measurable visual standards and AI-generated UI anti-patterns in
   [UX guidelines](docs/ux/GUIDELINES.md) and
   [anti-patterns](docs/ux/ANTI_PATTERNS.md), and activate
-  [visual quality](.github/skills/visual-quality/SKILL.md). Reuse existing design
+  [visual quality](../.github/skills/frontend-accessibility/SKILL.md). Reuse existing design
   patterns and public Nex UI components; use
-  [product completeness](.github/skills/product-completeness/SKILL.md) for
+  [product completeness](../.github/skills/frontend-development/SKILL.md) for
   capability or journey changes and record the chosen composition before editing.
 - The visual quality gate and visual self-review are mandatory before declaring
   UI work complete. Inspect the rendered interface for typography, spacing,
@@ -81,7 +81,7 @@
   belongs in URLs when supported, with navigation regression tests.
 - Business behavior, data transformations, and feature state remain independently
   testable; do not move a component monolith into a monolithic hook. Use
-  `.github/skills/mock-backend/SKILL.md` for mock API or persistence changes.
+  `.github/skills/frontend-mock-backend/SKILL.md` for mock API or persistence changes.
 
 ## Source, testing, and governance
 
@@ -112,5 +112,7 @@
   per changed record.
 - Run `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` for graph-backed local affected validation during development (`pnpm validate:affected` remains a compatibility alias), and record any fallback; comprehensive `pnpm quality` remains mandatory before final closure. Run `pnpm lint` for canonical ESLint; the `prepare` lifecycle builds the custom plugin for editor resolution. Open the repository root so
   `.vscode/settings.json` routes editor tooling to this workspace.
-- Keep frontend-specific docs and Copilot customizations here; do not create
-  `backend/` unless backend work is requested.
+- Keep frontend-specific docs here; GitHub-specific configuration, including
+  Copilot custom agents and skills, lives in the repository-root `.github/`,
+  and no nested `.github` directories are created. Do not create `backend/`
+  unless backend work is requested.

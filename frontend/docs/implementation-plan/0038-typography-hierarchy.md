@@ -196,7 +196,7 @@ parity/design/agents/skills checks.
 - `src/locales/en/*.json`, `src/locales/pt-BR/*.json` (labels/headers)
 - Contacts/Templates/Envelope page/component eyebrow usage
 - typography/translation tests as needed
-- `docs/ux/GUIDELINES.md`, `.github/skills/visual-quality/SKILL.md`,
+- `docs/ux/GUIDELINES.md`, `.github/skills/frontend-accessibility/SKILL.md`,
   `frontend/AGENTS.md`
 - `vendor/gabrielalmeidaflores-nex-ui-0.12.0.tgz`, `pnpm-lock.yaml`
 - record/changelog
@@ -325,7 +325,7 @@ typography defaults.
 - [Nex UI typography record](../../../../nex-ui/docs/implementation-plan/0031-typography-hierarchy-alignment.md)
 - [AI aesthetic elimination record](./0036-ai-aesthetic-elimination.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

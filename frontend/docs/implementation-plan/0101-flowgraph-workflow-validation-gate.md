@@ -137,7 +137,7 @@ validator message; the script exits 1 when any finding exists.
 `pnpm-lock.yaml`, `pnpm-workspace.yaml`,
 `docs/engineering/QUALITY_GATES.md`,
 `docs/engineering/WORKFLOW_AUTOMATION.md`, `AGENTS.md`,
-`.github/skills/quality-gate-integrity/SKILL.md`, this record,
+`.github/skills/frontend-quality-validation/SKILL.md`, this record,
 `CHANGELOG.md`.
 
 ## 18. Public API and Contract Changes

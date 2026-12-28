@@ -87,13 +87,13 @@ neutral with meaningful hierarchy and feedback, without per-app overrides.
   `.detail-panel`; semantic backgrounds for `.badge-*`, `.filter-tab-active`,
   `.notice`/danger states; border-only cards/panels.
 - Vendor artifact from Nex UI before IMP-0033.
-- `docs/ux/GUIDELINES.md` and `.github/skills/visual-quality/SKILL.md` describe
+- `docs/ux/GUIDELINES.md` and `.github/skills/frontend-accessibility/SKILL.md` describe
   spacing/typography but not explicit decorative restraint.
 
 ## 10. Impact Analysis
 
 Affected files: `vendor/gabrielalmeidaflores-nex-ui-0.12.0.tgz`, `pnpm-lock.yaml`,
-`docs/ux/GUIDELINES.md`, `.github/skills/visual-quality/SKILL.md`, record/changelog.
+`docs/ux/GUIDELINES.md`, `.github/skills/frontend-accessibility/SKILL.md`, record/changelog.
 No application TypeScript, layout or logic changes.
 
 ## 11. Architecture and Design
@@ -146,7 +146,7 @@ layout, logic, API or TypeScript changes.
 
 - `vendor/gabrielalmeidaflores-nex-ui-0.12.0.tgz`
 - `pnpm-lock.yaml`
-- `docs/ux/GUIDELINES.md`, `.github/skills/visual-quality/SKILL.md`
+- `docs/ux/GUIDELINES.md`, `.github/skills/frontend-accessibility/SKILL.md`
 - record/changelog
 
 ## 18. Public API and Contract Changes

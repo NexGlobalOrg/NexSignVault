@@ -265,7 +265,7 @@ Planned; to be replaced with verified outcomes during implementation.
 - `src/app/components/AppSidebarParts.tsx`.
 - Related document, envelope, dashboard, chrome, and shared component tests.
 - `docs/engineering/ASYNC_FEEDBACK.md`,
-  `.github/skills/visual-quality/SKILL.md`,
+  `.github/skills/frontend-accessibility/SKILL.md`,
   `docs/ux/GUIDELINES.md`, `docs/ux/PAGE_ARCHETYPES.md`,
   `docs/architecture/COMPONENT_INVENTORY.md`, record, and changelog.
 
@@ -402,7 +402,7 @@ None at planning time.
 - [Async interaction feedback](../engineering/ASYNC_FEEDBACK.md)
 - [Loading experience inventory](../audits/2026-12-24-consolidation-readiness/LOADING_EXPERIENCE_INVENTORY.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 

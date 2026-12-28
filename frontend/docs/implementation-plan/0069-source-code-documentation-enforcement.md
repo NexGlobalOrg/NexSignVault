@@ -84,7 +84,7 @@ Pending implementation.
 
 ## 17. Affected Files and Modules
 
-Applicable source files in both repositories, custom ESLint plugin rules/tests, ESLint configs, source-comment scanners/tests, `.github/skills/source-code-documentation/SKILL.md`, related AGENTS.md instructions, implementation plan and CHANGELOG.
+Applicable source files in both repositories, custom ESLint plugin rules/tests, ESLint configs, source-comment scanners/tests, `.github/skills/frontend-source-documentation/SKILL.md`, related AGENTS.md instructions, implementation plan and CHANGELOG.
 
 ## 18. Public API and Contract Changes
 

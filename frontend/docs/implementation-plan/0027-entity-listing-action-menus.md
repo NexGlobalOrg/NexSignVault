@@ -163,7 +163,7 @@ Replace this section with verified outcomes as work proceeds.
 - `vendor/gabrielalmeidaflores-nex-ui-0.11.0.tgz` or the next verified artifact,
   `package.json`, `pnpm-lock.yaml`.
 - `docs/ux/GUIDELINES.md`, `docs/ux/ANTI_PATTERNS.md`,
-  `.github/skills/visual-quality/SKILL.md`, implementation record and changelog.
+  `.github/skills/frontend-accessibility/SKILL.md`, implementation record and changelog.
 
 ## 18. Public API and Contract Changes
 
@@ -275,7 +275,7 @@ None at planning time.
 - [Nex UI DropdownMenu implementation](../../../../nex-ui/docs/implementation-plan/0021-dropdown-menu-component.md)
 - [Nex UI design governance](../../../../nex-ui/docs/design/README.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md)
+- [Frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md)
 - [Contact module instructions](../../src/modules/contacts/AGENTS.md)
 - [Template module instructions](../../src/modules/templates/AGENTS.md)
 - [Document module instructions](../../src/modules/documents/AGENTS.md)

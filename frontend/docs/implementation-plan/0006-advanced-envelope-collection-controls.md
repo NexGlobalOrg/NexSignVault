@@ -314,7 +314,7 @@ fixture set.
 - `frontend/docs/architecture/ARCHITECTURAL_CONTRACTS.md`
 - `frontend/docs/engineering/ASYNC_FEEDBACK.md`
 - `frontend/.github/skills/frontend-architecture/SKILL.md`
-- `frontend/.github/skills/mock-backend/SKILL.md`
+- `frontend/.github/skills/frontend-mock-backend/SKILL.md`
 - `nex-ui:IMP-0005`
 
 ## 38. Final Outcome

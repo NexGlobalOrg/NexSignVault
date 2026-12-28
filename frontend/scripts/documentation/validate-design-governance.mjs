@@ -30,7 +30,7 @@ export const designGovernancePaths = {
   guidelines: "frontend/docs/ux/GUIDELINES.md",
   archetypes: "frontend/docs/ux/PAGE_ARCHETYPES.md",
   antiPatterns: "frontend/docs/ux/ANTI_PATTERNS.md",
-  visualQualitySkill: "frontend/.github/skills/visual-quality/SKILL.md",
+  visualQualitySkill: ".github/skills/frontend-accessibility/SKILL.md",
   frontendAgents: "frontend/AGENTS.md",
 };
 
@@ -215,7 +215,7 @@ const requiredReferencePhrases = [
     path: designGovernancePaths.frontendAgents,
     phrases: [
       uxReadmeReference,
-      "visual-quality/SKILL.md",
+      "frontend-accessibility/SKILL.md",
       visualSelfReviewPhrase,
       measurableVisualStandardsPhrase,
       aiGeneratedAntiPatternsPhrase,

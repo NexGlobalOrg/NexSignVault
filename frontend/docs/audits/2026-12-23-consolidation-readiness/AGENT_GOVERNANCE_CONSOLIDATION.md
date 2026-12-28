@@ -2,7 +2,7 @@
 
 > Historical snapshot: the original directory layout below records the state
 > at the time of this audit. Current Copilot agents and skills are maintained
-> under `frontend/.github/agents/` and `frontend/.github/skills/`.
+> under the repository-root `.github/agents/` and `.github/skills/`.
 
 ## Outcome
 
@@ -57,17 +57,17 @@ The unique actionable guidance from each removed file was retained at its
 owning package, skill, or canonical documentation boundary. No files were
 moved; no guidance was discarded merely to reduce file count.
 
-| Removed path                                                     | New owner for applicable guidance                                         |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `frontend/packages/eslint-config/src/AGENTS.md`                  | `frontend/packages/eslint-config/AGENTS.md`                               |
-| `frontend/docs/architecture/AGENTS.md`                           | `frontend/docs/AGENTS.md` and canonical architecture docs                 |
-| `frontend/docs/engineering/AGENTS.md`                            | `frontend/docs/AGENTS.md` and canonical engineering policies              |
-| `frontend/skills/quality-gate-integrity/AGENTS.md`               | `frontend/skills/quality-gate-integrity/SKILL.md`                         |
-| `frontend/skills/source-code-documentation/AGENTS.md`            | `frontend/skills/source-code-documentation/SKILL.md`                      |
-| `frontend/skills/mock-backend/AGENTS.md`                         | `frontend/skills/mock-backend/SKILL.md` and mock-backend package guidance |
-| `frontend/skills/project-compliance-audit/AGENTS.md`             | `frontend/skills/project-compliance-audit/SKILL.md`                       |
-| `frontend/skills/frontend-architecture/AGENTS.md`                | `frontend/skills/frontend-architecture/SKILL.md`                          |
-| `frontend/skills/source-code-documentation/references/AGENTS.md` | Parent skill and its reference documents                                  |
+| Removed path                                                     | New owner for applicable guidance                                                  |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `frontend/packages/eslint-config/src/AGENTS.md`                  | `frontend/packages/eslint-config/AGENTS.md`                                        |
+| `frontend/docs/architecture/AGENTS.md`                           | `frontend/docs/AGENTS.md` and canonical architecture docs                          |
+| `frontend/docs/engineering/AGENTS.md`                            | `frontend/docs/AGENTS.md` and canonical engineering policies                       |
+| `frontend/skills/quality-gate-integrity/AGENTS.md`               | `frontend/skills/frontend-quality-validation/SKILL.md`                             |
+| `frontend/skills/source-code-documentation/AGENTS.md`            | `frontend/skills/frontend-source-documentation/SKILL.md`                           |
+| `frontend/skills/mock-backend/AGENTS.md`                         | `frontend/skills/frontend-mock-backend/SKILL.md` and mock-backend package guidance |
+| `frontend/skills/project-compliance-audit/AGENTS.md`             | `frontend/skills/repository-compliance/SKILL.md`                                   |
+| `frontend/skills/frontend-architecture/AGENTS.md`                | `frontend/skills/frontend-architecture/SKILL.md`                                   |
+| `frontend/skills/source-code-documentation/references/AGENTS.md` | Parent skill and its reference documents                                           |
 
 ## Registry and validation
 

@@ -383,8 +383,8 @@ None at planning time.
 - [Async feedback](../engineering/ASYNC_FEEDBACK.md)
 - [Motion system](../engineering/MOTION_SYSTEM.md)
 - [UX guidelines](../ux/GUIDELINES.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
-- [Frontend architecture skill](../../.github/skills/frontend-architecture/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
+- [Frontend architecture skill](../../../.github/skills/frontend-architecture/SKILL.md)
 - [CHANGELOG](../../CHANGELOG.md)
 
 ## 38. Final Outcome

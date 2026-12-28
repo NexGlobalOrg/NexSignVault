@@ -327,7 +327,7 @@ None at planning time.
 - [Nex UI upload component record](../../../../nex-ui/docs/implementation-plan/0034-refined-file-upload-experience.md)
 - [Density and whitespace](./0039-density-whitespace-balance.md)
 - [Typography hierarchy](./0038-typography-hierarchy.md)
-- [Visual quality skill](../../.github/skills/visual-quality/SKILL.md)
+- [Visual quality skill](../../../.github/skills/frontend-accessibility/SKILL.md)
 
 ## 38. Final Outcome
 
