@@ -16,9 +16,11 @@ import {
   parseIndexEntries,
   parseSquashCommitSections,
   stripGeneratedFooter,
+  resolveCommitRange,
   validateCommitTraceability,
   validateCommitRange,
   validateImplementationDocuments,
+  validatePullRequest,
   validatePushUpdates,
 } from "#scripts/governance/validate-implementation-records.mjs";
 
@@ -132,6 +134,35 @@ const fixture = {
     "chore: update\n\nExplain the change.\n\nImplementation: IMP-001\n",
   interpretTrailers: "interpret-trailers",
   newBranch: "refs/heads/topic local refs/heads/topic 0000",
+};
+
+/**
+ * Stable commit identifiers, refs, and diagnostics for range-resolution tests.
+ *
+ * @remarks
+ * Shared literals keep the mocked Git harnesses consistent with the assertions
+ * and avoid repeating identifiers across scenarios.
+ *
+ */
+const gitRangeFixture = {
+  originMainRef: "refs/remotes/origin/main",
+  upstreamTrackingRef: "refs/remotes/upstream/topic",
+  pushRangeCommand: "push-range",
+  headSha: "head-sha",
+  rootSha: "root-sha",
+  baseSha: "base-sha",
+  mainSha: "main-sha",
+  oldBase: "old-base",
+  trackingSha: "tracking-sha",
+  localSha: "local-sha",
+  commonSha: "common-sha",
+  fullHistory: "full-history",
+  range: "range",
+  headCommit: "head-commit",
+  repositoryUnavailable: "repository unavailable",
+  rangeDiagnostic: "range <base-sha> <head-sha>",
+  prDiagnostic: "pr <base-sha> <head-sha> <message-file>",
+  pushRangeDiagnostic: "push-range <remote-name>",
 };
 
 /**
@@ -966,8 +997,8 @@ describe("draft command", () => {
 describe("command dispatch and Git snapshots", () => {
   it.each([
     [[], "Commands: validate"],
-    [["range"], "range <base-sha> <head-sha>"],
-    [["push-range"], "push-range <remote-name>"],
+    [["range"], gitRangeFixture.rangeDiagnostic],
+    [[gitRangeFixture.pushRangeCommand], gitRangeFixture.pushRangeDiagnostic],
     [["commit"], "commit <message-file>"],
     [["new", "--title"], fixture.missingTitle],
   ])("rejects invalid command arguments %#", async (args, diagnostic) => {
@@ -1077,9 +1108,21 @@ describe("command dispatch and Git snapshots", () => {
   it("validates committed frontend paths against the head tree and each commit message", async () => {
     const files = validSnapshot();
     const message = fixture.commitMessage;
+    vi.mocked(spawnSync).mockImplementation((_command, args) => {
+      if (args[0] === "rev-parse") {
+        return {
+          status: 0,
+          stdout: `${String(args.at(-1)).replace("^{commit}", "")}\n`,
+          stderr: "",
+        };
+      }
+      if (args[0] === "rev-list") {
+        return { status: 0, stdout: "abcdef1234567890\n", stderr: "" };
+      }
+      throw new Error(`Unexpected git ${args.join(" ")}`);
+    });
     vi.mocked(execFileSync).mockImplementation((command, args) => {
       if (command === "pnpm") return "";
-      if (args[0] === "rev-list") return "abcdef1234567890\n";
       if (args[0] === "diff-tree")
         return `frontend/${fixture.recordPath}\nREADME.md\n`;
       if (args[0] === "ls-tree")
@@ -1092,7 +1135,7 @@ describe("command dispatch and Git snapshots", () => {
       throw new Error(`Unexpected command ${args.join(" ")}`);
     });
     expect(await validateCommitRange("base", "head")).toEqual([]);
-    expect(execFileSync).toHaveBeenCalledWith(
+    expect(spawnSync).toHaveBeenCalledWith(
       "git",
       ["rev-list", "--reverse", "base..head"],
       expect.objectContaining({ cwd: resolve(process.cwd(), "..") }),
@@ -1105,15 +1148,27 @@ describe("command dispatch and Git snapshots", () => {
   });
 
   it("still runs commitlint on root-only commits without reading frontend trees", async () => {
+    vi.mocked(spawnSync).mockImplementation((_command, args) => {
+      if (args[0] === "rev-parse") {
+        return {
+          status: 0,
+          stdout: `${String(args.at(-1)).replace("^{commit}", "")}\n`,
+          stderr: "",
+        };
+      }
+      if (args[0] === "rev-list") {
+        return { status: 0, stdout: "abcdef\n", stderr: "" };
+      }
+      throw new Error(`Unexpected git ${args.join(" ")}`);
+    });
     vi.mocked(execFileSync).mockImplementation((command, args) => {
       if (command === "pnpm") return "";
-      if (args[0] === "rev-list") return "abcdef\n";
       if (args[0] === "diff-tree") return "README.md\n";
       if (args[0] === "show") return "docs: update root\n";
       throw new Error(`Unexpected command ${args.join(" ")}`);
     });
     expect(await validateCommitRange("0000", "head")).toEqual([]);
-    expect(execFileSync).toHaveBeenCalledWith(
+    expect(spawnSync).toHaveBeenCalledWith(
       "git",
       ["rev-list", "--reverse", "head"],
       expect.any(Object),
@@ -1126,11 +1181,28 @@ describe("command dispatch and Git snapshots", () => {
   });
 
   it("skips deleted refs and selects the remote-tracking base for new branches", async () => {
-    vi.mocked(spawnSync).mockImplementation((_command, args) => ({
-      status: 0,
-      stdout: args[0] === "rev-parse" ? "tracking-sha\n" : "",
-      stderr: "",
-    }));
+    vi.mocked(spawnSync).mockImplementation((_command, args) => {
+      if (args[0] === "show-ref") {
+        return { status: 0, stdout: "", stderr: "" };
+      }
+      if (args[0] === "rev-parse") {
+        const revision = String(args.at(-1)).replace("^{commit}", "");
+        const resolved =
+          revision === gitRangeFixture.upstreamTrackingRef ||
+          revision === gitRangeFixture.trackingSha
+            ? gitRangeFixture.trackingSha
+            : gitRangeFixture.localSha;
+        return { status: 0, stdout: `${resolved}\n`, stderr: "" };
+      }
+      if (args[0] === "rev-list") {
+        return {
+          status: 0,
+          stdout: `${gitRangeFixture.localSha}\n`,
+          stderr: "",
+        };
+      }
+      throw new Error(`Unexpected git ${args.join(" ")}`);
+    });
     vi.mocked(execFileSync).mockReturnValue("");
     await expect(
       validatePushUpdates(
@@ -1140,18 +1212,22 @@ describe("command dispatch and Git snapshots", () => {
     ).resolves.toEqual([]);
     expect(spawnSync).toHaveBeenCalledWith(
       "git",
-      ["show-ref", "--verify", "--quiet", "refs/remotes/upstream/topic"],
+      ["show-ref", "--verify", "--quiet", gitRangeFixture.upstreamTrackingRef],
       expect.any(Object),
     );
-    expect(execFileSync).toHaveBeenCalledWith(
+    expect(spawnSync).toHaveBeenCalledWith(
       "git",
-      ["rev-list", "--reverse", "tracking-sha..local"],
+      [
+        "rev-list",
+        "--reverse",
+        `${gitRangeFixture.trackingSha}..${gitRangeFixture.localSha}`,
+      ],
       expect.any(Object),
     );
   });
 
   it("reports unexpected Git failures instead of treating them as missing refs", async () => {
-    const gitError = "repository unavailable";
+    const gitError = gitRangeFixture.repositoryUnavailable;
     vi.mocked(spawnSync).mockReturnValue({
       status: 2,
       stdout: "",
@@ -1166,25 +1242,793 @@ describe("command dispatch and Git snapshots", () => {
     vi.mocked(spawnSync).mockImplementation((_command, args) => {
       if (args[0] === "show-ref")
         return {
-          status: args.at(-1) === "refs/remotes/origin/main" ? 0 : 1,
+          status: args.at(-1) === gitRangeFixture.originMainRef ? 0 : 1,
           stdout: "",
           stderr: "",
         };
-      return {
-        status: 0,
-        stdout: args[0] === mergeBaseCommand ? "common\n" : "main-sha\n",
-        stderr: "",
-      };
+      if (args[0] === "rev-parse") {
+        const revision = String(args.at(-1)).replace("^{commit}", "");
+        const revisions = new Map([
+          [gitRangeFixture.originMainRef, gitRangeFixture.mainSha],
+          ["local", gitRangeFixture.localSha],
+          [gitRangeFixture.localSha, gitRangeFixture.localSha],
+          [gitRangeFixture.commonSha, gitRangeFixture.commonSha],
+        ]);
+        const resolved = revisions.get(revision);
+        return resolved
+          ? { status: 0, stdout: `${resolved}\n`, stderr: "" }
+          : { status: 1, stdout: "", stderr: "" };
+      }
+      if (args[0] === mergeBaseCommand)
+        return {
+          status: 0,
+          stdout: `${gitRangeFixture.commonSha}\n`,
+          stderr: "",
+        };
+      if (args[0] === "rev-list")
+        return {
+          status: 0,
+          stdout: `${gitRangeFixture.localSha}\n`,
+          stderr: "",
+        };
+      throw new Error(`Unexpected git ${args.join(" ")}`);
     });
     vi.mocked(execFileSync).mockReturnValue("");
     await validatePushUpdates(fixture.newBranch, "upstream");
-    expect(execFileSync).toHaveBeenCalledWith(
+    expect(spawnSync).toHaveBeenCalledWith(
       "git",
-      ["rev-list", "--reverse", "common..local"],
+      [
+        "rev-list",
+        "--reverse",
+        `${gitRangeFixture.commonSha}..${gitRangeFixture.localSha}`,
+      ],
       expect.any(Object),
     );
   });
 });
+
+describe("centralized commit-range resolution", () => {
+  const headHistoryCommand = `rev-list --reverse ${gitRangeFixture.headSha}`;
+
+  /**
+   * Formats one mocked child-process result.
+   *
+   * @remarks
+   * The shape matches Node's `spawnSync` result fields consumed by the validator.
+   *
+   * @param status - Exit status.
+   *
+   * @param stdout - Standard output text.
+   *
+   * @param stderr - Standard error text.
+   *
+   * @returns Mocked process result.
+   *
+   */
+  function mockResponse(status, stdout = "", stderr = "") {
+    return { status, stdout, stderr };
+  }
+
+  /**
+   * Resolves a revision in the mocked Git object database.
+   *
+   * @remarks
+   * Revisions, refs, and known SHA literals mirror the precedence used by the
+   * production resolver for `rev-parse`.
+   *
+   * @param revision - Revision text without the `^{commit}` suffix.
+   *
+   * @param config - Harness configuration.
+   *
+   * @returns Mocked rev-parse result.
+   *
+   */
+  function resolveMockRevision(revision, config) {
+    if (Object.hasOwn(config.revisions, revision)) {
+      const resolved = config.revisions[revision];
+      return resolved ? mockResponse(0, `${resolved}\n`) : mockResponse(1);
+    }
+    const fromRef = config.refs[revision];
+    if (Object.hasOwn(config.refs, revision)) {
+      return fromRef ? mockResponse(0, `${fromRef}\n`) : mockResponse(1);
+    }
+    return config.knownShas.has(revision)
+      ? mockResponse(0, `${revision}\n`)
+      : mockResponse(1);
+  }
+
+  /**
+   * Handles one mocked Git spawnSync invocation.
+   *
+   * @remarks
+   * Routes by Git subcommand and records the joined command key for assertions.
+   *
+   * @param config - Harness configuration.
+   *
+   * @param args - Git argument list.
+   *
+   * @returns Mocked process result.
+   *
+   * @throws {Error} When an unexpected Git subcommand is requested.
+   *
+   */
+  function spawnCommandResult(config, args) {
+    const key = args.join(" ");
+    const failure = config.failures[key];
+    if (failure) {
+      return mockResponse(failure.status, "", failure.stderr);
+    }
+    const handlers = {
+      "rev-parse": () =>
+        resolveMockRevision(
+          String(args.at(-1)).replace("^{commit}", ""),
+          config,
+        ),
+      "show-ref": () =>
+        config.refs[String(args.at(-1))] ? mockResponse(0) : mockResponse(1),
+      [mergeBaseCommand]: () => {
+        const sha = config.options.mergeBase?.(args[1], args[2]) ?? null;
+        return sha ? mockResponse(0, `${sha}\n`) : mockResponse(1);
+      },
+      "rev-list": () => {
+        const list = config.revLists[args.at(-1)] ?? [];
+        return mockResponse(0, list.length ? `${list.join("\n")}\n` : "");
+      },
+    };
+    const handler = handlers[args[0]];
+    if (!handler) throw new Error(`Unexpected spawnSync git ${key}`);
+    return handler();
+  }
+
+  /**
+   * Builds the mocked spawnSync function for one harness.
+   *
+   * @remarks
+   * Every invocation is recorded in the shared call list before resolution.
+   *
+   * @param config - Harness configuration.
+   *
+   * @param spawnCalls - Shared recorded spawn commands.
+   *
+   * @returns Mocked spawnSync function.
+   *
+   */
+  function createSpawnMock(config, spawnCalls) {
+    return vi.fn((_command, args) => {
+      spawnCalls.push(args.join(" "));
+      return spawnCommandResult(config, args);
+    });
+  }
+
+  /**
+   * Returns the committed file content addressed by a `git show` spec.
+   *
+   * @remarks
+   * Non-frontend tree paths are outside the validator snapshot and return empty.
+   *
+   * @param spec - Commit and path specification.
+   *
+   * @param files - Frontend-relative snapshot files.
+   *
+   * @returns File contents or an empty string.
+   *
+   */
+  function showSpecContent(spec, files) {
+    const path = spec.slice(spec.indexOf(":") + 1);
+    return path.startsWith("frontend/")
+      ? (files.get(path.slice("frontend/".length)) ?? "")
+      : "";
+  }
+
+  /**
+   * Handles one mocked Git execFileSync invocation.
+   *
+   * @remarks
+   * Commitlint, tree reads, diffs, and trailer parsing mirror the actual
+   * validator calls without mutating the repository.
+   *
+   * @param command - Executable name.
+   *
+   * @param args - Executable arguments.
+   *
+   * @param processOptions - Options including standard input.
+   *
+   * @param config - Harness configuration.
+   *
+   * @returns Mocked standard output.
+   *
+   * @throws {Error} When an unexpected Git subcommand is requested.
+   *
+   */
+  function execCommandResult(command, args, processOptions, config) {
+    if (command === "pnpm") return "";
+    const handlers = {
+      "ls-tree": () =>
+        [...config.files.keys()].map((path) => `frontend/${path}\0`).join(""),
+      show: () =>
+        args[1] === "-s"
+          ? (config.messages[args[3]] ?? config.message)
+          : showSpecContent(String(args[1]), config.files),
+      "diff-tree": () =>
+        (config.changedPaths[args.at(-1)] ?? [])
+          .map((path) => `${path}\n`)
+          .join(""),
+      diff: () => {
+        const paths =
+          typeof config.options.diffPaths === "function"
+            ? config.options.diffPaths(args[2], args[3])
+            : config.diffPaths;
+        return paths.map((path) => `${path}\n`).join("");
+      },
+      [fixture.interpretTrailers]: () =>
+        String(processOptions.input ?? "").includes("Implementation:")
+          ? `${fixture.implementationTrailer}\n`
+          : "",
+    };
+    const handler = handlers[args[0]];
+    if (!handler) {
+      throw new Error(`Unexpected execFileSync ${command} ${args.join(" ")}`);
+    }
+    return handler();
+  }
+
+  /**
+   * Builds the mocked execFileSync function for one harness.
+   *
+   * @remarks
+   * Every invocation is recorded in the shared call list before execution.
+   *
+   * @param config - Harness configuration.
+   *
+   * @param execCalls - Shared recorded exec commands.
+   *
+   * @returns Mocked execFileSync function.
+   *
+   */
+  function createExecMock(config, execCalls) {
+    return vi.fn((command, args, processOptions = {}) => {
+      execCalls.push([command, ...args].join(" "));
+      return execCommandResult(command, args, processOptions, config);
+    });
+  }
+
+  /**
+   * Creates a deterministic Git mock pair for range-resolution tests.
+   *
+   * @remarks
+   * The harness models commits, refs, merge bases, and snapshots so resolution
+   * scenarios run without touching a real repository.
+   *
+   * @param options - Revisions, refs, merge bases, commit lists, and files.
+   *
+   * @returns Mocked child-process functions plus recorded command calls.
+   *
+   */
+  function createGitHarness(options = {}) {
+    const headSha = options.headSha ?? gitRangeFixture.headSha;
+    const revisions = {
+      [options.headRevision ?? "head"]: headSha,
+      ...(options.revisions ?? {}),
+    };
+    const config = {
+      changedPaths: options.changedPaths ?? {},
+      diffPaths: options.diff ?? [`frontend/${fixture.recordPath}`],
+      failures: options.failures ?? {},
+      files: options.files ?? validSnapshot(),
+      knownShas: new Set([
+        headSha,
+        ...Object.values(revisions).filter(Boolean),
+        ...(options.knownShas ?? []),
+      ]),
+      message: options.message ?? fixture.commitMessage,
+      messages: options.messages ?? {},
+      options,
+      refs: options.refs ?? {},
+      revLists: options.revLists ?? {},
+      revisions,
+    };
+    const spawnCalls = [];
+    const execCalls = [];
+    return {
+      execCalls,
+      execFileSync: createExecMock(config, execCalls),
+      spawnCalls,
+      spawnSync: createSpawnMock(config, spawnCalls),
+    };
+  }
+
+  /**
+   * Installs one Git harness into the mocked child-process module.
+   *
+   * @remarks
+   * Both spawnSync and execFileSync mocks are replaced for the current test.
+   *
+   * @param harness - Harness created by `createGitHarness`.
+   *
+   * @returns The installed harness.
+   *
+   */
+  function installHarness(harness) {
+    vi.mocked(spawnSync).mockImplementation(harness.spawnSync);
+    vi.mocked(execFileSync).mockImplementation(harness.execFileSync);
+    return harness;
+  }
+
+  /**
+   * Builds a harness whose listed commits pass traceability validation.
+   *
+   * @remarks
+   * Each listed commit changes the fixture record path by default, with caller
+   * overrides applied last.
+   *
+   * @param options - Harness overrides for a resolution scenario.
+   *
+   * @returns Configured Git mock harness.
+   *
+   */
+  function validHarness(options = {}) {
+    const commits = options.commits ?? [gitRangeFixture.headSha];
+    const changedPaths = Object.fromEntries(
+      commits.map((commit) => [commit, [`frontend/${fixture.recordPath}`]]),
+    );
+    return createGitHarness({ changedPaths, ...options });
+  }
+
+  it("validates full reachable history from an all-zero base including the root", async () => {
+    const harness = installHarness(
+      validHarness({
+        commits: ["root-sha", "head-sha"],
+        revLists: { "head-sha": ["root-sha", "head-sha"] },
+      }),
+    );
+    const resolution = resolveCommitRange(
+      "0000000000000000000000000000000000000000",
+      "head",
+    );
+    expect(resolution).toMatchObject({
+      base: null,
+      commits: ["root-sha", "head-sha"],
+      source: gitRangeFixture.fullHistory,
+    });
+    expect(await validateCommitRange("0000", "head")).toEqual([]);
+    expect(harness.spawnCalls).toContain(headHistoryCommand);
+    expect(
+      harness.spawnCalls.some((call) => call.startsWith(mergeBaseCommand)),
+    ).toBe(false);
+  });
+
+  it("rejects empty or omitted base and head arguments before Git resolution", () => {
+    installHarness(validHarness());
+    expect(() => resolveCommitRange("", "head")).toThrow(
+      /base commit is required/u,
+    );
+    expect(() => resolveCommitRange("   ", "head")).toThrow(
+      /base commit is required/u,
+    );
+    expect(() => resolveCommitRange(42, "head")).toThrow(
+      /base commit is required/u,
+    );
+    expect(() => resolveCommitRange("0000", "")).toThrow(
+      /head commit is required/u,
+    );
+  });
+
+  it("uses the default-branch merge base for a missing non-zero base", async () => {
+    const harness = installHarness(
+      validHarness({
+        mergeBase: (first, second) =>
+          first === "main-sha" && second === "head-sha" ? "base-sha" : null,
+        refs: { [gitRangeFixture.originMainRef]: "main-sha" },
+        revisions: { "old-base": null },
+        revLists: { "base-sha..head-sha": ["head-sha"] },
+      }),
+    );
+    expect(resolveCommitRange("old-base", "head")).toMatchObject({
+      base: "base-sha",
+      commits: ["head-sha"],
+      source: mergeBaseCommand,
+    });
+    expect(await validateCommitRange("old-base", "head")).toEqual([]);
+    expect(harness.spawnCalls).toContain(
+      "show-ref --verify --quiet refs/remotes/origin/main",
+    );
+    expect(harness.spawnCalls).toContain("merge-base main-sha head-sha");
+  });
+
+  it("supports explicit and environment default branches with local ref fallback", () => {
+    installHarness(
+      validHarness({
+        mergeBase: (first, second) =>
+          first === "trunk-sha" && second === "head-sha" ? "base-sha" : null,
+        refs: { "refs/heads/trunk": "trunk-sha" },
+        revisions: { "old-base": null },
+        revLists: { "base-sha..head-sha": ["head-sha"] },
+      }),
+    );
+    expect(
+      resolveCommitRange("old-base", "head", { defaultBranch: "trunk" }),
+    ).toMatchObject({ base: "base-sha", source: mergeBaseCommand });
+    vi.stubEnv("DEFAULT_BRANCH", "trunk");
+    try {
+      expect(resolveCommitRange("old-base", "head")).toMatchObject({
+        base: "base-sha",
+        source: mergeBaseCommand,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(() =>
+      resolveCommitRange("old-base", "head", {
+        defaultBranch: "bad branch",
+      }),
+    ).toThrow(/Invalid default branch name/u);
+  });
+
+  it("falls back to complete history when no default ref or merge base exists", async () => {
+    const harness = installHarness(
+      validHarness({
+        commits: ["root-sha", "head-sha"],
+        revisions: { "old-base": null },
+        revLists: { "head-sha": ["root-sha", "head-sha"] },
+      }),
+    );
+    expect(resolveCommitRange("old-base", "head")).toMatchObject({
+      base: null,
+      commits: ["root-sha", "head-sha"],
+      source: gitRangeFixture.fullHistory,
+    });
+    expect(await validateCommitRange("old-base", "head")).toEqual([]);
+    expect(harness.spawnCalls).toContain(headHistoryCommand);
+  });
+
+  it("falls back to complete history when merge-base..head is empty", () => {
+    installHarness(
+      validHarness({
+        commits: ["root-sha", "head-sha"],
+        mergeBase: () => "head-sha",
+        refs: { [gitRangeFixture.originMainRef]: "main-sha" },
+        revisions: { "old-base": null },
+        revLists: {
+          "head-sha": ["root-sha", "head-sha"],
+          "head-sha..head-sha": [],
+        },
+      }),
+    );
+    expect(resolveCommitRange("old-base", "head")).toMatchObject({
+      commits: ["root-sha", "head-sha"],
+      source: gitRangeFixture.fullHistory,
+    });
+  });
+
+  it("validates the head commit itself when a resolved range is empty", async () => {
+    const harness = installHarness(
+      validHarness({
+        revisions: { base: "head-sha" },
+        revLists: { "head-sha..head-sha": [] },
+      }),
+    );
+    expect(resolveCommitRange("base", "head")).toMatchObject({
+      base: "head-sha",
+      commits: ["head-sha"],
+      source: gitRangeFixture.headCommit,
+    });
+    expect(await validateCommitRange("base", "head")).toEqual([]);
+    expect(harness.execCalls).toContain(
+      "git diff-tree --root --no-commit-id --name-only -r head-sha",
+    );
+  });
+
+  it("validates head history for a resolvable unrelated base", () => {
+    installHarness(
+      validHarness({
+        revisions: { base: "other-sha" },
+        revLists: { "other-sha..head-sha": ["head-sha"] },
+      }),
+    );
+    expect(resolveCommitRange("base", "head")).toMatchObject({
+      base: "other-sha",
+      commits: ["head-sha"],
+      source: "range",
+    });
+  });
+
+  it("resolves new-branch pushes through tracking ref, default merge base, then full history", async () => {
+    const trackingHarness = installHarness(
+      validHarness({
+        knownShas: [gitRangeFixture.localSha, gitRangeFixture.trackingSha],
+        refs: {
+          [gitRangeFixture.upstreamTrackingRef]: gitRangeFixture.trackingSha,
+        },
+        revisions: { local: gitRangeFixture.localSha },
+        revLists: { "tracking-sha..local-sha": [gitRangeFixture.localSha] },
+        commits: [gitRangeFixture.localSha],
+      }),
+    );
+    expect(await validatePushUpdates(fixture.newBranch, "upstream")).toEqual(
+      [],
+    );
+    expect(trackingHarness.spawnCalls).toContain(
+      "show-ref --verify --quiet refs/remotes/upstream/topic",
+    );
+    expect(trackingHarness.spawnCalls).toContain(
+      "rev-list --reverse tracking-sha..local-sha",
+    );
+
+    const mergeBaseHarness = installHarness(
+      validHarness({
+        commits: [gitRangeFixture.localSha],
+        knownShas: [gitRangeFixture.localSha, gitRangeFixture.commonSha],
+        mergeBase: (first, second) =>
+          first === "main-sha" && second === gitRangeFixture.localSha
+            ? gitRangeFixture.commonSha
+            : null,
+        refs: { [gitRangeFixture.originMainRef]: "main-sha" },
+        revisions: { local: gitRangeFixture.localSha },
+        revLists: { "common-sha..local-sha": [gitRangeFixture.localSha] },
+      }),
+    );
+    expect(await validatePushUpdates(fixture.newBranch, "upstream")).toEqual(
+      [],
+    );
+    expect(mergeBaseHarness.spawnCalls).toContain(
+      "merge-base main-sha local-sha",
+    );
+
+    const fullHistoryHarness = installHarness(
+      validHarness({
+        commits: ["root-sha", gitRangeFixture.localSha],
+        knownShas: [gitRangeFixture.localSha],
+        revisions: { local: gitRangeFixture.localSha },
+        revLists: {
+          [gitRangeFixture.localSha]: ["root-sha", gitRangeFixture.localSha],
+        },
+      }),
+    );
+    expect(await validatePushUpdates(fixture.newBranch, "upstream")).toEqual(
+      [],
+    );
+    expect(fullHistoryHarness.spawnCalls).toContain(
+      "rev-list --reverse local-sha",
+    );
+  });
+
+  it("uses the remote tip as the exact ancestor range for an ordinary push", async () => {
+    const harness = installHarness(
+      validHarness({
+        commits: [gitRangeFixture.localSha],
+        knownShas: [gitRangeFixture.localSha, "old-sha"],
+        revisions: { local: gitRangeFixture.localSha },
+        revLists: { "old-sha..local-sha": [gitRangeFixture.localSha] },
+      }),
+    );
+    expect(
+      await validatePushUpdates(
+        "refs/heads/topic local refs/heads/topic old-sha",
+        "origin",
+      ),
+    ).toEqual([]);
+    expect(harness.spawnCalls).toContain(
+      "rev-list --reverse old-sha..local-sha",
+    );
+  });
+
+  it("validates pull requests with merge-base changed paths and the squash message", async () => {
+    vi.spyOn(ts.sys, "readFile").mockReturnValue(fixture.commitMessage);
+    const harness = installHarness(
+      validHarness({
+        diff: [`frontend/${fixture.recordPath}`],
+        mergeBase: (first, second) =>
+          first === "base-sha" && second === "head-sha" ? "base-sha" : null,
+        revisions: { base: "base-sha" },
+        revLists: { "base-sha..head-sha": ["head-sha"] },
+      }),
+    );
+    expect(
+      await validatePullRequest({
+        base: "base",
+        head: "head",
+        messagePath: messageFile,
+      }),
+    ).toEqual([]);
+    expect(harness.execCalls).toContain(
+      "git diff --name-only base-sha head-sha",
+    );
+  });
+
+  it("resolves a missing pull request base through the default-branch fallback", async () => {
+    vi.spyOn(ts.sys, "readFile").mockReturnValue(fixture.commitMessage);
+    const harness = installHarness(
+      validHarness({
+        diff: [`frontend/${fixture.recordPath}`],
+        mergeBase: (first, second) =>
+          first === "main-sha" && second === "head-sha" ? "pr-base-sha" : null,
+        refs: { [gitRangeFixture.originMainRef]: "main-sha" },
+        revisions: { "old-base": null },
+        revLists: { "pr-base-sha..head-sha": ["head-sha"] },
+      }),
+    );
+    expect(
+      await validatePullRequest({
+        base: "old-base",
+        head: "head",
+        messagePath: messageFile,
+      }),
+    ).toEqual([]);
+    expect(harness.execCalls).toContain(
+      "git diff --name-only pr-base-sha head-sha",
+    );
+  });
+
+  it("treats every head-tree path as changed when a pull request has no merge base", async () => {
+    vi.spyOn(ts.sys, "readFile").mockReturnValue(fixture.commitMessage);
+    const harness = installHarness(
+      validHarness({
+        mergeBase: () => null,
+        revisions: { "old-base": null },
+        revLists: { "head-sha": ["head-sha"] },
+      }),
+    );
+    expect(
+      await validatePullRequest({
+        base: "old-base",
+        head: "head",
+        messagePath: messageFile,
+      }),
+    ).toEqual([]);
+    expect(harness.execCalls).toContain(
+      "git ls-tree -r --name-only -z head-sha",
+    );
+    expect(harness.execCalls.some((call) => call.startsWith("git diff "))).toBe(
+      false,
+    );
+  });
+
+  it("rejects a pull request squash message without an implementation trailer", async () => {
+    const invalidMessage = "fix(governance): missing trailer\n\nBody only.\n";
+    vi.spyOn(ts.sys, "readFile").mockReturnValue(invalidMessage);
+    installHarness(
+      validHarness({
+        diff: [`frontend/${fixture.recordPath}`],
+        mergeBase: () => "base-sha",
+        revisions: { base: "base-sha" },
+        revLists: { "base-sha..head-sha": ["head-sha"] },
+        message: invalidMessage,
+      }),
+    );
+    expect(
+      await validatePullRequest({
+        base: "base",
+        head: "head",
+        messagePath: messageFile,
+      }),
+    ).toContain(missingImplementationFinding);
+  });
+
+  it("throws for a missing head, a rev-list failure, and an unexpected Git status", () => {
+    installHarness(
+      createGitHarness({
+        revisions: { missing: null },
+      }),
+    );
+    expect(() => resolveCommitRange("0000", "missing")).toThrow(
+      /Could not resolve head commit "missing"/u,
+    );
+
+    vi.mocked(spawnSync).mockReset();
+    vi.mocked(execFileSync).mockReset();
+    installHarness(
+      validHarness({
+        failures: {
+          [headHistoryCommand]: {
+            status: 2,
+            stderr: "history unavailable",
+          },
+        },
+      }),
+    );
+    expect(() => resolveCommitRange("0000", "head")).toThrow(
+      /git rev-list --reverse head-sha failed: history unavailable/u,
+    );
+
+    vi.mocked(spawnSync).mockReset();
+    vi.mocked(execFileSync).mockReset();
+    installHarness(
+      validHarness({
+        failures: {
+          "rev-parse --verify --quiet head^{commit}": {
+            status: 2,
+            stderr: gitRangeFixture.repositoryUnavailable,
+          },
+        },
+      }),
+    );
+    expect(() => resolveCommitRange("0000", "head")).toThrow(
+      /git rev-parse --verify --quiet head\^\{commit\} failed: repository unavailable/u,
+    );
+  });
+
+  it("still reports findings for an invalid commit inside a resolved range", async () => {
+    const invalidMessage = [
+      "fix(governance): missing the reference",
+      "",
+      "Describe a commit without its implementation trailer.",
+    ].join("\n");
+    installHarness(
+      validHarness({
+        changedPaths: {
+          "bad-sha": [`frontend/${fixture.recordPath}`],
+          "head-sha": [`frontend/${fixture.recordPath}`],
+        },
+        messages: {
+          "bad-sha": invalidMessage,
+          "head-sha": fixture.commitMessage,
+        },
+        revisions: { base: "base-sha" },
+        revLists: { "base-sha..head-sha": ["bad-sha", "head-sha"] },
+      }),
+    );
+    const rangeFindings = await validateCommitRange("base", "head");
+    const findings = rangeFindings.join("\n");
+    expect(findings).toContain(`bad-sha: ${missingImplementationFinding}`);
+  });
+
+  it("preserves root-only range behavior without frontend record requirements", async () => {
+    const harness = installHarness(
+      validHarness({
+        changedPaths: { "head-sha": ["README.md"] },
+        message: "docs: update root\n\nRoot docs change.\n",
+        revisions: { base: "base-sha" },
+        revLists: { "base-sha..head-sha": ["head-sha"] },
+      }),
+    );
+    expect(await validateCommitRange("base", "head")).toEqual([]);
+    expect(
+      harness.execCalls.some((call) => call.startsWith("git ls-tree ")),
+    ).toBe(false);
+    expect(harness.execCalls).toContain("pnpm exec commitlint");
+  });
+
+  it("enforces the two-argument range CLI and DEFAULT_BRANCH environment contract", async () => {
+    const harness = installHarness(
+      validHarness({
+        mergeBase: (first, second) =>
+          first === "trunk-sha" && second === "head-sha" ? "base-sha" : null,
+        refs: { "refs/remotes/origin/trunk": "trunk-sha" },
+        revisions: { "old-base": null },
+        revLists: { "base-sha..head-sha": ["head-sha"] },
+      }),
+    );
+    await expect(
+      main(["range", "--", "base", "head", "extra"]),
+    ).rejects.toThrow(gitRangeFixture.rangeDiagnostic);
+    await expect(main(["range", "--", "", "head"])).rejects.toThrow(
+      /range <base-sha> <head-sha>/u,
+    );
+    await expect(main(["range", "--", "base"])).rejects.toThrow(
+      /range <base-sha> <head-sha>/u,
+    );
+    await expect(
+      main(["pr", "--", "base", "head", messageFile, "extra"]),
+    ).rejects.toThrow(gitRangeFixture.prDiagnostic);
+    await expect(
+      main([gitRangeFixture.pushRangeCommand, "--", "origin", "extra"]),
+    ).rejects.toThrow(gitRangeFixture.pushRangeDiagnostic);
+    const output = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation(() => true);
+    vi.stubEnv("DEFAULT_BRANCH", "trunk");
+    try {
+      await main(["range", "--", "old-base", "head"]);
+    } finally {
+      vi.unstubAllEnvs();
+      output.mockRestore();
+    }
+    expect(harness.spawnCalls).toContain(
+      "show-ref --verify --quiet refs/remotes/origin/trunk",
+    );
+  });
+});
+
 describe("GitHub squash merge traceability", () => {
   const secondRecordPath = "docs/implementation-plan/002-second-record.md";
   const secondRecordId = "IMP-002";
@@ -1604,9 +2448,24 @@ describe("GitHub squash merge traceability", () => {
     const files = validSnapshot();
     const message = `${fixture.commitMessage}`;
     vi.spyOn(ts.sys, "readFile").mockReturnValue(message);
+    vi.mocked(spawnSync).mockImplementation((_command, args) => {
+      if (args[0] === "rev-parse") {
+        return {
+          status: 0,
+          stdout: `${String(args.at(-1)).replace("^{commit}", "")}\n`,
+          stderr: "",
+        };
+      }
+      if (args[0] === mergeBaseCommand) {
+        return { status: 0, stdout: "base-sha\n", stderr: "" };
+      }
+      if (args[0] === "rev-list") {
+        return { status: 0, stdout: "head-sha\n", stderr: "" };
+      }
+      throw new Error(`Unexpected git ${args.join(" ")}`);
+    });
     vi.mocked(execFileSync).mockImplementation((command, args) => {
       if (command === "pnpm") return "";
-      if (args[0] === mergeBaseCommand) return "base-sha\n";
       if (args[0] === "diff")
         return `frontend/${fixture.recordPath}\nREADME.md\n`;
       if (args[0] === "ls-tree")

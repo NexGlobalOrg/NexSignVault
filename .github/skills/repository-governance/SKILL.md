@@ -49,7 +49,11 @@ record, changelog entry, commit message, hook, or commit-range finding.
 - Let the root `commit-msg` hook validate Commitlint for every commit and the
   staged implementation record when frontend paths change.
 - Run `pnpm lint:commits -- <base-sha> <head-sha>` to reproduce CI range
-  validation; CI fetches full history and must fail if a range cannot resolve.
+  validation; CI fetches full history and passes raw `BASE_SHA`, `HEAD_SHA`,
+  and `DEFAULT_BRANCH` values to the validator, which resolves ranges
+  centrally. An explicit all-zero base validates full reachable history; an
+  omitted/empty base or unresolvable head fails; a missing non-zero base tries
+  the default-branch merge base and otherwise validates full reachable history.
   Regular commits and GitHub squash messages (pull request title and body, or
   the documented multi-commit `* subject` section shape) share one rule set:
   at least one implementation reference, and every reference must exist, be

@@ -20,7 +20,8 @@ rules.
   [workflow automation](frontend/docs/engineering/WORKFLOW_AUTOMATION.md).
   NexSignVault has no `.flowgraph` directory or FlowGraph dependency and its
   quality gates remain independent of OpenCode/FlowGraph. Each repository keeps
-  its own branch, commits, PR, review, CI, merge, and post-merge governance.
+  its own branch, commits, PR, review, CI, owner-controlled manual merge, and
+  separate post-merge governance.
 - Shared OpenCode orchestration settings live in global/workspace configuration;
   repository `opencode.jsonc` retains only repository-specific skills (and
   optional project-specific MCP integrations).
@@ -148,4 +149,4 @@ rules.
 
 - Implementation lifecycle states are `PLANNED`, `IN_PROGRESS`, `LOCALLY_VALIDATED`, `AWAITING_DELIVERY`, `BLOCKED`, and `COMPLETED`; `LOCALLY_VALIDATED` requires unit-test and quality evidence, `AWAITING_DELIVERY` requires a recorded pending delivery action or blocker, `BLOCKED` requires the precise blocker and resolution action, and `COMPLETED` requires observed delivery and post-merge evidence. Strict prospective sequencing applies to the current IMP-### records; later active/completed work requires documented non-circular remediation of every earlier active blocker. See `frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md`.
 
-- Workspace FlowGraph delivery automation uses existing Nex agents and unchanged Ralph-Coordinator for objective/repository/dependency/skill discovery, independent plan review, local quality, parallel independent skill validation, bounded correction, Git delivery, comprehensive PR review, CI monitoring, automatic squash merge after all preconditions pass, post-merge validation, repository sync and completion. No routine human approval node is used; repository protections, hooks and required checks are never bypassed.
+- Workspace FlowGraph delivery automation uses existing Nex agents and unchanged Ralph-Coordinator for objective/repository/dependency/skill discovery, independent plan validation and approval, implementation, independent implementation review, canonical local quality, `AWAITING_DELIVERY` record readiness, Git delivery, PR validation/required checks and completion ready for owner-controlled manual merge. Delivery never merges, auto-merges, enqueues merges or bypasses repository protections, hooks and required checks; post-merge verification and safe local synchronization are a separate explicitly invoked workflow, and records remain `AWAITING_DELIVERY` until observed owner merge and post-merge evidence.

@@ -50,8 +50,12 @@ architectural owner; do not freeze the scope list.
 
 Breaking changes must follow Conventional Commits and the record must explain
 the old and new contracts, consumers, migration, compatibility, and rollback.
-Keep commits coherent and independently valid. This repository currently has
-no remote default branch or merge policy; do not infer or configure one.
+Keep commits coherent and independently valid. The observed remote `main`
+branch is protected by the active `Protect main` repository ruleset (ID
+`30705768`), which requires the `quality` and `Analyze JavaScript and
+TypeScript` status checks and allows squash merges only. Re-read live GitHub
+settings instead of treating this dated statement as a guarantee, and do not
+change remote policy without explicit authorization.
 
 ## Pull requests and squash merges
 
@@ -123,14 +127,29 @@ messages are never rewritten.
 - The root `commit-msg` hook runs Commitlint for every commit and validates the
   implementation references against staged records when frontend paths change.
 - `pnpm implementation:pr -- <base-sha> <head-sha> <message-file>` validates a
-  pull request title and body as its future squash commit message.
+  pull request title and body as its future squash commit message. Changed
+  paths come from the merge base of base and head; an unresolvable base uses
+  the same default-branch merge-base fallback, and when no merge base exists at
+  all every frontend path in the head tree is treated as changed.
 - The root `pre-push` hook runs the existing unit-only quality command and
   outgoing commit checks; frontend records are required only for commits that
-  change frontend-owned files.
+  change frontend-owned files. A new-branch push resolves its base from
+  `refs/remotes/<remote>/<branch>`, then the merge base with the default
+  branch, then the all-zero full-history base.
 - GitHub Actions validates record/changelog state, commit conventions, the
   incoming range, the pull request message on pull requests, and existing
-  quality gates. A push of a new branch compares against the merge base with
-  the default branch instead of the repository root.
+  quality gates. The `quality` workflow passes raw `BASE_SHA`, `HEAD_SHA`, and
+  `DEFAULT_BRANCH` event values to `pnpm lint:commits`; range resolution is
+  centralized in `resolveCommitRange` inside the frontend governance validator.
+  An explicit all-zero base validates full reachable history including the root
+  commit and never consults a merge base. A resolvable non-zero base validates
+  exactly `base..head`, or the head commit itself when that range is empty. A
+  missing non-zero base (such as a rewrite-era `github.event.before`) tries the
+  merge base with `refs/remotes/origin/<default>`, then
+  `refs/heads/<default>`, and otherwise validates full reachable history. An
+  unresolvable head, empty/omitted base, or unexpected Git failure throws with
+  command context. The default branch comes from `options.defaultBranch`, then
+  `DEFAULT_BRANCH`, then `main`.
 
 Checks must report actionable failures and exit nonzero. They never stage or
 discard files, amend commits, or swallow errors. CI must fetch enough history
@@ -138,11 +157,11 @@ to resolve the incoming range and fail if it cannot.
 
 ## Release and hosted governance
 
-The repository currently has no remote branch or release workflow. This
-implementation may establish frontend changelog conventions but does not
-publish packages, create tags, or alter remote branch settings. Because
-hosted rulesets are absent, workflow checks cannot be described as required
-merge protections until an authorized owner configures them.
+The repository has no release workflow and this change does not publish
+packages, create tags, or alter remote branch settings. The observed remote
+`main` branch is protected by repository ruleset `Protect main` (ID `30705768`)
+with required `quality` and `Analyze JavaScript and TypeScript` checks and
+squash-only merges; live GitHub settings remain the source of truth.
 
 ## Lifecycle evidence and sequencing
 

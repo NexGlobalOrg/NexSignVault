@@ -154,6 +154,24 @@ const unregisteredRootPolicyEntryName = ".unregistered-policy";
  */
 const flowgraphDirectoryName = ".flowgraph";
 /**
+ * Builds an isolated environment for fixture Git commands.
+ *
+ * @remarks
+ * Fixture repositories invoked from Husky hooks must not inherit the parent
+ * repository's Git hook variables.
+ *
+ * @returns Environment object suitable for isolated fixture Git commands.
+ *
+ */
+function isolatedGitEnvironment() {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
+  return environment;
+}
+
+/**
  * Runs a callback with an isolated filesystem representation of the repository
  * root and frontend workspace.
  *
@@ -1142,11 +1160,15 @@ describe("quality integrity checks", () => {
     const deletedSourcePath = "frontend/src/deleted-source.ts";
 
     withRepositoryRoot((rootDirectory) => {
-      execFileSync("git", ["init", "--quiet"], { cwd: rootDirectory });
+      execFileSync("git", ["init", "--quiet"], {
+        cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
+      });
       mkdirSync("frontend/src", { recursive: true });
       writeFileSync(deletedSourcePath, emptyModuleFixtureSource);
       execFileSync("git", ["add", deletedSourcePath], {
         cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
       });
       rmSync(deletedSourcePath);
 
@@ -1474,9 +1496,13 @@ describe("quality integrity checks", () => {
   it("detects physically present root node_modules even when Git ignores it", () => {
     const findings = withRepositoryRoot((rootDirectory) => {
       mkdirSync("node_modules");
-      execFileSync("git", ["init", "--quiet"], { cwd: rootDirectory });
+      execFileSync("git", ["init", "--quiet"], {
+        cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
+      });
       execFileSync("git", ["check-ignore", "--no-index", "node_modules"], {
         cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
         stdio: "ignore",
       });
 
@@ -1942,7 +1968,7 @@ describe("workflow actions policy", () => {
    */
   const workflowSources = [
     readFileSync("../.github/workflows/codeql.yml", "utf8"),
-    readFileSync("../.github/workflows/quality.yml", "utf8"),
+    readFileSync(`../${qualityWorkflowFile}`, "utf8"),
   ];
 
   it("pins every action to a commit SHA with a version comment", () => {
@@ -1970,6 +1996,28 @@ describe("workflow actions policy", () => {
         expect(job["runs-on"]).toBe("ubuntu-latest");
       }
     }
+  });
+
+  it("passes raw commit-range event values to the central validator", () => {
+    const workflow = parseWorkflowYaml(
+      readFileSync(`../${qualityWorkflowFile}`, "utf8"),
+    );
+    const step = workflow.jobs.quality.steps.find(
+      (candidate) =>
+        candidate.name === "Validate implementation records and commit range",
+    );
+    expect(step).toBeDefined();
+    expect(step["working-directory"]).toBe("frontend");
+    expect(step.env).toEqual({
+      BASE_SHA:
+        "${{ github.event.pull_request.base.sha || github.event.before || '0000000000000000000000000000000000000000' }}",
+      HEAD_SHA: "${{ github.event.pull_request.head.sha || github.sha }}",
+      DEFAULT_BRANCH: "${{ github.event.repository.default_branch }}",
+    });
+    expect(step.run.trim()).toBe(
+      'pnpm lint:commits -- "$BASE_SHA" "$HEAD_SHA"',
+    );
+    expect(step.run).not.toMatch(/(?:merge-base|cat-file\s+-e)/u);
   });
 });
 
