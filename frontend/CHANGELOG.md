@@ -7,7 +7,7 @@ changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- [IMP-0105 — GitHub squash subject suffix allowance](docs/implementation-plan/0105-github-squash-subject-suffix.md): COMPLETED: accept GitHub's generated ` (#N)` squash subject suffix when the underlying Conventional header fits the 72-character limit, restoring the main push Quality workflow after PR #19; `pnpm quality` passes with 674 tests.
+- [IMP-0105 — GitHub squash subject suffix allowance](docs/implementation-plan/0105-github-squash-subject-suffix.md): COMPLETED: accept GitHub's generated ` (#N)` squash subject suffix by measuring header length without the suffix in a local commitlint `header-max-length` rule while every other commitlint rule still runs, restoring the main push Quality workflow after PR #19; `pnpm quality` passes with 674 tests.
 
 ### Changed
 

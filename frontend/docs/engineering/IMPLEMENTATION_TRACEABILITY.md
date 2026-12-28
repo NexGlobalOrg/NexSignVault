@@ -104,6 +104,13 @@ policy validates the changed paths, while the pull request still carries the
 Conventional subject, a body, and the `Implementation:` trailer with a record
 changed by the same pull request.
 
+GitHub squash-merge subjects carry the pull request title followed by the
+generated ` (#NN)` pull request number. Commitlint keeps `header-max-length` at
+72 characters but measures the header without that trailing suffix, so a pull
+request title that fits before merge stays valid on `main`; every other
+commitlint rule still runs on the complete message, and the pull request title
+is validated without any suffix before merge.
+
 Automated dependency updates, release operations, merges, and reverts require
 narrowly documented handling; none is a generic bypass. Historical commit
 messages are never rewritten.

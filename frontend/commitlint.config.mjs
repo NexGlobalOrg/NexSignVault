@@ -8,22 +8,59 @@
  */
 const automatedDependencySubject = /^build\(deps(?:-dev)?\): (?:Bump|bump) \S/u;
 /**
- * Matches a GitHub-generated squash subject whose Conventional header fits the
- * line limit before GitHub appends its pull request number suffix.
+ * Matches the pull request number suffix GitHub appends to a squash subject.
  *
  * @remarks
- * Squash subjects are the pull request title plus ` (#NN)`; the validator
- * checks the original title length, so the generated suffix is ignored.
+ * GitHub generates squash subjects as the pull request title plus ` (#NN)`.
+ * Only this trailing suffix is excluded from the header length measurement;
+ * every other commitlint rule still runs on the complete message.
  *
  */
-const generatedSquashSubject = /^.{1,72} \(#\d+\)$/u;
+const githubSquashSuffix = / \(#\d+\)$/u;
+
+/**
+ * Measures a commit header without GitHub's generated squash suffix.
+ *
+ * @remarks
+ * The built-in `header-max-length` rule is replaced so a pull request title
+ * that fits the 72-character limit stays valid after GitHub appends its pull
+ * request number, while every other commitlint rule still applies. Authored
+ * headers without the suffix and suffixed headers with an overlong base both
+ * keep failing at the configured limit.
+ *
+ * @param parsed - Commit message parsed by commitlint.
+ *
+ * @param parsed.header - First line of the commit message, when present.
+ *
+ * @param _when - Rule condition supplied by commitlint.
+ *
+ * @param value - Maximum accepted header length from the rule configuration.
+ *
+ * @returns Whether the measured header fits the limit and its diagnostic.
+ *
+ */
+const headerMaxLength = (parsed, _when, value = 0) => {
+  const header = parsed.header ?? "";
+  const suffix = githubSquashSuffix.exec(header)?.[0] ?? "";
+  const measured = header.slice(0, header.length - suffix.length);
+  return [
+    measured.length <= value,
+    `header must not be longer than ${value} characters, current length is ${measured.length}`,
+  ];
+};
 
 export default {
   extends: ["@commitlint/config-conventional"],
   ignores: [
     (message) =>
-      automatedDependencySubject.test(message.split(/\r?\n/u)[0] ?? "") ||
-      generatedSquashSubject.test(message.split(/\r?\n/u)[0] ?? ""),
+      automatedDependencySubject.test(message.split(/\r?\n/u)[0] ?? ""),
+  ],
+  plugins: [
+    {
+      rules: {
+        "header-max-length": headerMaxLength,
+      },
+    },
   ],
   rules: {
     "type-enum": [
