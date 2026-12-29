@@ -138,14 +138,14 @@
     "semantic_hash": ""
   },
   "frontend/packages/contracts/src/generated/envelopes.generated.ts": {
-    "mtime": 1798559891.1856947,
-    "seen": 1798560408.557187,
+    "mtime": 1798561518.2385798,
+    "seen": 1798561871.987539,
     "ast_hash": "e8260ecec580bfc86690c9b77d39d3e5",
     "semantic_hash": ""
   },
   "frontend/packages/contracts/src/generated/error-codes.generated.ts": {
-    "mtime": 1798559891.185962,
-    "seen": 1798560408.557187,
+    "mtime": 1798561518.267156,
+    "seen": 1798561871.98754,
     "ast_hash": "95970708809580e62632d2ffa5078ce9",
     "semantic_hash": ""
   },
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "frontend/scripts/governance/validate-agent-instructions.test.mjs": {
-    "mtime": 1798560292.6318588,
-    "seen": 1798560408.557288,
-    "ast_hash": "881c3f8d529a48975af104e61299eeef",
+    "mtime": 1798560496.4760141,
+    "seen": 1798561871.9876359,
+    "ast_hash": "8367bac7845c968266fec6bd007b9d2a",
     "semantic_hash": ""
   },
   "frontend/scripts/governance/validate-implementation-records.mjs": {
@@ -1332,9 +1332,9 @@
     "semantic_hash": ""
   },
   "frontend/scripts/governance/validate-quality-integrity.test.mjs": {
-    "mtime": 1798560292.632915,
-    "seen": 1798560408.55729,
-    "ast_hash": "405528c167c09d2a837d7fc547a6ce7c",
+    "mtime": 1798560565.2308846,
+    "seen": 1798561871.987638,
+    "ast_hash": "a7ce6429752411dfe7754998bae19e60",
     "semantic_hash": ""
   },
   "frontend/scripts/governance/validate-skill-structure.mjs": {
@@ -3390,9 +3390,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1798559925.1785429,
-    "seen": 1798560408.5574558,
-    "ast_hash": "45529ab7511d561e85f3acd655be8ea0",
+    "mtime": 1798561869.8518946,
+    "seen": 1798561871.9878159,
+    "ast_hash": "b4b77990b68f3153f0fc9b502947019f",
     "semantic_hash": ""
   },
   "CONTRIBUTING.md": {
@@ -3420,15 +3420,15 @@
     "semantic_hash": ""
   },
   "frontend/AGENTS.md": {
-    "mtime": 1798560292.6033425,
-    "seen": 1798560408.5574589,
-    "ast_hash": "482c71deb0b94e524f489ce5916487f5",
+    "mtime": 1798561869.852309,
+    "seen": 1798561871.987819,
+    "ast_hash": "e20298e6824c9922bf283b0ab4e7e711",
     "semantic_hash": ""
   },
   "frontend/CHANGELOG.md": {
-    "mtime": 1798560292.7225149,
-    "seen": 1798560408.5574589,
-    "ast_hash": "5020471cc75d476bd6eead719289455e",
+    "mtime": 1798560640.143507,
+    "seen": 1798561871.987819,
+    "ast_hash": "ad1cba9797d042c295bf59e79f7c5e8a",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -3444,9 +3444,9 @@
     "semantic_hash": ""
   },
   "frontend/docs/implementation-plan/001-engineering-baseline.md": {
-    "mtime": 1798559925.190902,
-    "seen": 1798560408.557478,
-    "ast_hash": "d962f0707edc421ad6725de50c914357",
+    "mtime": 1798561143.007719,
+    "seen": 1798561871.987831,
+    "ast_hash": "bdde817c51f8e4a0a064a7439e48f819",
     "semantic_hash": ""
   },
   "frontend/docs/implementation-plan/AGENTS.md": {
@@ -3696,9 +3696,9 @@
     "semantic_hash": ""
   },
   "frontend/docs/implementation-plan/002-harden-commit-range-validation-after-history-reset.md": {
-    "mtime": 1798560292.607207,
-    "seen": 1798560408.557479,
-    "ast_hash": "d75c8eaf1064781ec9be179c019882c6",
+    "mtime": 1798561148.8907504,
+    "seen": 1798561871.987831,
+    "ast_hash": "681ad8e4bd26aa0c70b02f1926081014",
     "semantic_hash": ""
   },
   "frontend/docs/architecture/architectural-contracts.md": {
@@ -3726,9 +3726,9 @@
     "semantic_hash": ""
   },
   "frontend/docs/engineering/agent-governance.md": {
-    "mtime": 1798560292.60501,
-    "seen": 1798560408.557463,
-    "ast_hash": "d3407cdb11ddad4488b5cd21713866cc",
+    "mtime": 1798561869.852562,
+    "seen": 1798561871.987823,
+    "ast_hash": "120fc47e5840ead20d880ee063764dc5",
     "semantic_hash": ""
   },
   "frontend/docs/engineering/async-feedback.md": {
@@ -3780,9 +3780,9 @@
     "semantic_hash": ""
   },
   "frontend/docs/engineering/repository-hygiene.md": {
-    "mtime": 1798559925.1897488,
-    "seen": 1798560408.557467,
-    "ast_hash": "94e5b5bf6e2de05a8fa949c2034349b3",
+    "mtime": 1798561869.8530905,
+    "seen": 1798561871.987828,
+    "ast_hash": "ff11f96a1d188d9e9176b93acbebe3e3",
     "semantic_hash": ""
   },
   "frontend/docs/engineering/screenshot-generation.md": {
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "frontend/docs/implementation-plan/003-documentation-structure-standardization.md": {
-    "mtime": 1798560292.607731,
-    "seen": 1798560408.557479,
-    "ast_hash": "4350f65ce10ecf46d84bfa9e030da69b",
+    "mtime": 1798561143.0084732,
+    "seen": 1798561871.987832,
+    "ast_hash": "97b4d28cfee25bcacf3688c20e4e53a8",
     "semantic_hash": ""
   },
   "frontend/docs/ux/anti-patterns.md": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "frontend/docs/implementation-plan/004-adopt-vendor-neutral-agent-assets.md": {
-    "mtime": 1798560292.7223907,
-    "seen": 1798560408.5574799,
-    "ast_hash": "c253915929303fddb556bb09b7e58c87",
+    "mtime": 1798561869.853326,
+    "seen": 1798561871.987832,
+    "ast_hash": "7c66535e9c124622165510aa69fdf309",
     "semantic_hash": ""
   },
   "frontend/pnpm-lock.yaml": {

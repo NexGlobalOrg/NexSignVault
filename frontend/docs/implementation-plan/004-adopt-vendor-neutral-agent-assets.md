@@ -179,6 +179,8 @@ No functional deviations. Legacy `.github/skills` references are rejected explic
 
 2026-12-29: Independent review reconciliation corrected the migration-direction wording in this record, restored original historical prose while keeping resolved skill links and renumbered IMP-004 references, and aligned the PR message trailers with the net diff.
 
+2026-12-29: Independent review follow-up updated remaining stale instruction references (root/frontend AGENTS.md, agent-governance.md), restored FlowGraph hygiene documentation still valid before the separate FlowGraph-removal delivery, documented `.agents` frontend rejection in repository hygiene, and recorded the migration branch/PR reconciliation.
+
 ## 37. Related Resources
 
 `AGENTS.md`, repository implementation workflow/traceability docs, OpenCode V2 skills/agents documentation, workspace `opencode.jsonc`, organization `docs/opencode-flowgraph-workspace.md` and repository validators/tests.

@@ -2,11 +2,11 @@
 
 ## Scope and discovery
 
-Open the repository root as the VS Code workspace; the shared editor settings
-resolve frontend tools from `frontend/`. Copilot custom agents and skills are
-discovered from the repository-root `.agents/agents/` and `.agents/skills/`
-directories. The six profiles below own existing frontend and repository
-capabilities only. No backend directory or backend agent is defined.
+Run tooling from the repository root or `frontend/` workspace; editor-specific
+settings are intentionally not stored in the repository. Repository-owned
+custom agents and skills live in the repository-root `.agents/agents/` and
+`.agents/skills/` directories. The six profiles below own existing frontend and
+repository capabilities only. No backend directory or backend agent is defined.
 
 ## Activation and ownership matrix
 

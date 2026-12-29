@@ -72,9 +72,10 @@ paths; it does not infer a clean root from Git's file list.
 `backend/` is optional and is accepted only when it contains `go.mod` and at
 least one Go source file. Do not create an empty backend. Frontend-specific
 `docs/`, manifests, lockfiles, configs, scripts, dependencies, and build/test
-outputs belong under `frontend/`. Repository-owned AI instructions, agents, and skills live in root `.agents/`;
-GitHub-specific workflows, templates, and Dependabot configuration live in
-repository-root `.github/`. Nested `.github` directories
+outputs belong under `frontend/`. Repository-owned AI instructions, agents, and
+skills live in root `.agents/`; GitHub-specific workflows, templates, and
+Dependabot configuration live in repository-root `.github/`. Nested `.github`
+directories
 outside dependency, generated, and fixture subtrees are rejected by the
 quality-integrity validator. Any new root exception requires an explicit
 architectural reason, a validator allowlist update, and matching documentation
@@ -85,8 +86,8 @@ and tests.
 Repository-wide configuration lives at the repository root: `.agents/` (AI
 instructions, agent profiles, skills), `.github/` (workflows, templates,
 Dependabot), `.husky/` (Git hooks), `.serena/` (code intelligence),
-`opencode.jsonc`, `agents.config.json`,
-`commitlint.config.mjs`, `Makefile`, and `.gitignore`. Git hooks and the
+`.flowgraph/` (OpenCode FlowGraph workflows), `opencode.jsonc`,
+`agents.config.json`, `commitlint.config.mjs`, `Makefile`, and `.gitignore`. Git hooks and the
 governance scripts invoke `pnpm exec commitlint` from `frontend/` so the
 frontend-managed dependency is used while the root configuration is discovered;
 no root `package.json` or root `node_modules` is created for tooling.
@@ -103,7 +104,7 @@ reference documents live beside their skill under
 The quality-integrity validator allows repository-specific root `opencode.jsonc`,
 requires the repository-wide `commitlint.config.mjs` and `agents.config.json` at
 the root, rejects repository configuration duplicated under `frontend/`
-(`.github`, `.husky`, `.serena`, `skills`,
+(`.github`, `.husky`, `.vscode`, `.serena`, `.flowgraph`, `.agents`, `skills`,
 `commitlint.config.*`, or `agents.config.json`), and rejects product-local
 `.flowgraph` directories and shared OpenCode orchestration keys. It also
 requires canonical contract sources in root `contracts/` and generated contract
@@ -131,6 +132,7 @@ workspace files inside `backend/`.
 | Frontend docs, changelog, and implementation plans                     | Yes                                                         | Never relocate to repository root                        | Frontend workspace       |
 | Serialized `.serena/` configuration                                    | Yes                                                         | Retain shared configuration                              | Repository governance    |
 | Single active `frontend/vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz` | Yes                                                         | Delete obsolete historical tarballs; ignore new archives | Repository governance    |
+| FlowGraph runtime state (`.flowgraph/state/`)                          | No                                                          | Ignore and delete                                        | Local developer          |
 | Temporary screenshots, archives, and logs                              | No                                                          | Ignore and delete                                        | Local developer          |
 
 ## Generated files and reproducibility

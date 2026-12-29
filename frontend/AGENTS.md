@@ -124,11 +124,10 @@
   use the pull request title and body, so the title carries the Conventional
   Commit header and the body ends with one `Implementation: IMP-###` trailer
   per changed record.
-- Run `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` for graph-backed local affected validation during development (`pnpm validate:affected` remains a compatibility alias), and record any fallback; comprehensive `pnpm quality` remains mandatory before final closure. Run `pnpm lint` for canonical ESLint; the `prepare` lifecycle builds the custom plugin for editor resolution. Open the repository root so
-  `.vscode/settings.json` routes editor tooling to this workspace.
-- Keep frontend-specific docs here; GitHub-specific configuration, including
-  Copilot custom agents and skills, lives in the repository-root `.github/`,
-  and no nested `.github` directories are created. Do not create `backend/`
-  unless backend work is requested.
+- Run `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` for graph-backed local affected validation during development (`pnpm validate:affected` remains a compatibility alias), and record any fallback; comprehensive `pnpm quality` remains mandatory before final closure. Run `pnpm lint` for canonical ESLint; the `prepare` lifecycle builds the custom plugin for editor resolution. Run tooling from the repository root or `frontend/` workspace; editor-specific settings are intentionally not stored in the repository.
+- Keep frontend-specific docs here; GitHub-specific workflows and templates
+  live in repository-root `.github/`, while repository-owned AI instructions,
+  agent profiles, and skills live in `.agents/`. No nested `.github` directories
+  are created. Do not create `backend/` unless backend work is requested.
 
 - Lifecycle states are `PLANNED`, `IN_PROGRESS`, `LOCALLY_VALIDATED`, `AWAITING_DELIVERY`, `BLOCKED`, and `COMPLETED`. Require unit-test and quality evidence for local validation, a precise blocker/action for blocked records, and a recorded pending delivery action or blocker for awaiting delivery. Local quality is not remote delivery; strict prospective sequencing applies to current IMP-### records, with documented non-circular remediation for governance or security blockers.

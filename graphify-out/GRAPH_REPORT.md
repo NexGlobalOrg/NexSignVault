@@ -1,7 +1,7 @@
 # Graph Report - nex-sign-vault-24  (2026-12-29)
 
 ## Corpus Check
-- 617 files · ~422,612 words
+- 617 files · ~422,788 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 5, .example 1, .tgz 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6e6a11eb`
+- Built from commit: `d92df499`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -255,18 +255,18 @@
 4. `@testing-library/react` - 65 edges
 5. `scripts` - 46 edges
 6. `IMP-003 — Standardize documentation structure and remove historical documentation accumulation` - 43 edges
-7. `ErrorCodes` - 41 edges
-8. `IMP-001 — Engineering baseline` - 41 edges
-9. `IMP-002 — Harden commit-range validation after history reset` - 41 edges
-10. `IMP-004 — Adopt vendor-neutral agent assets` - 41 edges
+7. `IMP-001 — Engineering baseline` - 41 edges
+8. `IMP-002 — Harden commit-range validation after history reset` - 41 edges
+9. `IMP-004 — Adopt vendor-neutral agent assets` - 41 edges
+10. `IMP-000 — <descriptive title>` - 41 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Implementation workflow` --references--> `serializeUtcTimestamp()`  [INFERRED]
   .agents/skills/frontend-mock-backend/SKILL.md → frontend/packages/validation/src/time/utc-timestamp.ts
-- `Mock backend package` --references--> `serializeUtcTimestamp()`  [INFERRED]
-  frontend/packages/mock-backend/AGENTS.md → frontend/packages/validation/src/time/utc-timestamp.ts
 - `Backend and mock implementation requirements` --references--> `UtcTimestamp`  [INFERRED]
   frontend/docs/engineering/utc-and-timezone.md → frontend/packages/validation/src/time/utc-timestamp.ts
+- `Mock backend package` --references--> `serializeUtcTimestamp()`  [INFERRED]
+  frontend/packages/mock-backend/AGENTS.md → frontend/packages/validation/src/time/utc-timestamp.ts
 - `Validation ownership` --references--> `resolveCommitRange()`  [INFERRED]
   frontend/docs/engineering/implementation-traceability.md → frontend/scripts/governance/validate-implementation-records.mjs
 - `Hooks and CI enforcement` --references--> `resolveCommitRange()`  [INFERRED]
@@ -1122,24 +1122,24 @@ Cohesion: 0.67
 Nodes (3): ./zod, import, types
 
 ## Knowledge Gaps
-- **35 isolated node(s):** `stylelint-config-standard`, `RFC-3339`, `@/lazy.js`, `../lazy.js`, `./value.js` (+30 more)
+- **35 isolated node(s):** `Contacts`, `Documents`, `Envelopes`, `Overview`, `Settings` (+30 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1708 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `TopbarActions.tsx`, `Dashboard.tsx`, `frontend/package.json`, `envelopes/presentation/index.ts`, `use-nexsignvault-translation.ts`, `use-envelope-state.ts`, `useNexSignVaultTranslation`, `DocumentUpload.tsx`, `ref_vitest`, `App.tsx`, `global-search-model.ts`, `@nex-ui/react`, `presentation-formatters.ts`, `use-document-library.ts`, `client-error-codes.ts`, `initialization-coordinator.ts`, `server-revalidation.test.ts`, `TemplateEditDialog.tsx`, `use-app-state.ts`, `AppMenuPopovers.tsx`, `AppChrome.test.tsx`, `time-zone.ts`, `TemplatesPage.tsx`, `ContactEditDialog.tsx`, `envelopes/application/index.ts`, `EnvelopeListToolbar.tsx`, `TemplateTable.tsx`, `ContactPort`, `EnvelopePagination.tsx`, `updateBrowserQuery`, `use-envelope-pagination-state.ts`, `use-app-navigation-state.ts`, `SettingsLanguageSection.tsx`, `global-search-api.ts`, `dependencies`, `settings-sections.tsx`, `use-envelope-create.test.tsx`, `SettingsTimeZoneSection.tsx`, `App.test.tsx`, `DocumentMetadata`, `AppOverlayLayers.test.tsx`, `main.test.tsx`, `GlobalSearch.test.tsx`, `DocumentsPage.tsx`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
-- **What connects `stylelint-config-standard`, `RFC-3339`, `@/lazy.js` to the rest of the system?**
+- **Why does `useNexSignVaultTranslation()` connect `useNexSignVaultTranslation` to `TopbarActions.tsx`, `Dashboard.tsx`, `envelopes/presentation/index.ts`, `use-nexsignvault-translation.ts`, `DocumentUpload.tsx`, `App.tsx`, `global-search-model.ts`, `@nex-ui/react`, `presentation-formatters.ts`, `use-document-library.ts`, `DashboardIntro.tsx`, `frontendErrorCodes`, `use-app-state.ts`, `contacts-page.tsx`, `AppMenuPopovers.tsx`, `AppChrome.test.tsx`, `TemplatesPage.tsx`, `ContactEditDialog.tsx`, `envelopes/application/index.ts`, `EnvelopeListToolbar.tsx`, `ContactPort`, `EnvelopePagination.tsx`, `engine.ts`, `SettingsLanguageSection.tsx`, `settings-sections.tsx`, `SettingsTimeZoneSection.tsx`, `DocumentMetadata`, `AppOverlayLayers.test.tsx`, `DocumentsPage.tsx`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **What connects `Contacts`, `Documents`, `Envelopes` to the rest of the system?**
   _35 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `TopbarActions.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08069381598793364 - nodes in this community are weakly interconnected._
-- **Why does `@nex-ui/react` connect `@nex-ui/react` to `TopbarActions.tsx`, `Dashboard.tsx`, `frontend/package.json`, `envelopes/presentation/index.ts`, `use-nexsignvault-translation.ts`, `useNexSignVaultTranslation`, `DocumentUpload.tsx`, `ref_vitest`, `App.tsx`, `global-search-model.ts`, `presentation-formatters.ts`, `use-document-library.ts`, `DashboardIntro.tsx`, `initialization-coordinator.ts`, `TemplateEditDialog.tsx`, `AppMenuPopovers.tsx`, `AppChrome.test.tsx`, `ContactEditDialog.tsx`, `envelopes/application/index.ts`, `EnvelopeListToolbar.tsx`, `TemplateTable.tsx`, `ContactPort`, `EnvelopePagination.tsx`, `SettingsLanguageSection.tsx`, `dependencies`, `react`, `settings-sections.tsx`, `SettingsTimeZoneSection.tsx`, `App.test.tsx`, `application-initialization.ts`, `semantic-color-stylelint-plugin.mjs`, `DocumentMetadata`, `AppOverlayLayers.test.tsx`, `GlobalSearch.test.tsx`, `DocumentsPage.tsx`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `TopbarActions.tsx`, `Dashboard.tsx`, `frontend/package.json`, `envelopes/presentation/index.ts`, `use-nexsignvault-translation.ts`, `use-envelope-state.ts`, `useNexSignVaultTranslation`, `DocumentUpload.tsx`, `ref_vitest`, `App.tsx`, `global-search-model.ts`, `@nex-ui/react`, `presentation-formatters.ts`, `use-document-library.ts`, `client-error-codes.ts`, `initialization-coordinator.ts`, `server-revalidation.test.ts`, `TemplateEditDialog.tsx`, `use-app-state.ts`, `AppMenuPopovers.tsx`, `AppChrome.test.tsx`, `time-zone.ts`, `TemplatesPage.tsx`, `ContactEditDialog.tsx`, `envelopes/application/index.ts`, `EnvelopeListToolbar.tsx`, `TemplateTable.tsx`, `ContactPort`, `EnvelopePagination.tsx`, `updateBrowserQuery`, `use-envelope-pagination-state.ts`, `use-app-navigation-state.ts`, `SettingsLanguageSection.tsx`, `global-search-api.ts`, `dependencies`, `settings-sections.tsx`, `use-envelope-create.test.tsx`, `SettingsTimeZoneSection.tsx`, `App.test.tsx`, `DocumentMetadata`, `AppOverlayLayers.test.tsx`, `main.test.tsx`, `GlobalSearch.test.tsx`, `DocumentsPage.tsx`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `IMP-004 — Adopt vendor-neutral agent assets` be split into smaller, more focused modules?**
   _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
-- **Why does `useNexSignVaultTranslation()` connect `useNexSignVaultTranslation` to `TopbarActions.tsx`, `Dashboard.tsx`, `envelopes/presentation/index.ts`, `use-nexsignvault-translation.ts`, `DocumentUpload.tsx`, `App.tsx`, `global-search-model.ts`, `@nex-ui/react`, `presentation-formatters.ts`, `use-document-library.ts`, `DashboardIntro.tsx`, `frontendErrorCodes`, `use-app-state.ts`, `contacts-page.tsx`, `AppMenuPopovers.tsx`, `AppChrome.test.tsx`, `TemplatesPage.tsx`, `ContactEditDialog.tsx`, `envelopes/application/index.ts`, `EnvelopeListToolbar.tsx`, `ContactPort`, `EnvelopePagination.tsx`, `engine.ts`, `SettingsLanguageSection.tsx`, `settings-sections.tsx`, `SettingsTimeZoneSection.tsx`, `DocumentMetadata`, `AppOverlayLayers.test.tsx`, `DocumentsPage.tsx`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Why does `@nex-ui/react` connect `@nex-ui/react` to `TopbarActions.tsx`, `Dashboard.tsx`, `frontend/package.json`, `envelopes/presentation/index.ts`, `use-nexsignvault-translation.ts`, `useNexSignVaultTranslation`, `DocumentUpload.tsx`, `ref_vitest`, `App.tsx`, `global-search-model.ts`, `presentation-formatters.ts`, `use-document-library.ts`, `DashboardIntro.tsx`, `initialization-coordinator.ts`, `TemplateEditDialog.tsx`, `AppMenuPopovers.tsx`, `AppChrome.test.tsx`, `ContactEditDialog.tsx`, `envelopes/application/index.ts`, `EnvelopeListToolbar.tsx`, `TemplateTable.tsx`, `ContactPort`, `EnvelopePagination.tsx`, `SettingsLanguageSection.tsx`, `dependencies`, `react`, `settings-sections.tsx`, `SettingsTimeZoneSection.tsx`, `App.test.tsx`, `application-initialization.ts`, `semantic-color-stylelint-plugin.mjs`, `DocumentMetadata`, `AppOverlayLayers.test.tsx`, `GlobalSearch.test.tsx`, `DocumentsPage.tsx`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `Dashboard.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08953900709219859 - nodes in this community are weakly interconnected._

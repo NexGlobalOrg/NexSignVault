@@ -41,9 +41,9 @@ rules.
   tests, documentation, and configuration. Do not create a `backend/` directory
   until backend work is requested.
 - Keep NexSignVault frontend documentation, changelog, and implementation plans
-  under `frontend/`; repository-owned agents and skills live under root
-  `.github/`. Add `AGENTS.md` files only where a directory has genuinely
-  localized instructions.
+  under `frontend/`; repository-owned AI instructions, agent profiles, and
+  skills live under root `.agents/`. Add `AGENTS.md` files only where a
+  directory has genuinely localized instructions.
 - Use the root `Makefile` for install, development, lint, typecheck, test,
   build, quality, and contract commands. It delegates to `frontend/` and
   installs with the frozen lockfile; direct pnpm commands run from
