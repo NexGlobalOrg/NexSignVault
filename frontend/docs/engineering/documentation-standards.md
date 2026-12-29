@@ -19,8 +19,8 @@ this standard and its own documentation validator.
 - The root README is the concise product entry point. Detailed procedures belong
   in the canonical documents it links to rather than being duplicated in the
   README.
-- [Brand identity](../branding/IDENTITY.md) owns logo assets and usage.
-  [Screenshot generation](./SCREENSHOT_GENERATION.md) owns the reproducible
+- [Brand identity](../branding/identity.md) owns logo assets and usage.
+  [Screenshot generation](./screenshot-generation.md) owns the reproducible
   capture procedure and the current screenshot inventory.
 - Keep one authoritative source per policy. Link to it from README, AGENTS, and
   skills instead of copying mutable details.
@@ -113,7 +113,7 @@ Branding and text rules:
 - Alt text must describe the visible view and theme in product context, not
   repeat the filename. Pair members must have distinct light/dark descriptions.
 - Keep every file in `frontend/docs/screenshots/readme/` referenced by the README
-  and listed in [SCREENSHOT_GENERATION.md](./SCREENSHOT_GENERATION.md). Remove
+  and listed in [screenshot-generation.md](./screenshot-generation.md). Remove
   obsolete images only after verifying no active reference remains.
 
 ## Documentation maintenance
@@ -161,3 +161,6 @@ widths, screenshot legibility, and link presentation. Record what was actually
 inspected; if rendered GitHub inspection is unavailable, state that limitation
 instead of claiming visual verification. Screenshot captures themselves should
 be visually inspected before they are committed.
+
+- Organize maintained frontend documentation by enduring subject; use descriptive lowercase kebab-case directory/file names while preserving `AGENTS.md`, `README.md`, `CHANGELOG.md`, `TEMPLATE.md`, numbered implementation plans/ADRs, screenshots and intentional assets.
+- Do not add date-based, timestamp-based, temporary milestone, consolidation/readiness snapshot, empty or duplicate documentation directories. Keep audit findings and validation evidence in implementation records, CHANGELOG and Git history; update the authoritative document instead of creating dated copies.

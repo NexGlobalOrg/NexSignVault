@@ -294,7 +294,7 @@ Root targets include `make lint`, `make typecheck`, `make test`, `make build`,
 `make quality`, `make contracts-check`, and `make repository-check`, with matching
 `frontend-*` targets when scope should be explicit. See
 [frontend/README.md](./frontend/README.md) for application setup and scripts, and
-[QUALITY_GATES.md](./frontend/docs/engineering/QUALITY_GATES.md) for the canonical
+[quality-gates.md](./frontend/docs/engineering/quality-gates.md) for the canonical
 quality pipeline.
 
 ## Configuration
@@ -362,19 +362,19 @@ without an explicit policy change. Run `make quality` or `pnpm quality` from
 checks, documentation and design governance, formatting, type-checking,
 architecture rules, duplicate/dead-code checks, coverage-enforced unit tests,
 and the production build. Report blockers honestly rather than weakening gates.
-See [QUALITY_GATES.md](./frontend/docs/engineering/QUALITY_GATES.md) for details.
+See [quality-gates.md](./frontend/docs/engineering/quality-gates.md) for details.
 
 ## Documentation
 
 | Topic                                       | Authoritative documents                                                                                                                                                                                                                            |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Application setup, scripts, and environment | [Frontend README](./frontend/README.md)                                                                                                                                                                                                            |
-| Architecture and boundaries                 | [Architectural contracts](./frontend/docs/architecture/ARCHITECTURAL_CONTRACTS.md), [architecture compliance](./frontend/docs/architecture/ARCHITECTURE_COMPLIANCE.md), [component inventory](./frontend/docs/architecture/COMPONENT_INVENTORY.md) |
-| UX governance                               | [UX README](./frontend/docs/ux/README.md), [UX guidelines](./frontend/docs/ux/GUIDELINES.md), [page archetypes](./frontend/docs/ux/PAGE_ARCHETYPES.md), [anti-patterns](./frontend/docs/ux/ANTI_PATTERNS.md)                                       |
-| Brand identity                              | [Brand identity](./frontend/docs/branding/IDENTITY.md)                                                                                                                                                                                             |
+| Architecture and boundaries                 | [Architectural contracts](./frontend/docs/architecture/architectural-contracts.md), [architecture compliance](./frontend/docs/architecture/architecture-compliance.md), [component inventory](./frontend/docs/architecture/component-inventory.md) |
+| UX governance                               | [UX README](./frontend/docs/ux/README.md), [UX guidelines](./frontend/docs/ux/guidelines.md), [page archetypes](./frontend/docs/ux/page-archetypes.md), [anti-patterns](./frontend/docs/ux/anti-patterns.md)                                       |
+| Brand identity                              | [Brand identity](./frontend/docs/branding/identity.md)                                                                                                                                                                                             |
 | API contract and errors                     | [OpenAPI specification](./contracts/openapi/envelopes.yaml), [error catalog](./contracts/errors/error-codes.json)                                                                                                                                  |
-| Documentation and screenshots               | [Documentation standards](./frontend/docs/engineering/DOCUMENTATION_STANDARDS.md), [screenshot generation](./frontend/docs/engineering/SCREENSHOT_GENERATION.md)                                                                                   |
-| Quality and traceability                    | [Quality gates](./frontend/docs/engineering/QUALITY_GATES.md), [implementation traceability](./frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md), [repository hygiene](./frontend/docs/engineering/REPOSITORY_HYGIENE.md)                  |
+| Documentation and screenshots               | [Documentation standards](./frontend/docs/engineering/documentation-standards.md), [screenshot generation](./frontend/docs/engineering/screenshot-generation.md)                                                                                   |
+| Quality and traceability                    | [Quality gates](./frontend/docs/engineering/quality-gates.md), [implementation traceability](./frontend/docs/engineering/implementation-traceability.md), [repository hygiene](./frontend/docs/engineering/repository-hygiene.md)                  |
 | Implementation history                      | [Implementation record index](./frontend/docs/implementation-plan/README.md)                                                                                                                                                                       |
 | Code graph                                  | [Graphify report](./graphify-out/GRAPH_REPORT.md) — canonical repository-root graph covering contracts, frontend, governance, and future backend sources                                                                                           |     |
 

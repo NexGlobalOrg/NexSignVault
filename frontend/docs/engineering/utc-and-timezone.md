@@ -81,7 +81,7 @@ canonical `pnpm lint`:
 
 RuleTester suites cover valid utility/arithmetic cases and invalid bypasses.
 The plugin README and
-[CUSTOM_ESLINT_RULES.md](./CUSTOM_ESLINT_RULES.md) record the inventory and
+[eslint-rules.md](./eslint-rules.md) record the inventory and
 boundaries. Do not add inline suppression directives.
 
 ## Static-analysis limits

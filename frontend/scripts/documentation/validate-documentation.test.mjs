@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -9,6 +10,7 @@ import {
   createReadmeContext,
   readWebpDimensions,
   validateDocumentation,
+  validateDocumentationStructure,
   validateMarkdownReferences,
   validateReadmeContent,
   validateScreenshotManifest,
@@ -160,7 +162,7 @@ describe("documentation validator", () => {
         "Missing required documentation file: README.md.",
       );
       expect(findings).toContain(
-        "Missing required documentation file: frontend/docs/engineering/DOCUMENTATION_STANDARDS.md.",
+        "Missing required documentation file: frontend/docs/engineering/documentation-standards.md.",
       );
     } finally {
       rmSync(directory, { recursive: true, force: true });
@@ -277,7 +279,7 @@ describe("documentation validator", () => {
     expect(findings).toContain(themeDescriptionFinding);
     expect(findings).toContain("must be 1440x1000 for desktop");
     expect(findings).toContain(
-      "not listed in frontend/docs/engineering/SCREENSHOT_GENERATION.md",
+      "not listed in frontend/docs/engineering/screenshot-generation.md",
     );
     expect(findings).toContain("missing its light/dark pair");
     expect(findings).toContain(
@@ -447,5 +449,78 @@ describe("documentation validator", () => {
         context,
       ).join("\n"),
     ).toContain("must use frontend/docs/screenshots/readme");
+  });
+});
+
+describe("documentation structure policy", () => {
+  /**
+   * Creates a temporary documentation fixture tree.
+   *
+   * @remarks
+   * The returned directory is owned by the caller and must be removed after use.
+   *
+   * @param files - Relative file paths mapped to contents.
+   *
+   * @param directories - Relative directories to create.
+   *
+   * @returns Absolute temporary repository root.
+   *
+   */
+  function makeRoot(files, directories = []) {
+    const fileSystem = process.getBuiltinModule("node:fs");
+    const root = mkdtempSync(join(tmpdir(), "nsv-doc-structure-"));
+    fileSystem.mkdirSync(join(root, "frontend/docs/engineering"), {
+      recursive: true,
+    });
+    for (const directory of directories) {
+      fileSystem.mkdirSync(join(root, directory), { recursive: true });
+    }
+    for (const [file, content] of Object.entries(files)) {
+      fileSystem.mkdirSync(dirname(join(root, file)), { recursive: true });
+      fileSystem.writeFileSync(join(root, file), content);
+    }
+    return root;
+  }
+
+  it("accepts lowercase responsibility docs, numbered plans, conventional files and assets", () => {
+    const root = makeRoot({
+      "frontend/docs/engineering/quality-gates.md": "# Quality\n",
+      "frontend/docs/implementation-plan/002-valid-plan.md":
+        "# IMP-002 — Valid plan\n",
+      "frontend/docs/screenshots/readme/overview-light-desktop.webp": "asset",
+    });
+    try {
+      expect(validateDocumentationStructure(root)).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects dated/temporary snapshot directories, uppercase names, empty dirs and mismatched plans", () => {
+    const root = makeRoot(
+      {
+        "frontend/docs/audits/2026-12-23-consolidation-readiness/report.md":
+          "# Snapshot\n",
+        "frontend/docs/engineering/LEGACY_NAME.md": "# Legacy\n",
+        "frontend/docs/implementation-plan/002-wrong-heading.md":
+          "# IMP-003 — Wrong\n",
+      },
+      ["frontend/docs/engineering/empty-folder"],
+    );
+    try {
+      const findings = validateDocumentationStructure(root).join("\n");
+      expect(findings).toContain(
+        "dated, temporary, audit-snapshot, or milestone documentation directories are prohibited",
+      );
+      expect(findings).toContain(
+        "documentation filenames must use lowercase kebab-case",
+      );
+      expect(findings).toContain("empty documentation directory is prohibited");
+      expect(findings).toContain(
+        "implementation record heading must match its numbered filename prefix",
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

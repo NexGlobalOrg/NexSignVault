@@ -70,7 +70,7 @@ describe("NexSignVault ESLint plugin integrity", () => {
       "utf8",
     );
     const engineeringDocumentation = readFileSync(
-      "docs/engineering/CUSTOM_ESLINT_RULES.md",
+      "docs/engineering/eslint-rules.md",
       "utf8",
     );
 

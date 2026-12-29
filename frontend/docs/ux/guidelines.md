@@ -48,7 +48,7 @@ public API contract, do not invent it; record the conflict or limitation.
 
 ## Resource-management standard
 
-Use the [resource archetype](./PAGE_ARCHETYPES.md#resource-management-pattern) for
+Use the [resource archetype](./page-archetypes.md#resource-management-pattern) for
 documents, contacts, templates, envelopes, workflows, bulk-send jobs, and
 workspace members when the product contract supports them. It defines a clear
 heading, short description, one prominent page action, search/filter toolbar,

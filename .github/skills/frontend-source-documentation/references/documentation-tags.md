@@ -8,4 +8,4 @@ Use `@example` for public APIs and complex declarations. Use `@see` for
 important related declarations. Add `@sideEffects`, `@preconditions`,
 `@postconditions`, `@invariants`, `@security`, `@accessibility`, and
 `@complexity` when applicable. See the canonical tag table in
-`docs/engineering/DOCUMENTATION_TAGS.md`.
+`docs/engineering/source-code-documentation.md`.

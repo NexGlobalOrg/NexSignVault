@@ -12,4 +12,4 @@
 
 - Keep OpenAPI timestamp references UTC RFC 3339 with literal `Z`, calendar
   dates separate, and IANA timezone identities as named strings. Follow the
-  [UTC and timezone policy](../../docs/engineering/UTC_AND_TIMEZONE.md).
+  [UTC and timezone policy](../../docs/engineering/utc-and-timezone.md).

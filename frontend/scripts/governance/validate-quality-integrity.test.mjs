@@ -2184,7 +2184,7 @@ describe("monorepo ownership boundaries", () => {
     "contracts/AGENTS.md",
     contractsPackageManifestPath,
     frontendMainSourcePath,
-    "frontend/docs/engineering/QUALITY_GATES.md",
+    "frontend/docs/engineering/quality-gates.md",
     "frontend/CHANGELOG.md",
     "frontend/docs/implementation-plan/0106-repository-configuration-ownership.md",
     "AGENTS.md",

@@ -16,5 +16,5 @@
 - Add focused unit/component tests for changed behavior; use the frontend
   architecture and mock-backend skills when their boundaries are affected.
 - Keep detailed API and module requirements in
-  [architectural contracts](../../../docs/architecture/ARCHITECTURAL_CONTRACTS.md).
+  [architectural contracts](../../../docs/architecture/architectural-contracts.md).
 - Envelope pages, tables, create modal, recipient selector, global search, and lifecycle actions must expose loading feedback from real request state, preserve filters/rows during refresh, prevent duplicate submissions, and never show skeletons for settled errors.

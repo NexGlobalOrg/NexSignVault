@@ -2,9 +2,9 @@
 
 This directory is the canonical history for meaningful frontend changes.
 The schema, lifecycle, changelog, and commit conventions are defined in
-[implementation traceability](../engineering/IMPLEMENTATION_TRACEABILITY.md).
+[implementation traceability](../engineering/implementation-traceability.md).
 Use [TEMPLATE.md](./TEMPLATE.md) for each new record. Every record follows
-the [mandatory implementation workflow](../engineering/IMPLEMENTATION_WORKFLOW.md);
+the [mandatory implementation workflow](../engineering/implementation-workflow.md);
 the template includes the required checklist and Validation Plan.
 
 ## Identifiers and ownership
