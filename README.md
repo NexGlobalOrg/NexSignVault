@@ -191,8 +191,8 @@ desktop (`1440×1000`) and mobile (`390×844`) viewports.
 
 The repository is a monorepo with a single React workspace under `frontend/` and
 language-independent API sources under `contracts/`. The repository root owns
-governance and orchestration (GitHub configuration, Git hooks, AI agents and
-skills, shared contribution and security documentation, the Makefile, and shared
+governance and orchestration (GitHub configuration, Git hooks, repository-owned
+`.agents/` AI agents and skills, shared contribution and security documentation, the Makefile, and shared
 contracts), while `frontend/` owns the application, its packages including the
 mock backend, dependencies and lockfiles, scripts, lint rules, tests,
 documentation, changelog, implementation plans, and build configuration. A future
@@ -205,7 +205,7 @@ Dexie.
 
 ```text
 .
-├── .flowgraph/                 # Project-local OpenCode FlowGraph workflow definitions
+├── .agents/                    # Repository-owned AI instructions, agents, and skills
 ├── contracts/                  # Canonical OpenAPI specification and error catalog
 ├── frontend/
 │   ├── docs/                   # Architecture, UX, engineering, audits, screenshots

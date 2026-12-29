@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import process from "node:process";
 
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
@@ -293,6 +294,21 @@ describe("affected module validation", () => {
   it("returns null comprehensive reasons for supported source paths", () => {
     expect(getComprehensiveReason([contractsFixturePath])).toBeNull();
     expect(getComprehensiveReason([fixturePaths.tooling])).toBeNull();
+  });
+
+  it("ignores inherited Git hook environment when resolving fixture baselines", () => {
+    const root = createRepository();
+    const previousGitDir = process.env.GIT_DIR;
+    process.env.GIT_DIR = join(process.cwd(), "..", ".git");
+    try {
+      expect(resolveBaseline(root)).toBe("main");
+    } finally {
+      if (previousGitDir === undefined) {
+        delete process.env.GIT_DIR;
+      } else {
+        process.env.GIT_DIR = previousGitDir;
+      }
+    }
   });
 
   it("reports unsupported paths and missing workspace manifests", () => {
