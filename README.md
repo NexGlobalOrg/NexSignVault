@@ -258,7 +258,7 @@ migration-blocked exception: Nex UI's repository package is
 were removed. The target contract is the canonical published
 `@nexglobalorg/nex-ui` package pinned to an exact version from GitHub Packages
 with authenticated access, as documented by the
-[package release consumption skill](.github/skills/repository-release-validation/SKILL.md);
+[package release consumption skill](.agents/skills/repository-release-validation/SKILL.md);
 do not add or refresh vendored tarballs or obsolete package names. Installing
 and running NexSignVault must not require a sibling Nex UI checkout.
 

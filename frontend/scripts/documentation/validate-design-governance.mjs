@@ -30,7 +30,7 @@ export const designGovernancePaths = {
   guidelines: "frontend/docs/ux/GUIDELINES.md",
   archetypes: "frontend/docs/ux/PAGE_ARCHETYPES.md",
   antiPatterns: "frontend/docs/ux/ANTI_PATTERNS.md",
-  visualQualitySkill: ".github/skills/frontend-accessibility/SKILL.md",
+  visualQualitySkill: ".agents/skills/frontend-accessibility/SKILL.md",
   frontendAgents: "frontend/AGENTS.md",
 };
 

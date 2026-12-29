@@ -14,8 +14,9 @@ NexSignVault separates repository governance from application ownership so
 future applications can be added without duplicating policy or contracts.
 
 - **Repository root** owns governance and repository-specific configuration:
-  `.github/` workflows, instructions, agents, and skills; `.husky/` Git hooks;
-  `.vscode/` and `.serena/` shared tooling; `commitlint.config.mjs`;
+  `.agents/` repository-owned AI instructions, agent profiles, and skills;
+  `.github/` GitHub workflows and configuration; `.husky/` Git hooks;
+  `.serena/` shared code-analysis tooling; `commitlint.config.mjs`;
   `agents.config.json`; root `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, and
   `SECURITY.md`; `Makefile`; and shared language-independent API contracts under
   `contracts/`.
@@ -49,31 +50,31 @@ physical filesystem validator in
 checks every direct entry, including hidden, ignored, untracked, and generated
 paths; it does not infer a clean root from Git's file list.
 
-| Root entry           | Repository-wide responsibility                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `.git/`              | Git-managed repository metadata; accepted as a directory or worktree file.                                       |
-| `.github/`           | Repository-root GitHub configuration: workflows, instructions, custom agents, skills, templates, and automation. |
-| `.husky/`            | Git hooks that route validation for the entire monorepo.                                                         |
-| `.gitignore`         | Shared ignore rules for all applications and global generated data.                                              |
-| `.serena/`           | Monorepo project configuration for TypeScript and Go analysis.                                                   |
-| `.vscode/`           | Shared editor settings, extension recommendations, tasks, and debugging.                                         |
-| `AGENTS.md`          | Repository-wide engineering and authorization instructions.                                                      |
-| `CONTRIBUTING.md`    | Contribution policy shared by all applications.                                                                  |
-| `Makefile`           | Delegates developer commands to their owning application.                                                        |
-| `README.md`          | Product purpose, monorepo boundaries, and root command index.                                                    |
-| `SECURITY.md`        | GitHub-supported vulnerability reporting policy.                                                                 |
-| `agents.config.json` | Registry of justified instruction boundaries.                                                                    |
-| `opencode.jsonc`     | Root repository-specific OpenCode discovery configuration pointing at canonical `.github/skills/`.               |
-| `contracts/`         | Canonical language-independent API sources.                                                                      |
-| `frontend/`          | Self-contained React application and sole JavaScript workspace.                                                  |
-| `graphify-out/`      | Shared code graph and repository-wide impact visualization.                                                      |
+| Root entry           | Repository-wide responsibility                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `.git/`              | Git-managed repository metadata; accepted as a directory or worktree file.                         |
+| `.agents/`           | Repository-owned AI instructions, custom agent profiles, and skills.                               |
+| `.github/`           | Repository-root GitHub configuration: workflows, templates, and automation.                        |
+| `.husky/`            | Git hooks that route validation for the entire monorepo.                                           |
+| `.gitignore`         | Shared ignore rules for all applications and global generated data.                                |
+| `.serena/`           | Monorepo project configuration for TypeScript and Go analysis.                                     |
+| `AGENTS.md`          | Repository-wide engineering and authorization instructions.                                        |
+| `CONTRIBUTING.md`    | Contribution policy shared by all applications.                                                    |
+| `Makefile`           | Delegates developer commands to their owning application.                                          |
+| `README.md`          | Product purpose, monorepo boundaries, and root command index.                                      |
+| `SECURITY.md`        | GitHub-supported vulnerability reporting policy.                                                   |
+| `agents.config.json` | Registry of justified instruction boundaries.                                                      |
+| `opencode.jsonc`     | Root repository-specific OpenCode discovery configuration pointing at canonical `.agents/skills/`. |
+| `contracts/`         | Canonical language-independent API sources.                                                        |
+| `frontend/`          | Self-contained React application and sole JavaScript workspace.                                    |
+| `graphify-out/`      | Shared code graph and repository-wide impact visualization.                                        |
 
 `backend/` is optional and is accepted only when it contains `go.mod` and at
 least one Go source file. Do not create an empty backend. Frontend-specific
 `docs/`, manifests, lockfiles, configs, scripts, dependencies, and build/test
-outputs belong under `frontend/`. All GitHub-specific configuration, including
-workflows, project instructions, custom agents, skills, templates, and
-Dependabot, lives in repository-root `.github/`. Nested `.github` directories
+outputs belong under `frontend/`. Repository-owned AI instructions, agents, and skills live in root `.agents/`;
+GitHub-specific workflows, templates, and Dependabot configuration live in
+repository-root `.github/`. Nested `.github` directories
 outside dependency, generated, and fixture subtrees are rejected by the
 quality-integrity validator. Any new root exception requires an explicit
 architectural reason, a validator allowlist update, and matching documentation
@@ -81,9 +82,9 @@ and tests.
 
 ### Repository-wide configuration ownership
 
-Repository-wide configuration lives at the repository root: `.github/` (workflows,
-instructions, agents, skills, templates, Dependabot), `.husky/` (Git hooks),
-`.vscode/` (editor settings), `.serena/` (code intelligence),
+Repository-wide configuration lives at the repository root: `.agents/` (AI
+instructions, agent profiles, skills), `.github/` (workflows, templates,
+Dependabot), `.husky/` (Git hooks), `.serena/` (code intelligence),
 `.flowgraph/` (OpenCode FlowGraph workflows), `opencode.jsonc`, `agents.config.json`,
 `commitlint.config.mjs`, `Makefile`, and `.gitignore`. Git hooks and the
 governance scripts invoke `pnpm exec commitlint` from `frontend/` so the
@@ -97,12 +98,12 @@ Frontend-owned configuration stays under `frontend/`: `package.json`,
 `.dependency-cruiser.mjs`, `tsdoc.json`, package configuration, and the
 sanitized `.env` files (`demo`, `development`, `test`, `example`). Skill
 reference documents live beside their skill under
-`.github/skills/<name>/references/`, not under `frontend/skills/`.
+`.agents/skills/<name>/references/`, not under `frontend/skills/`.
 
 The quality-integrity validator allows repository-specific root `opencode.jsonc`,
 requires the repository-wide `commitlint.config.mjs` and `agents.config.json` at
 the root, rejects repository configuration duplicated under `frontend/`
-(`.github`, `.husky`, `.vscode`, `.serena`, `.flowgraph`, `skills`,
+(`.github`, `.husky`, `.serena`, `.flowgraph`, `skills`,
 `commitlint.config.*`, or `agents.config.json`), and rejects product-local
 `.flowgraph` directories and shared OpenCode orchestration keys. It also
 requires canonical contract sources in root `contracts/` and generated contract
@@ -128,7 +129,7 @@ workspace files inside `backend/`.
 | Canonical contracts (`contracts/openapi/`, `contracts/errors/`)        | Yes                                                         | Never duplicate under frontend                           | Repository governance    |
 | Generated contracts (`frontend/packages/contracts/src/generated/`)     | Yes                                                         | Regenerate from root contracts                           | Frontend contract owner  |
 | Frontend docs, changelog, and implementation plans                     | Yes                                                         | Never relocate to repository root                        | Frontend workspace       |
-| Serialized `.vscode/` and `.serena/` configuration                     | Yes                                                         | Retain shared configuration                              | Repository governance    |
+| Serialized `.serena/` configuration                                    | Yes                                                         | Retain shared configuration                              | Repository governance    |
 | Single active `frontend/vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz` | Yes                                                         | Delete obsolete historical tarballs; ignore new archives | Repository governance    |
 | FlowGraph runtime state (`.flowgraph/state/`)                          | No                                                          | Ignore and delete                                        | Local developer          |
 | Temporary screenshots, archives, and logs                              | No                                                          | Ignore and delete                                        | Local developer          |
@@ -238,8 +239,8 @@ or delete existing files without verifying their ownership and purpose.
 The quality-integrity, agent-instruction, skill-structure and monorepo-ownership
 validators enforce the repository layout in `pnpm lint` / `pnpm quality`:
 
-- root owns `.github/` and workflows, `.github/agents` and `.github/skills`,
-  `.husky/`, `.serena/`, `.vscode/`, `contracts/`, root
+- root owns `.github/` GitHub workflows/configuration, `.agents/agents`,
+  `.agents/skills`, `.husky/`, `.serena/`, `contracts/`, root
   governance/instructions, `Makefile` and root configuration;
 - `frontend/` owns source, packages, pnpm dependencies/lockfiles, build/lint
   config, scripts, tests, documentation, CHANGELOG and implementation plans;

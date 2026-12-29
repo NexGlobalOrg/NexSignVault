@@ -302,7 +302,7 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `Implementation workflow` --references--> `serializeUtcTimestamp()`  [INFERRED]
-  .github/skills/frontend-mock-backend/SKILL.md → frontend/packages/validation/src/time/utc-timestamp.ts
+  .agents/skills/frontend-mock-backend/SKILL.md → frontend/packages/validation/src/time/utc-timestamp.ts
 - `Compliance matrix` --references--> `DexieEnvelopeStateStore`  [INFERRED]
   frontend/docs/audits/2026-12-23-consolidation-readiness/COMPLIANCE_MATRIX.md → frontend/packages/mock-backend/src/envelopes/adapters/persistence/dexie-envelope-state-store.ts
 - `Contact module instructions` --references--> `ContactPort`  [INFERRED]

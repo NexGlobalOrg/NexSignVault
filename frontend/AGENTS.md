@@ -16,7 +16,7 @@
 - Keep application and domain code independent of infrastructure adapters; verify
   dependency direction with `pnpm lint:architecture`.
 - Consume Nex UI only through its public package contract and follow
-  [package release consumption](../.github/skills/repository-release-validation/SKILL.md).
+  [package release consumption](../.agents/skills/repository-release-validation/SKILL.md).
   The canonical published dependency is `@nexglobalorg/nex-ui` from GitHub
   Packages with an exact version pin and authenticated access. The existing
   `@nex-ui/react` alias and single active
@@ -33,7 +33,7 @@
   validators live in `frontend/scripts/<category>/`; source rules live in the
   local ESLint plugin. `pnpm lint` is the complete static/governance entry point
   and `pnpm quality` composes it with tests, coverage, typecheck and build.
-- Use `.github/skills/frontend-architecture/SKILL.md` for feature ownership,
+- Use `.agents/skills/frontend-architecture/SKILL.md` for feature ownership,
   dependency direction, shared UI, and application composition changes.
 - Repository-root `../graphify-out/` is the canonical Graphify artifact covering
   frontend and contracts; never create `frontend/graphify-out/`. Run
@@ -63,9 +63,9 @@
   measurable visual standards and AI-generated UI anti-patterns in
   [UX guidelines](docs/ux/GUIDELINES.md) and
   [anti-patterns](docs/ux/ANTI_PATTERNS.md), and activate
-  [visual quality](../.github/skills/frontend-accessibility/SKILL.md). Reuse existing design
+  [visual quality](../.agents/skills/frontend-accessibility/SKILL.md). Reuse existing design
   patterns and public Nex UI components; use
-  [product completeness](../.github/skills/frontend-development/SKILL.md) for
+  [product completeness](../.agents/skills/frontend-development/SKILL.md) for
   capability or journey changes and record the chosen composition before editing.
 - The visual quality gate and visual self-review are mandatory before declaring
   UI work complete. Inspect the rendered interface for typography, spacing,
@@ -95,7 +95,7 @@
   belongs in URLs when supported, with navigation regression tests.
 - Business behavior, data transformations, and feature state remain independently
   testable; do not move a component monolith into a monolithic hook. Use
-  `.github/skills/frontend-mock-backend/SKILL.md` for mock API or persistence changes.
+  `.agents/skills/frontend-mock-backend/SKILL.md` for mock API or persistence changes.
 
 ## Source, testing, and governance
 
@@ -124,12 +124,11 @@
   use the pull request title and body, so the title carries the Conventional
   Commit header and the body ends with one `Implementation: IMP-###` trailer
   per changed record.
-- Run `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` for graph-backed local affected validation during development (`pnpm validate:affected` remains a compatibility alias), and record any fallback; comprehensive `pnpm quality` remains mandatory before final closure. Run `pnpm lint` for canonical ESLint; the `prepare` lifecycle builds the custom plugin for editor resolution. Open the repository root so
-  `.vscode/settings.json` routes editor tooling to this workspace.
-- Keep frontend-specific docs here; GitHub-specific configuration, including
-  Copilot custom agents and skills, lives in the repository-root `.github/`,
-  and no nested `.github` directories are created. Do not create `backend/`
-  unless backend work is requested.
+- Run `pnpm lint:affected`, `pnpm test:affected`, or `pnpm quality:affected` for graph-backed local affected validation during development (`pnpm validate:affected` remains a compatibility alias), and record any fallback; comprehensive `pnpm quality` remains mandatory before final closure. Run `pnpm lint` for canonical ESLint; the `prepare` lifecycle builds the custom plugin for editor resolution. Run tooling from the repository root/frontend workspace; editor-specific settings are not stored in this repository.
+- Keep frontend-specific docs here; repository-owned AI instructions, agents
+  and skills live in the repository-root `.agents/`, GitHub-specific
+  configuration lives in `.github/`, and no nested `.github` directories are
+  created. Do not create `backend/` unless backend work is requested.
 
 - Lifecycle states are `PLANNED`, `IN_PROGRESS`, `LOCALLY_VALIDATED`, `AWAITING_DELIVERY`, `BLOCKED`, and `COMPLETED`. Require unit-test and quality evidence for local validation, a precise blocker/action for blocked records, and a recorded pending delivery action or blocker for awaiting delivery. Local quality is not remote delivery; strict prospective sequencing applies to current IMP-### records, with documented non-circular remediation for governance or security blockers.
 

@@ -2,10 +2,10 @@
 
 ## Scope and discovery
 
-Open the repository root as the VS Code workspace; the shared editor settings
-resolve frontend tools from `frontend/`. Copilot custom agents and skills are
-discovered from the repository-root `.github/agents/` and `.github/skills/`
-directories. The six profiles below own existing frontend and repository
+Run tooling from the repository root or `frontend/` workspace. Repository-owned
+custom agents and skills live in the vendor-neutral `.agents/agents/` and
+`.agents/skills/` directories and are validated by the repository governance
+checks. The six profiles below own existing frontend and repository
 capabilities only. No backend directory or backend agent is defined.
 
 ## Activation and ownership matrix
@@ -72,9 +72,8 @@ tests with enforced coverage and static governance checks.
 `pnpm agents:check` validates registered boundaries, profile frontmatter,
 required profile sections, capability ownership, read-only tools, and skill references. It also invokes
 `pnpm skills:check`, which validates skill structure and catalog/matrix parity.
-These checks do not prove that the VS Code UI loaded a profile; editor
-discovery must be confirmed by opening `frontend/` and reviewing its agent and
-skill lists.
+These checks validate the canonical `.agents` definitions; client-specific
+editor discovery must be confirmed independently when a client supports it.
 
 There are no frontend agents for a backend, production API, authentication,
 signature execution, legal evidence, or other unimplemented prototype

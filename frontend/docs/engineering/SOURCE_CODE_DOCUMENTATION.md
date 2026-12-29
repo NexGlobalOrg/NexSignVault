@@ -84,5 +84,5 @@ comments to silence documentation findings. Fix the source or report a genuine
 tooling blocker and request approval before changing centralized enforcement.
 
 See [DOCUMENTATION_EXAMPLES.md](./DOCUMENTATION_EXAMPLES.md), the
-[frontend-source-documentation skill](../../../.github/skills/frontend-source-documentation/SKILL.md),
+[frontend-source-documentation skill](../../../.agents/skills/frontend-source-documentation/SKILL.md),
 and [QUALITY_GATES.md](./QUALITY_GATES.md).

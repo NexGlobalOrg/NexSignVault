@@ -18,11 +18,11 @@ owns generic controls, tokens, themes, and shared patterns.
 4. [Nex UI design governance](../../../../nex-ui/docs/design/README.md) and
    [shared composition patterns](../../../../nex-ui/docs/design/COMPOSITION_PATTERNS.md)
    define public design-system and application-independent contracts.
-5. Implementation workflows: [visual quality](../../../.github/skills/frontend-accessibility/SKILL.md),
-   [product completeness](../../../.github/skills/frontend-development/SKILL.md),
-   [frontend architecture](../../../.github/skills/frontend-architecture/SKILL.md),
-   [motion system](../../../.github/skills/frontend-motion-system/SKILL.md), and
-   [accessibility](../../../../nex-ui/.github/skills/accessibility-visual-quality/SKILL.md).
+5. Implementation workflows: [visual quality](../../../.agents/skills/frontend-accessibility/SKILL.md),
+   [product completeness](../../../.agents/skills/frontend-development/SKILL.md),
+   [frontend architecture](../../../.agents/skills/frontend-architecture/SKILL.md),
+   [motion system](../../../.agents/skills/frontend-motion-system/SKILL.md), and
+   [accessibility](../../../../nex-ui/.agents/skills/accessibility-visual-quality/SKILL.md).
 
 The guidelines are the decision source; skills operationalize them; page
 archetypes define composition; the anti-pattern catalog shows what review must
@@ -35,7 +35,7 @@ design:check` verifies that the canonical design quality requirements,
 examples, and self-review guidance remain present and discoverable.
 
 Any visible UI/style edit requires consulting the
-[frontend-accessibility skill](../../../.github/skills/frontend-accessibility/SKILL.md) before
+[frontend-accessibility skill](../../../.agents/skills/frontend-accessibility/SKILL.md) before
 implementation. The rendered visual quality gate is mandatory before declaring
 any UI-related implementation complete: inspect the rendered interface and
 verify compliance with the approved Resend-inspired visual identity across

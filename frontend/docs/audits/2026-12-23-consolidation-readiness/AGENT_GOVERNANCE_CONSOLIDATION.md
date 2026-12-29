@@ -2,7 +2,7 @@
 
 > Historical snapshot: the original directory layout below records the state
 > at the time of this audit. Current Copilot agents and skills are maintained
-> under the repository-root `.github/agents/` and `.github/skills/`.
+> under the repository-root `.agents/agents/` and `.agents/skills/`.
 
 ## Outcome
 
@@ -36,7 +36,7 @@ All 15 files are non-empty and below the 200-line ceiling.
 | Path                                                     | Decision                                                                                                                                               |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `AGENTS.md`                                              | Rewrote as the repository-wide authority; states inheritance and workspace ownership, links to canonical policies, and preserves the no-backend scope. |
-| `.github/AGENTS.md`                                      | Retained CI-specific failure and check requirements only.                                                                                              |
+| `.agents/AGENTS.md`                                      | Retained CI-specific failure and check requirements only.                                                                                              |
 | `contracts/AGENTS.md`                                    | Retained ownership rules for language-independent API sources.                                                                                         |
 | `frontend/AGENTS.md`                                     | Rewrote as the app/workspace boundary; delegates detailed policy to canonical docs.                                                                    |
 | `frontend/.husky/AGENTS.md`                              | Retained deterministic hook-specific requirements.                                                                                                     |

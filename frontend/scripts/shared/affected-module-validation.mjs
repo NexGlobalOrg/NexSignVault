@@ -60,7 +60,7 @@ const comprehensiveRules = [
   {
     reason: "configuration or shared tooling change",
     pattern:
-      /^(?:AGENTS\.md$|CONTRIBUTING\.md$|Makefile$|README\.md$|\.github\/|\.husky\/|\.serena\/|\.vscode\/|agents\.config\.json$|frontend\/\.github\/|frontend\/\.husky\/|frontend\/\.prettier|frontend\/CHANGELOG\.md$|frontend\/docs\/|frontend\/eslint\.config\.|frontend\/package\.json$|frontend\/pnpm-lock\.yaml$|frontend\/pnpm-workspace\.yaml$|frontend\/prettier\.config\.|frontend\/scripts\/|frontend\/stylelint\.config\.|frontend\/tests\/setup\.ts$|frontend\/tsconfig.*\.json$|frontend\/vite\.config\.|frontend\/vitest\.config\.)/u,
+      /^(?:AGENTS\.md$|CONTRIBUTING\.md$|Makefile$|README\.md$|\.github\/|\.husky\/|\.serena\/|\.agents\/|agents\.config\.json$|frontend\/\.github\/|frontend\/\.husky\/|frontend\/\.prettier|frontend\/CHANGELOG\.md$|frontend\/docs\/|frontend\/eslint\.config\.|frontend\/package\.json$|frontend\/pnpm-lock\.yaml$|frontend\/pnpm-workspace\.yaml$|frontend\/prettier\.config\.|frontend\/scripts\/|frontend\/stylelint\.config\.|frontend\/tests\/setup\.ts$|frontend\/tsconfig.*\.json$|frontend\/vite\.config\.|frontend\/vitest\.config\.)/u,
   },
   {
     reason: "custom ESLint rule or configuration change",
@@ -172,8 +172,13 @@ function splitGitPaths(output) {
  *
  */
 function runGit(repositoryRoot, arguments_) {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
   return execFileSync("git", arguments_, {
     cwd: repositoryRoot,
+    env: environment,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();

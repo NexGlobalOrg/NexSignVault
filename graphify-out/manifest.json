@@ -3293,7 +3293,7 @@
     "ast_hash": "f85f492179bbf1ac566d76f547f60563",
     "semantic_hash": ""
   },
-  ".github/AGENTS.md": {
+  ".agents/AGENTS.md": {
     "mtime": 1798414335.5192273,
     "seen": 1798471909.1431198,
     "ast_hash": "3563f8aae2cb8ec8bc10a364a3be18f8",
@@ -3305,169 +3305,169 @@
     "ast_hash": "c3f0ba7e4bb383cc8b78d3dddc61cbe0",
     "semantic_hash": ""
   },
-  ".github/agents/frontend-architecture.agent.md": {
+  ".agents/agents/frontend-architecture.agent.md": {
     "mtime": 1798414262.851716,
     "seen": 1798471909.143121,
     "ast_hash": "58739b7048405d34fb1dccdb5644958f",
     "semantic_hash": ""
   },
-  ".github/agents/frontend-mock-backend.agent.md": {
+  ".agents/agents/frontend-mock-backend.agent.md": {
     "mtime": 1798414247.0479462,
     "seen": 1798471909.143122,
     "ast_hash": "4e4424771ba9fbfbfbc1f2272a06ef6e",
     "semantic_hash": ""
   },
-  ".github/agents/frontend-motion-system.agent.md": {
+  ".agents/agents/frontend-motion-system.agent.md": {
     "mtime": 1798414247.048072,
     "seen": 1798471909.143122,
     "ast_hash": "3496e719902c5af0c6835a951439c08f",
     "semantic_hash": ""
   },
-  ".github/agents/frontend-quality-validation.agent.md": {
+  ".agents/agents/frontend-quality-validation.agent.md": {
     "mtime": 1798414247.0482304,
     "seen": 1798471909.143123,
     "ast_hash": "c35ef36e94de8541e17505931ec3a5c5",
     "semantic_hash": ""
   },
-  ".github/agents/frontend-source-documentation.agent.md": {
+  ".agents/agents/frontend-source-documentation.agent.md": {
     "mtime": 1798414247.0474296,
     "seen": 1798471909.143123,
     "ast_hash": "567617a50ead618bca1c3512cc08f5bb",
     "semantic_hash": ""
   },
-  ".github/agents/repository-compliance.agent.md": {
+  ".agents/agents/repository-compliance.agent.md": {
     "mtime": 1798414247.047545,
     "seen": 1798471909.1431239,
     "ast_hash": "c491bc5d4ba769bd90b4a80c96f135c5",
     "semantic_hash": ""
   },
-  ".github/skills/README.md": {
+  ".agents/skills/README.md": {
     "mtime": 1798421108.2204375,
     "seen": 1798471909.1431239,
     "ast_hash": "2a1c37edba09d9b7c4e53c1a1b2246ca",
     "semantic_hash": ""
   },
-  ".github/skills/SKILL_ACTIVATION.md": {
+  ".agents/skills/SKILL_ACTIVATION.md": {
     "mtime": 1798421108.2205496,
     "seen": 1798471909.1431239,
     "ast_hash": "a699b18de562c53343085f85a685d47b",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-accessibility/SKILL.md": {
+  ".agents/skills/frontend-accessibility/SKILL.md": {
     "mtime": 1798414278.628485,
     "seen": 1798471909.143125,
     "ast_hash": "4025f34cccd1bbe7646d3e3d7b140d17",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-architecture/SKILL.md": {
+  ".agents/skills/frontend-architecture/SKILL.md": {
     "mtime": 1798419094.4481366,
     "seen": 1798471909.143125,
     "ast_hash": "2bc8f8800b31d0fd29693e413f123f5e",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-component-testing/SKILL.md": {
+  ".agents/skills/frontend-component-testing/SKILL.md": {
     "mtime": 1798414278.578757,
     "seen": 1798471909.143126,
     "ast_hash": "9a75d5fa64a0f9d3569930ec9a6ce157",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-development/SKILL.md": {
+  ".agents/skills/frontend-development/SKILL.md": {
     "mtime": 1798414278.628657,
     "seen": 1798471909.143126,
     "ast_hash": "53fba6a361473d90d7083cfd699f6fbc",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-mock-backend/SKILL.md": {
+  ".agents/skills/frontend-mock-backend/SKILL.md": {
     "mtime": 1798414278.629647,
     "seen": 1798471909.143126,
     "ast_hash": "1c7c4ceed167cea1dd81448b18811637",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-motion-system/SKILL.md": {
+  ".agents/skills/frontend-motion-system/SKILL.md": {
     "mtime": 1798414278.6297834,
     "seen": 1798471909.143127,
     "ast_hash": "6cdbaa2bb0c07bc3480e914b3fd2ccfa",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-quality-validation/SKILL.md": {
+  ".agents/skills/frontend-quality-validation/SKILL.md": {
     "mtime": 1798424862.2439032,
     "seen": 1798471909.143127,
     "ast_hash": "2002b061028182c87defe5f92917ef22",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/SKILL.md": {
+  ".agents/skills/frontend-source-documentation/SKILL.md": {
     "mtime": 1798414278.6298964,
     "seen": 1798471909.1431282,
     "ast_hash": "5bf67bd1235f66efc4c1b59e632b4a91",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/architecture-documentation.md": {
+  ".agents/skills/frontend-source-documentation/references/architecture-documentation.md": {
     "mtime": 1797960043.4164915,
     "seen": 1798471909.1431282,
     "ast_hash": "06631333c55c096b9a90fc52790a0a6a",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/declaration-coverage.md": {
+  ".agents/skills/frontend-source-documentation/references/declaration-coverage.md": {
     "mtime": 1797960043.3317056,
     "seen": 1798471909.143129,
     "ast_hash": "fecbf39863f6d6931029bb403d3a2da9",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/documentation-examples.md": {
+  ".agents/skills/frontend-source-documentation/references/documentation-examples.md": {
     "mtime": 1797960043.4439158,
     "seen": 1798471909.143129,
     "ast_hash": "9b8993d5f7f511142117c5adbeb86710",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/documentation-review-checklist.md": {
+  ".agents/skills/frontend-source-documentation/references/documentation-review-checklist.md": {
     "mtime": 1797960043.4610555,
     "seen": 1798471909.143129,
     "ast_hash": "b4177de46aebbfe345dbb61733514b93",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/documentation-standard.md": {
+  ".agents/skills/frontend-source-documentation/references/documentation-standard.md": {
     "mtime": 1797960043.3140945,
     "seen": 1798471909.14313,
     "ast_hash": "8cf242757171c18cfeb0353365e18560",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/documentation-tags.md": {
+  ".agents/skills/frontend-source-documentation/references/documentation-tags.md": {
     "mtime": 1797960043.3490024,
     "seen": 1798471909.14313,
     "ast_hash": "a6858e4d0609e1112412440806ed245c",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/function-documentation.md": {
+  ".agents/skills/frontend-source-documentation/references/function-documentation.md": {
     "mtime": 1797960043.3650944,
     "seen": 1798471909.1431308,
     "ast_hash": "2f20a533c9e59f90be561200a6cc0717",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/react-documentation.md": {
+  ".agents/skills/frontend-source-documentation/references/react-documentation.md": {
     "mtime": 1797960043.3991227,
     "seen": 1798471909.1431308,
     "ast_hash": "8ff8c503abc62215b3b874454120097b",
     "semantic_hash": ""
   },
-  ".github/skills/frontend-source-documentation/references/type-documentation.md": {
+  ".agents/skills/frontend-source-documentation/references/type-documentation.md": {
     "mtime": 1797960043.3826463,
     "seen": 1798471909.143132,
     "ast_hash": "9e4998cf10946e8bbd50fbf818b073f4",
     "semantic_hash": ""
   },
-  ".github/skills/repository-compliance/SKILL.md": {
+  ".agents/skills/repository-compliance/SKILL.md": {
     "mtime": 1798471021.4169412,
     "seen": 1798471909.143132,
     "ast_hash": "d0ae2ea4009ff168c903fd2ee1a56bbd",
     "semantic_hash": ""
   },
-  ".github/skills/repository-governance/SKILL.md": {
+  ".agents/skills/repository-governance/SKILL.md": {
     "mtime": 1798471021.4171708,
     "seen": 1798471909.143133,
     "ast_hash": "85cd8985e59a05c00767ba624a896413",
     "semantic_hash": ""
   },
-  ".github/skills/repository-release-validation/SKILL.md": {
+  ".agents/skills/repository-release-validation/SKILL.md": {
     "mtime": 1798424862.2441974,
     "seen": 1798471909.143133,
     "ast_hash": "8c81e56697937744165b42f495ec42c7",

@@ -1,9 +1,9 @@
-> Canonical skill tree: `.github/skills/`. OpenCode discovery is configured
-> by root `opencode.jsonc`; Copilot uses native `.github/skills/` discovery.
+> Canonical skill tree: `.agents/skills/`. OpenCode discovery is configured
+> by root `opencode.jsonc`; Clients that support `.agents/skills/` use the canonical tree directly.
 
 # Project skill activation matrix
 
-This matrix is discoverable with the native `.github/skills/`
+This matrix is discoverable with the native `.agents/skills/`
 project-skill location supported by Copilot.
 
 | Skill                                                                     | Activate when                                                                                                                                                                                              |

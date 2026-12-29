@@ -199,18 +199,6 @@ describe("NexSignVault ESLint plugin integrity", () => {
     expect(compoundBooleanRuleIds).toEqual([ruleIds.semanticConditions]);
   }, 30_000);
 
-  it("sets the VS Code ESLint working directory to the frontend workspace", () => {
-    const editorSettings = JSON.parse(
-      readFileSync("../.vscode/settings.json", "utf8"),
-    );
-
-    expect(editorSettings["eslint.workingDirectories"]).toEqual([
-      { directory: "frontend", changeProcessCWD: true },
-    ]);
-    expect(editorSettings["typescript.tsdk"]).toBe(
-      "frontend/node_modules/typescript/lib",
-    );
-  });
   it("enforces informative JSDoc descriptions for documented parameters", async () => {
     const eslint = new ESLint({ cwd: process.cwd() });
     const configuration = await eslint.calculateConfigForFile(

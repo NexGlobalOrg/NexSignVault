@@ -110,7 +110,7 @@ Historical records were removed from `frontend/docs/implementation-plan/` and hi
 
 ## 17. Affected Files and Modules
 
-`frontend/docs/implementation-plan/`, `frontend/CHANGELOG.md`, `AGENTS.md`, frontend engineering workflow/traceability docs, `.github/skills/`, `frontend/scripts/governance/validate-implementation-records.mjs`, its tests, and references to old implementation IDs.
+`frontend/docs/implementation-plan/`, `frontend/CHANGELOG.md`, `AGENTS.md`, frontend engineering workflow/traceability docs, `.agents/skills/`, `frontend/scripts/governance/validate-implementation-records.mjs`, its tests, and references to old implementation IDs.
 
 ## 18. Public API and Contract Changes
 

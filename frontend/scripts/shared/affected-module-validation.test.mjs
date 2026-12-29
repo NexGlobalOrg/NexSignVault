@@ -126,8 +126,13 @@ function writeFixture(root, relativePath, content) {
  *
  */
 function runGit(root, arguments_) {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
   execFileSync("git", arguments_, {
     cwd: root,
+    env: environment,
     stdio: ["ignore", "pipe", "pipe"],
   });
 }
