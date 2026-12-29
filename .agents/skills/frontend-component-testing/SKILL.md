@@ -13,6 +13,10 @@ affected-test feedback fails; or when a review asks for stronger unit evidence.
 Unit tests are the only authorized automated testing strategy; do not propose
 browser, visual-regression, or end-to-end suites.
 
+## Prerequisites
+
+Read owning source, existing tests, `frontend/vitest.config.ts`, `frontend/vitest.base.config.ts`, and coverage configuration in `frontend/package.json`.
+
 ## Implementation workflow
 
 1. Read the applicable `AGENTS.md` files, the changed source, its callers, the
@@ -44,6 +48,14 @@ browser, visual-regression, or end-to-end suites.
 7. When coverage thresholds fail, add meaningful behavior tests rather than
    excluding files, weakening thresholds, or adding placeholder tests.
 
+## Prohibited patterns
+
+Do not skip or focus tests, weaken assertions, relax coverage thresholds (90% statements/lines/functions, 85% branches), add test-only production branches, or invoke browser/E2E suites.
+
+## Related skills
+
+`frontend-development`, `frontend-architecture`, `frontend-quality-validation`, `frontend-source-documentation`.
+
 ## Validation and remediation
 
 - Confirm the new or changed tests fail without the fix and pass with it, then
@@ -62,3 +74,11 @@ browser, visual-regression, or end-to-end suites.
   design, source documentation, or repository-wide compliance audits.
 - Follow the applicable architecture, mock-backend, and documentation skills
   when the test change touches those boundaries.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record failing-without-fix and passing-with-fix evidence, `pnpm test:coverage` summary, regression coverage, and any manual limitation.

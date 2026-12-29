@@ -10,6 +10,10 @@ description: Integrate accessible frontend motion in NexSignVault through Nex UI
 Use this workflow when adding, changing, reviewing, or auditing UI transitions,
 presence, reduced-motion behavior, or motion tokens in NexSignVault or Nex UI.
 
+## Prerequisites
+
+Read `frontend/docs/engineering/MOTION_SYSTEM.md`, `frontend/docs/audits/MOTION_INTEGRATION.md`, Nex UI motion guidance, and affected providers/components.
+
 ## Implementation workflow
 
 1. Read `docs/engineering/MOTION_SYSTEM.md`, the
@@ -40,6 +44,14 @@ presence, reduced-motion behavior, or motion tokens in NexSignVault or Nex UI.
    and visual-inspection states. Verify sidebar-anchored menus near viewport
    edges after packaging a Nex UI change.
 
+## Prohibited patterns
+
+Do not use `transition: all`, ad-hoc durations, fake progress, timer-based business completion, reduced-motion bypasses, or browser/E2E-only validation.
+
+## Related skills
+
+`frontend-accessibility`, `frontend-architecture`, `frontend-development`, `frontend-component-testing`.
+
 ## Validation and remediation
 
 - Run focused tests for the changed primitive or application surface.
@@ -60,3 +72,11 @@ This skill owns motion integration only. Use
 presentation and dependency boundaries, and
 [frontend-source-documentation](../frontend-source-documentation/SKILL.md) when source
 contracts or declarations change.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record focused motion/reduced-motion test results, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, and `pnpm quality` outcomes.

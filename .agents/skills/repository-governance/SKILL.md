@@ -11,6 +11,10 @@ Use before substantive frontend work that changes behavior, architecture,
 dependencies, tooling, CI, or engineering policy. Also use when reviewing a
 record, changelog entry, commit message, hook, or commit-range finding.
 
+## Prerequisites
+
+Read root `AGENTS.md`, `frontend/AGENTS.md`, `frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md`, `IMPLEMENTATION_TRACEABILITY.md`, `frontend/docs/implementation-plan/TEMPLATE.md`, `commitlint.config.mjs`, and workflows.
+
 ## Implementation workflow
 
 1. Read the
@@ -41,6 +45,14 @@ record, changelog entry, commit message, hook, or commit-range finding.
 7. Mark the record completed only after acceptance criteria and applicable
    checks pass. Preserve released changelog history and actual version dates.
 
+## Prohibited patterns
+
+Do not skip plans/changelog/trailers, stage unrelated files, rewrite history, bypass hooks, claim unrun checks, weaken CI, or change remote protections without authorization.
+
+## Related skills
+
+`frontend-quality-validation`, `repository-compliance`, `frontend-source-documentation`, `repository-release-validation`.
+
 ## Validation and remediation
 
 - Run `pnpm implementation:validate` from `frontend/` for the working tree.
@@ -60,6 +72,8 @@ record, changelog entry, commit message, hook, or commit-range finding.
 - Fix the record, changelog, or commit at its source. Do not stage unrelated
   files, rewrite historical messages, suppress findings, or weaken CI.
 
+Run from `frontend/`: `pnpm implementation:validate`, `pnpm lint:governance`, `pnpm lint:commits -- <base-sha> <head-sha>`, and `pnpm implementation:pr -- <base-sha> <head-sha> <message-file>`; run root `make quality` for repository-wide gates.
+
 ## Boundaries
 
 This workflow owns frontend-local traceability; each affected repository owns
@@ -76,3 +90,11 @@ See the current `Protect main` repository ruleset; live GitHub settings remain t
 ## Lifecycle and sequencing governance
 
 Use the existing frontmatter status field with `LOCALLY_VALIDATED` and `AWAITING_DELIVERY` added to planned/in-progress/blocked/completed/cancelled/superseded states. Require local test and quality evidence for locally validated work, a recorded delivery action or blocker for awaiting delivery, and precise blocker/action text for blocked work. Do not start unrelated implementation while mandatory work in the repository or dependency chain is incomplete. Independent repositories may run only when files, dependencies and delivery do not conflict.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record plan ID, changelog entry, validation commands/results, commit and PR message checks, hook outcomes, CI evidence, and honest lifecycle metadata.

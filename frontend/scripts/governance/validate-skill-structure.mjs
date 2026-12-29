@@ -36,10 +36,76 @@ const maximumSkillLines = 200;
  */
 const requiredSkillSections = [
   "## When to activate",
+  "## Prerequisites",
   "## Implementation workflow",
+  "## Prohibited patterns",
+  "## Related skills",
   "## Validation and remediation",
   "## Boundaries",
+  "## Definition of done",
+  "## Evidence",
 ];
+/**
+ * Lifecycle phases that must appear in the activation matrix.
+ *
+ * @remarks
+ * The matrix selects directly relevant skills for each phase rather than
+ * requiring every skill for every task.
+ *
+ */
+const lifecycleActivationPhases = [
+  "Initial analysis",
+  "Architecture discovery",
+  "Implementation planning",
+  "Independent plan review",
+  "Branch preparation",
+  "Implementation",
+  "Unit testing",
+  "Independent implementation review",
+  "Documentation",
+  "Security review",
+  "Canonical quality validation",
+  "Commit preparation",
+  "Pull request creation",
+  "Independent PR review",
+  "CI validation",
+  "Post-merge verification",
+];
+/**
+ * Repository-relative path to the validation traceability matrix.
+ *
+ * @remarks
+ * The matrix connects requirements to skills, documentation, enforcement,
+ * commands, tests, and semantic-review limits.
+ *
+ */
+const traceabilityDocumentPath =
+  "frontend/docs/engineering/SKILL_VALIDATION_TRACEABILITY.md";
+/**
+ * Pattern detecting obsolete skill roots inside skill documents.
+ *
+ * @remarks
+ * Only `.agents/skills` is canonical; legacy paths are rejected.
+ *
+ */
+const obsoleteSkillReferencePattern =
+  /\.github\/(?:skills|agents)|\.opencode\/skills/i;
+/**
+ * Built-in pnpm commands excluded from package-script validation.
+ *
+ * @remarks
+ * Tokens such as `pnpm exec` and `pnpm install` are not package scripts.
+ *
+ */
+const pnpmBuiltinCommands = new Set([
+  "add",
+  "dlx",
+  "exec",
+  "install",
+  "run",
+  "update",
+  "why",
+]);
 /**
  * Allowed ownership prefixes for repository-owned skill names.
  *
@@ -64,9 +130,8 @@ const skillNamePrefixes = new Set(["frontend", "repository", "backend"]);
  *
  */
 function hasSkillOwnershipPrefix(name) {
-  if (!isKebabCaseName(name)) return false;
   const [prefix, ...segments] = name.split("-");
-  return skillNamePrefixes.has(prefix ?? "") && segments.length > 0;
+  return skillNamePrefixes.has(prefix) && segments.length > 0;
 }
 /**
  * Marker file that proves a backend application exists.
@@ -105,15 +170,34 @@ const sharedGlobalMcpServerNames = new Set([
   "ms365",
 ]);
 /**
+ * Repository-relative path to the canonical skill activation matrix.
+ *
+ * @remarks
+ * The matrix must list every skill and every lifecycle phase.
+ *
+ */
+const activationMatrixPath = ".agents/skills/SKILL_ACTIVATION.md";
+/**
  * Repository paths for the canonical skill catalog and activation matrix.
  *
  * @remarks
  * Both indexes must list exactly the skills discovered in the repository.
  *
  */
-const skillIndexes = [
-  ".agents/skills/README.md",
-  ".agents/skills/SKILL_ACTIVATION.md",
+const skillIndexes = [".agents/skills/README.md", activationMatrixPath];
+/**
+ * Markers required in the skill validation traceability matrix.
+ *
+ * @remarks
+ * These markers ensure the matrix documents ownership, enforcement, tests,
+ * and the automated-versus-semantic boundary.
+ *
+ */
+const traceabilityMarkers = [
+  "Owning skill",
+  "Enforcement",
+  "Positive and negative tests",
+  "Automated vs semantic validation",
 ];
 
 /**
@@ -200,9 +284,39 @@ export function inspectSkillDocument(fileName, content) {
     ...metadataFindings,
     ...inspectSkillMetadata(fileName, expectedName, metadata),
     ...inspectSkillSections(fileName, content),
+    ...inspectSkillReferencePolicy(fileName, content),
   ];
 
   return { metadata, findings };
+}
+
+/**
+ * Rejects obsolete skill paths and retired workflow guidance in a skill.
+ *
+ * @remarks
+ * Repository-owned skills use only `.agents/skills` and must not carry stale
+ * references that bypass the canonical layout or introduce removed tooling.
+ *
+ * @param fileName - Repository-relative skill document path.
+ *
+ * @param content - Complete skill document.
+ *
+ * @returns Findings for obsolete paths or retired guidance.
+ *
+ */
+function inspectSkillReferencePolicy(fileName, content) {
+  const findings = [];
+  if (obsoleteSkillReferencePattern.test(content)) {
+    findings.push(
+      `${fileName} references an obsolete skill path outside .agents/skills.`,
+    );
+  }
+  if (/flowgraph/i.test(content)) {
+    findings.push(
+      `${fileName} must not reference obsolete FlowGraph guidance.`,
+    );
+  }
+  return findings;
 }
 
 /**
@@ -637,6 +751,148 @@ function inspectReservedBackendSkillNames(
 }
 
 /**
+ * Reads frontend package scripts for validation command checks.
+ *
+ * @remarks
+ * Missing or malformed manifests are reported as actionable findings.
+ *
+ * @param findings - Accumulated findings receiving manifest errors.
+ *
+ * @returns Declared package scripts, or an empty object when unavailable.
+ *
+ */
+function readPackageScripts(findings) {
+  const packageManifestPath = resolve(repositoryRoot, "frontend/package.json");
+  const packageManifestSource = ts.sys.readFile(packageManifestPath);
+  if (packageManifestSource === undefined) {
+    findings.push(
+      "frontend/package.json is required for skill command validation.",
+    );
+    return {};
+  }
+  try {
+    return JSON.parse(packageManifestSource).scripts ?? {};
+  } catch {
+    findings.push(
+      "frontend/package.json has invalid JSON for skill command validation.",
+    );
+    return {};
+  }
+}
+
+/**
+ * Validates `pnpm` commands referenced by one skill document.
+ *
+ * @remarks
+ * Only validation-section script references are checked; built-in pnpm
+ * commands are ignored.
+ *
+ * @param fileName - Repository-relative skill document path.
+ *
+ * @param packageScripts - Declared frontend package scripts.
+ *
+ * @returns Findings for unknown package scripts.
+ *
+ */
+function inspectSkillValidationCommands(fileName, packageScripts) {
+  const content = readRequiredFile(fileName);
+  const validationSection =
+    content.match(
+      /^## Validation and remediation\s*\n([\s\S]*?)(?=^## |$)/m,
+    )?.[1] ?? "";
+  const findings = [];
+  for (const match of validationSection.matchAll(
+    /`pnpm\s+([a-z][a-z0-9:_-]*)/g,
+  )) {
+    const scriptName = match[1];
+    if (
+      !pnpmBuiltinCommands.has(scriptName) &&
+      !Object.hasOwn(packageScripts, scriptName)
+    ) {
+      findings.push(
+        `${fileName} references unknown validation command "pnpm ${scriptName}".`,
+      );
+    }
+  }
+  return findings;
+}
+
+/**
+ * Reads and validates package scripts referenced by skill validation commands.
+ *
+ * @remarks
+ * Missing or malformed manifests and unknown scripts produce findings.
+ *
+ * @param skillFiles - Repository-relative skill document paths.
+ *
+ * @returns Findings for missing manifests or unknown package scripts.
+ *
+ */
+function inspectSkillCommands(skillFiles) {
+  const findings = [];
+  const packageScripts = readPackageScripts(findings);
+  for (const fileName of skillFiles) {
+    findings.push(...inspectSkillValidationCommands(fileName, packageScripts));
+  }
+  return findings;
+}
+
+/**
+ * Validates lifecycle activation coverage in the activation matrix.
+ *
+ * @remarks
+ * Every lifecycle phase must be present and the matrix must declare its
+ * lifecycle section.
+ *
+ * @returns Findings for missing activation lifecycle data.
+ *
+ */
+function inspectLifecycleActivation() {
+  const findings = [];
+  const activationMatrix = ts.sys.readFile(
+    resolve(repositoryRoot, activationMatrixPath),
+  );
+  if (activationMatrix === undefined) {
+    return [`Could not read required repository file: ${activationMatrixPath}`];
+  }
+  if (!activationMatrix.includes("## Lifecycle activation")) {
+    findings.push(`${activationMatrixPath} must define lifecycle activation.`);
+  }
+  for (const phase of lifecycleActivationPhases) {
+    if (!activationMatrix.toLowerCase().includes(phase.toLowerCase())) {
+      findings.push(
+        `${activationMatrixPath} is missing lifecycle phase "${phase}".`,
+      );
+    }
+  }
+  return findings;
+}
+
+/**
+ * Validates the required skill validation traceability markers.
+ *
+ * @remarks
+ * The traceability document is required and must identify ownership,
+ * enforcement, tests, and semantic-review boundaries.
+ *
+ * @returns Findings for missing traceability document content.
+ *
+ */
+function inspectSkillTraceability() {
+  const traceabilityDocument = ts.sys.readFile(
+    resolve(repositoryRoot, traceabilityDocumentPath),
+  );
+  if (traceabilityDocument === undefined) {
+    return [
+      `Could not read required repository file: ${traceabilityDocumentPath}`,
+    ];
+  }
+  return traceabilityMarkers
+    .filter((marker) => !traceabilityDocument.includes(marker))
+    .map((marker) => `${traceabilityDocumentPath} is missing "${marker}".`);
+}
+
+/**
  * Runs skill document and index validation and prints its findings.
  *
  * @remarks
@@ -660,6 +916,10 @@ export function runCheck() {
   const inspection = inspectSkillFiles(skillFiles);
   findings.push(...inspection.findings);
   const { skillNames } = inspection;
+
+  findings.push(...inspectSkillCommands(skillFiles));
+  findings.push(...inspectLifecycleActivation());
+  findings.push(...inspectSkillTraceability());
 
   if (ts.sys.fileExists(resolve(repositoryRoot, discoveryConfigFileName))) {
     findings.push(

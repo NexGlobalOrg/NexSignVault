@@ -11,6 +11,10 @@ Use when adding, updating, auditing, or troubleshooting the Nex UI dependency,
 GitHub Packages registry configuration, package authentication, consumer
 installation/build behavior, or any question about vendored tarballs.
 
+## Prerequisites
+
+Read root `AGENTS.md`, `frontend/AGENTS.md`, `frontend/docs/engineering/DEPENDENCY_UPDATES.md`, `frontend/package.json`, lockfile, `frontend/vendor` policy, and Nex UI package release documentation.
+
 ## Implementation workflow
 
 1. Read the canonical consumer and repository contracts before changing a
@@ -56,6 +60,14 @@ installation/build behavior, or any question about vendored tarballs.
    without a sibling Nex UI checkout; product workflows remain in NexSignVault
    while generic components, tokens, styles, and themes remain in Nex UI.
 
+## Prohibited patterns
+
+Do not reintroduce vendored tarballs, commit credentials, bypass registry authentication or quality checks, delete evidence, or claim registry delivery from local tarball validation.
+
+## Related skills
+
+`frontend-quality-validation`, `repository-governance`, `repository-compliance`, `frontend-architecture`.
+
 ## Validation and remediation
 
 Run `pnpm install --frozen-lockfile`, `pnpm quality`, and
@@ -65,6 +77,8 @@ Verify only exact canonical pins/vendor policy and credential-free config are
 present. Remediate findings at the dependency, registry, or source boundary;
 never bypass validation, suppress checks, commit credentials, delete evidence,
 or reintroduce vendored tarballs.
+
+Run from `frontend/`: `pnpm install --frozen-lockfile`, `pnpm quality`, and `pnpm implementation:validate`; run root `make repository-check` after dependency or registry changes.
 
 ## Boundaries
 
@@ -77,3 +91,11 @@ skills.
 ## Release delivery states
 
 Keep package-consumption migration in a non-completed state until the exact published package version is installed and validated in an isolated consumer. Record `AWAITING_DELIVERY` with the required publication/access action or `BLOCKED` with the precise registry/permission blocker; never treat local tarball validation as registry delivery.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record exact package version/pin, `pnpm install --frozen-lockfile`, `pnpm quality`, `pnpm implementation:validate`, focused governance tests, and explicit publication/registry blockers.

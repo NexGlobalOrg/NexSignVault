@@ -11,6 +11,10 @@ Use this workflow when creating or restructuring a web feature, changing
 application state or dependency direction, adding reusable UI, or moving
 behavior across presentation, application, domain, and adapter layers.
 
+## Prerequisites
+
+Read `frontend/docs/architecture/ARCHITECTURAL_CONTRACTS.md`, `ARCHITECTURE_COMPLIANCE.md`, `frontend/AGENTS.md`, `.dependency-cruiser.mjs`, and owning feature files.
+
 ## Implementation workflow
 
 1. Read `docs/architecture/ARCHITECTURAL_CONTRACTS.md`,
@@ -82,6 +86,14 @@ behavior across presentation, application, domain, and adapter layers.
    show an explicit state for invalid routes, keep sensitive state out of URLs,
    and test routing regressions without backend-specific UI behavior.
 
+## Prohibited patterns
+
+Do not cross feature-private boundaries, import infrastructure into presentation, bypass ports, add circular dependencies, create duplicate generic primitives, or weaken dependency-cruiser/eslint rules.
+
+## Related skills
+
+`frontend-development`, `frontend-mock-backend`, `frontend-source-documentation`, `frontend-quality-validation`.
+
 ## Validation and remediation
 
 - Run pnpm commands from `frontend/`, the only pnpm workspace.
@@ -96,6 +108,8 @@ behavior across presentation, application, domain, and adapter layers.
   necessary package boundary cannot be represented, report the evidence and
   request architectural approval.
 
+Run from `frontend/`: `pnpm lint`, `pnpm lint:architecture`, `pnpm typecheck`, focused tests, and `pnpm quality`; run root `make quality` when root contracts or tooling change.
+
 ## Boundaries
 
 This skill owns web feature structure and presentation boundaries. Use
@@ -103,3 +117,11 @@ This skill owns web feature structure and presentation boundaries. Use
 [frontend-source-documentation](../frontend-source-documentation/SKILL.md) for source
 documentation, and [frontend-quality-validation](../frontend-quality-validation/SKILL.md)
 to remediate a concrete validation finding.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record boundary changes, `pnpm lint:architecture`, `pnpm lint`, `pnpm typecheck`, affected tests, and `pnpm quality` results.

@@ -11,6 +11,10 @@ Use this workflow whenever ESLint, TypeScript, tests, coverage, dependency
 analysis, duplication detection, security checks, contracts, documentation, or
 architecture validation reports a finding.
 
+## Prerequisites
+
+Read `frontend/docs/engineering/QUALITY_GATES.md`, `ZERO_VALIDATION_SUPPRESSION.md`, `CODE_QUALITY_POLICY.md`, `frontend/package.json`, root `Makefile`, and relevant configuration.
+
 ## Implementation workflow
 
 1. Re-run the exact failing command and capture the full diagnostic.
@@ -35,12 +39,18 @@ architecture validation reports a finding.
    Graphify whenever policy or dependency relationships change. When
    instruction boundaries change, update `agents.config.json`, its governance
    tests, and `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md`.
-8. For `.flowgraph` definitions, never parse workflow YAML in repository code.
-   Keep the `pnpm lint` wrapper calling the official FlowGraph CLI from the
-   pinned dependency and add fixture tests for every supported diagnostic.
+8. For repository structure changes, keep `pnpm lint` and `pnpm docs:check` as canonical entry points and reject product-local workflow directories through existing governance validation.
 9. For record, changelog, hook, Commitlint, or CI range findings, follow
    [implementation traceability](../repository-governance/SKILL.md) and
    verify the precise worktree, index, or commit snapshot required by the gate.
+
+## Prohibited patterns
+
+Do not add suppressions, disable rules, lower thresholds or severities, skip tests, ignore dependencies/entry points, weaken hooks or CI, or replace validators with success-shaped fallbacks.
+
+## Related skills
+
+`frontend-architecture`, `frontend-component-testing`, `repository-governance`, `repository-compliance`, `frontend-source-documentation`.
 
 ## Validation and remediation
 
@@ -92,3 +102,11 @@ the full scanner.
 ## Lifecycle validation reporting
 
 Report local validation separately from delivery and completion. A passing `pnpm lint` is not full quality; full quality is not commit/PR/CI/merge/post-merge completion. Update the implementation status to `LOCALLY_VALIDATED` or `AWAITING_DELIVERY` only with recorded evidence and a precise pending action or blocker; keep `COMPLETED` for observed merged and post-merge results.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record failing output, root cause, correction, regression test, rerun of original command, dependent gates still executing, and `pnpm quality`/`make quality` results.
