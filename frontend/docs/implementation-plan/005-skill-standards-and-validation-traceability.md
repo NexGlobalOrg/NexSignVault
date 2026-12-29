@@ -137,7 +137,7 @@ Extend `validate-skill-structure.test.mjs` with fixtures covering complete skill
 
 ## 29. Actual Unit Test Results
 
-2026-12-29: `pnpm exec vitest run scripts/governance/validate-skill-structure.test.mjs` passed (1 file / 30 tests); focused documentation and governance tests passed. Full `make quality` passed: package test suites 6 files / 23 tests, 8 files / 52 tests, 18 files / 95 tests, 16 files / 202 tests, and 105 files / 693 tests (totals: 153 files / 1,065 tests).
+2026-12-29: `pnpm exec vitest run scripts/governance/validate-skill-structure.test.mjs` passed (1 file / 35 tests); focused documentation and governance tests passed. Full `make quality` passed: package test suites 6 files / 23 tests, 8 files / 52 tests, 18 files / 95 tests, 16 files / 202 tests, and 105 files / 693 tests (totals: 153 files / 1,065 tests).
 
 ## 30. Quality Gate Results
 

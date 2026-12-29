@@ -134,10 +134,9 @@ Do not remove keyboard access or focus visibility, hide semantics with ARIA, use
 
 ## Validation and remediation
 
-The rendered visual quality gate is mandatory. Passing lint, TypeScript
-compilation, build, or unit tests alone is never sufficient evidence of visual
-quality; complete this binary visual quality gate before declaring UI work
-complete and record its result in the implementation record/changelog:
+The rendered visual quality gate is mandatory; lint, TypeScript, build, or unit
+tests alone never prove visual quality. Complete this binary gate before
+declaring UI work complete and record its result in the plan/changelog:
 
 - [ ] Measure tokens only: 4px spacing scale, 6/8/12px radius roles, <=24px
       product title, border-only neutral surfaces, no static card shadows, no raw
@@ -158,6 +157,9 @@ complete and record its result in the implementation record/changelog:
       hierarchy, color usage, responsiveness, interactive states, loading
       states, and light and dark themes, including long content, wide/narrow
       layouts, keyboard/touch/screen-reader behavior, and populated action groups.
+- [ ] When browser inspection capabilities are available, before-and-after
+      screenshots were captured and recorded, and rendered components were
+      compared against approved Nex UI Storybook examples.
 - [ ] Record the inspected screen, viewport, theme, states, and evidence or
       screenshot references. If visual inspection cannot be performed or browser
       inspection is unavailable, explicitly report the implementation as
