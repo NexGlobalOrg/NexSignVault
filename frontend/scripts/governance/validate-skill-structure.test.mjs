@@ -37,13 +37,13 @@ function isolatedGitEnvironment() {
  *
  */
 const fixtureNames = {
-  activationMatrixPath: ".github/skills/SKILL_ACTIVATION.md",
+  activationMatrixPath: ".agents/skills/SKILL_ACTIVATION.md",
   demo: "frontend-demo-skill",
   mismatch: "frontend-other-skill",
   stale: "old",
   descriptionLine: "description: Demonstrate a valid skill.",
   activationHeading: "## When to activate",
-  catalogPath: ".github/skills/README.md",
+  catalogPath: ".agents/skills/README.md",
 };
 /**
  * Frontmatter and workflow fixture for an otherwise valid skill document.
@@ -83,7 +83,7 @@ const validSkill = [
  * Its different directory name deliberately disagrees with `validSkill`.
  *
  */
-const mismatchedSkillPath = `.github/skills/${fixtureNames.mismatch}/SKILL.md`;
+const mismatchedSkillPath = `.agents/skills/${fixtureNames.mismatch}/SKILL.md`;
 /**
  * Expected finding for a skill that exceeds the physical line limit.
  *
@@ -108,7 +108,7 @@ afterEach(() => {
 describe("inspectSkillDocument", () => {
   it("accepts valid metadata, sections, and a compliant line count", () => {
     const inspection = inspectSkillDocument(
-      `.github/skills/${fixtureNames.demo}/SKILL.md`,
+      `.agents/skills/${fixtureNames.demo}/SKILL.md`,
       validSkill,
     );
 
@@ -133,7 +133,7 @@ describe("inspectSkillDocument", () => {
     ["malformed", "---\nname: [broken\n---", "has invalid YAML frontmatter"],
   ])("reports %s frontmatter", (_label, content, diagnostic) => {
     const { findings, metadata } = inspectSkillDocument(
-      `.github/skills/${fixtureNames.demo}/SKILL.md`,
+      `.agents/skills/${fixtureNames.demo}/SKILL.md`,
       content,
     );
 
@@ -164,7 +164,7 @@ describe("inspectSkillDocument", () => {
       "name: legacy-skill",
     );
     const unprefixedFindings = inspectSkillDocument(
-      ".github/skills/legacy-skill/SKILL.md",
+      ".agents/skills/legacy-skill/SKILL.md",
       unprefixed,
     ).findings.join("\n");
     expect(unprefixedFindings).toContain(
@@ -177,14 +177,14 @@ describe("inspectSkillDocument", () => {
     );
     expect(
       inspectSkillDocument(
-        ".github/skills/repository-demo/SKILL.md",
+        ".agents/skills/repository-demo/SKILL.md",
         repositorySkill,
       ).findings,
     ).toEqual([]);
   });
 
   it("counts a final newline correctly at the 200-line boundary", () => {
-    const path = `.github/skills/${fixtureNames.demo}/SKILL.md`;
+    const path = `.agents/skills/${fixtureNames.demo}/SKILL.md`;
     const lineCount = validSkill.split("\n").length;
     const exactly200 = `${validSkill}\n${"extra\n".repeat(200 - lineCount)}`;
 
@@ -211,11 +211,11 @@ describe("inspectSkillIndex", () => {
     const root = ".skill-check-fixture";
     const scriptPath =
       ".skill-check-fixture/frontend/scripts/governance/validate-skill-structure.mjs";
-    const catalogPath = ".skill-check-fixture/.github/skills/README.md";
+    const catalogPath = ".skill-check-fixture/.agents/skills/README.md";
     const matrixPath =
-      ".skill-check-fixture/.github/skills/SKILL_ACTIVATION.md";
+      ".skill-check-fixture/.agents/skills/SKILL_ACTIVATION.md";
     const skillPath =
-      ".skill-check-fixture/.github/skills/frontend-demo-skill/SKILL.md";
+      ".skill-check-fixture/.agents/skills/frontend-demo-skill/SKILL.md";
     const discoveryConfigPath = ".skill-check-fixture/opencode.jsonc";
 
     afterEach(() => {
@@ -243,7 +243,7 @@ describe("inspectSkillIndex", () => {
       mkdirSync(".skill-check-fixture/frontend/scripts/governance", {
         recursive: true,
       });
-      mkdirSync(".skill-check-fixture/.github/skills/frontend-demo-skill", {
+      mkdirSync(".skill-check-fixture/.agents/skills/frontend-demo-skill", {
         recursive: true,
       });
       copyFileSync(
@@ -254,7 +254,7 @@ describe("inspectSkillIndex", () => {
       writeFileSync(catalogPath, index);
       writeFileSync(matrixPath, index);
       writeFileSync(skillPath, validSkill);
-      writeFileSync(discoveryConfigPath, '{"skills":["./.github/skills"]}\n');
+      writeFileSync(discoveryConfigPath, '{"skills":["./.agents/skills"]}\n');
       return resolve(scriptPath);
     }
 
@@ -312,15 +312,15 @@ describe("inspectSkillIndex", () => {
 
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "No skills were discovered under .github/skills/.",
+        "No skills were discovered under .agents/skills/.",
       );
     });
 
     it("rejects reserved backend- skill names before a backend application exists", () => {
       const script = createFixture();
-      mkdirSync(".skill-check-fixture/.github/skills/backend-example");
+      mkdirSync(".skill-check-fixture/.agents/skills/backend-example");
       writeFileSync(
-        ".skill-check-fixture/.github/skills/backend-example/SKILL.md",
+        ".skill-check-fixture/.agents/skills/backend-example/SKILL.md",
         validSkill.replace(
           `name: ${fixtureNames.demo}`,
           "name: backend-example",
@@ -336,9 +336,9 @@ describe("inspectSkillIndex", () => {
 
     it("reports duplicated metadata names across different skill directories", () => {
       const script = createFixture();
-      mkdirSync(".skill-check-fixture/.github/skills/frontend-other-skill");
+      mkdirSync(".skill-check-fixture/.agents/skills/frontend-other-skill");
       writeFileSync(
-        ".skill-check-fixture/.github/skills/frontend-other-skill/SKILL.md",
+        ".skill-check-fixture/.agents/skills/frontend-other-skill/SKILL.md",
         validSkill,
       );
       const result = run(script);
@@ -350,7 +350,7 @@ describe("inspectSkillIndex", () => {
       );
     });
 
-    it("rejects conflicting skill definitions outside canonical .github/skills", () => {
+    it("rejects conflicting skill definitions outside canonical .agents/skills", () => {
       const script = createFixture();
       mkdirSync(".skill-check-fixture/.opencode/skills/frontend-demo-skill", {
         recursive: true,
@@ -363,7 +363,7 @@ describe("inspectSkillIndex", () => {
 
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "Skill definition must be stored at .github/skills/<name>/SKILL.md: .opencode/skills/frontend-demo-skill/SKILL.md",
+        "Skill definition must be stored at .agents/skills/<name>/SKILL.md: .opencode/skills/frontend-demo-skill/SKILL.md",
       );
     });
 
@@ -371,13 +371,13 @@ describe("inspectSkillIndex", () => {
       const script = createFixture();
       writeFileSync(
         discoveryConfigPath,
-        '{"skills":["./.github/skills","./.github/skills","./skills"]}\n',
+        '{"skills":["./.agents/skills","./.agents/skills","./skills"]}\n',
       );
       const result = run(script);
 
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "duplicate skill source: ./.github/skills",
+        "duplicate skill source: ./.agents/skills",
       );
       expect(result.stderr).toContain(
         "conflicting local skill source: ./skills",
@@ -388,7 +388,7 @@ describe("inspectSkillIndex", () => {
       const script = createFixture();
       writeFileSync(
         discoveryConfigPath,
-        '{"skills":["./.github/skills"],"plugins":["@alvarolorentedev/opencode-flowgraph@2.0.1"],"mcp":{"servers":{"playwright":{}}}}\n',
+        '{"skills":["./.agents/skills"],"plugins":["@alvarolorentedev/opencode-flowgraph@2.0.1"],"mcp":{"servers":{"playwright":{}}}}\n',
       );
       const result = run(script);
 
@@ -408,7 +408,7 @@ describe("inspectSkillIndex", () => {
 
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "Could not read required repository file: .github/skills/README.md",
+        "Could not read required repository file: .agents/skills/README.md",
       );
     });
   });

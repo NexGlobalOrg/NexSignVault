@@ -33,13 +33,13 @@ const agentFileName = "AGENTS.md";
  *
  * @remarks
  *
- * Skill paths resolve from the repository root `.github/skills/` boundary;
+ * Skill paths resolve from the repository root `.agents/skills/` boundary;
  * legacy `frontend/`-prefixed paths are still extracted and then reported as
  * missing so stale references cannot pass validation.
  *
  */
 const skillReferencePattern =
-  /(?:frontend\/)?\.github\/skills\/[A-Za-z0-9._/-]*?SKILL\.md/g;
+  /(?:frontend\/)?(?:\.agents|\.github)\/skills\/[A-Za-z0-9._/-]*?SKILL\.md/g;
 /**
  * Repository-relative directory containing Copilot custom-agent profiles.
  *
@@ -49,16 +49,16 @@ const skillReferencePattern =
  * similarly named sibling paths.
  *
  */
-const customAgentDirectory = ".github/agents/";
+const customAgentDirectory = ".agents/agents/";
 /**
  * Canonical path shape for discoverable Copilot custom-agent profiles.
  *
  * @remarks
- * Profiles live in the repository-root `.github/agents/` directory and use
+ * Profiles live in the repository-root `.agents/agents/` directory and use
  * VS Code's `.agent.md` filename convention.
  *
  */
-const customAgentPathPattern = /^\.github\/agents\/([a-z0-9-]+)\.agent\.md$/;
+const customAgentPathPattern = /^\.agents\/agents\/([a-z0-9-]+)\.agent\.md$/;
 /**
  * Allowed ownership prefixes for repository-owned custom-agent names.
  *
@@ -408,7 +408,7 @@ function validateCustomAgentMode(name, mode) {
 function validateCustomAgentOwner(name, ownerSkill, repositoryFiles) {
   const isOwnedSkill =
     typeof ownerSkill === "string" &&
-    /^\.github\/skills\/[a-z0-9-]+\/SKILL\.md$/.test(ownerSkill) &&
+    /^\.agents\/skills\/[a-z0-9-]+\/SKILL\.md$/.test(ownerSkill) &&
     repositoryFiles.has(ownerSkill);
 
   return isOwnedSkill
@@ -724,7 +724,7 @@ function validateCustomAgentPath(name, path, registry) {
   const pathMatch =
     typeof path === "string" && path.match(customAgentPathPattern);
   if (typeof path !== "string" || pathMatch === null) {
-    return [`${String(name)} must use .github/agents/<name>.agent.md.`];
+    return [`${String(name)} must use .agents/agents/<name>.agent.md.`];
   }
 
   const findings = [];
@@ -1252,7 +1252,7 @@ function resolveWorkspaceDocumentationReference(reference) {
  *
  * @remarks
  *
- * Skill paths resolve from the repository root `.github/skills/` boundary.
+ * Skill paths resolve from the repository root `.agents/skills/` boundary.
  *
  * @param filePath - Repository-relative path to the referring instruction file.
  *
@@ -1267,6 +1267,15 @@ function validateSkillReferences(filePath, content, repositoryFiles) {
   const findings = [];
 
   for (const reference of getSkillReferences(content)) {
+    if (
+      reference.startsWith(".github/skills/") ||
+      reference.startsWith("frontend/.github/skills/")
+    ) {
+      findings.push(
+        `${filePath} references legacy skill path: ${reference}; move it under .agents/skills/.`,
+      );
+      continue;
+    }
     if (!pathExists(reference, repositoryFiles)) {
       findings.push(`${filePath} references a missing skill: ${reference}.`);
     }

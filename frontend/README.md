@@ -30,9 +30,8 @@ process environment values take precedence. Local overrides belong in ignored
 `.env.*.local` files; never put credentials or production secrets in `VITE_*`
 variables.
 
-Open the repository root as the VS Code workspace. Root `.vscode/settings.json`
-selects this directory for ESLint and its installed TypeScript SDK; the install
-`prepare` step builds the custom plugin before editor resolution.
+Run editor tooling from the repository root or `frontend/` workspace; the
+install `prepare` step builds the custom plugin before ESLint resolution.
 
 ## Run locally
 
@@ -68,7 +67,7 @@ From the repository root, the equivalent commands are `make install` and
 ## Nex UI distribution status
 
 The frontend consumes Nex UI through its public package exports and follows
-the [package release consumption skill](../.github/skills/repository-release-validation/SKILL.md).
+the [package release consumption skill](../.agents/skills/repository-release-validation/SKILL.md).
 Nex UI's repository package is `@nexglobalorg/nex-ui@0.13.0`, but GitHub
 Packages currently publishes no version under either `@nexglobalorg/nex-ui` or
 the obsolete `@gabrielalmeidaflores/nex-ui` scope. The frozen `@nex-ui/react`

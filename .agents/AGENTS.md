@@ -1,4 +1,4 @@
-# GitHub configuration instructions
+# Repository AI configuration instructions
 
 ## CI workflows
 
@@ -18,8 +18,8 @@
   commands and canonical policies.
 - Keep each `SKILL.md` at or below 200 physical lines, with explicit
   activation, implementation, validation/remediation, and boundary guidance.
-- Maintain `skills/README.md` as the skill catalog and
-  `skills/SKILL_ACTIVATION.md` as the activation matrix;
+- Maintain `.agents/skills/README.md` as the skill catalog and
+  `.agents/skills/SKILL_ACTIVATION.md` as the activation matrix;
   `pnpm skills:check` validates their parity.
 - Keep each `.agent.md` profile aligned with the required responsibility,
   workflow, and constraint sections; `pnpm agents:check` validates its
@@ -38,6 +38,6 @@
   repository governance, compliance, and release validation, and `backend-`
   reserved until a backend application exists. Do not create empty backend
   agents or skills prematurely.
-- Keep all GitHub-specific configuration in this root `.github/` directory; do
-  not create nested `.github` directories in subdirectories or duplicate copies
-  for other AI tools.
+- Keep GitHub-specific configuration in root `.github/`; keep AI instructions,
+  agents, and skills in root `.agents/`. Do not create nested `.github`
+  directories or duplicate copies for other AI tools.

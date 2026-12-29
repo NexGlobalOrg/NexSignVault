@@ -80,7 +80,7 @@ const backendApplicationMarker = "backend/go.mod";
  * Root OpenCode discovery configuration filename.
  *
  * @remarks
- * Its `skills` array must point at the canonical `.github/skills` tree.
+ * Its `skills` array must point at the canonical `.agents/skills` tree.
  *
  */
 const discoveryConfigFileName = "opencode.jsonc";
@@ -112,8 +112,8 @@ const sharedGlobalMcpServerNames = new Set([
  *
  */
 const skillIndexes = [
-  ".github/skills/README.md",
-  ".github/skills/SKILL_ACTIVATION.md",
+  ".agents/skills/README.md",
+  ".agents/skills/SKILL_ACTIVATION.md",
 ];
 
 /**
@@ -183,7 +183,7 @@ function parseSkillMetadata(fileName, content) {
  */
 export function inspectSkillDocument(fileName, content) {
   const pathMatch = fileName.match(
-    /^\.github\/skills\/([a-z0-9-]+)\/SKILL\.md$/,
+    /^\.agents\/skills\/([a-z0-9-]+)\/SKILL\.md$/,
   );
   const { metadata, findings: metadataFindings } = parseSkillMetadata(
     fileName,
@@ -192,7 +192,7 @@ export function inspectSkillDocument(fileName, content) {
   const expectedName = pathMatch?.[1];
   const pathFindings =
     pathMatch === null
-      ? [`${fileName} must be stored at .github/skills/<name>/SKILL.md.`]
+      ? [`${fileName} must be stored at .agents/skills/<name>/SKILL.md.`]
       : [];
   const findings = [
     ...inspectSkillLineLimit(fileName, content),
@@ -397,7 +397,7 @@ function listSkillFiles() {
  *
  * @remarks
  * Duplicate definitions in legacy, `.opencode`, or frontend directories
- * conflict with `.github/skills/<name>/SKILL.md`.
+ * conflict with `.agents/skills/<name>/SKILL.md`.
  *
  * @param skillFiles - Repository-relative SKILL.md paths.
  *
@@ -408,11 +408,11 @@ export function inspectSkillLocations(skillFiles) {
   return skillFiles
     .filter(
       (fileName) =>
-        !/^\.github\/skills\/[a-z0-9-]+\/SKILL\.md$/u.test(fileName),
+        !/^\.agents\/skills\/[a-z0-9-]+\/SKILL\.md$/u.test(fileName),
     )
     .map(
       (fileName) =>
-        `Skill definition must be stored at .github/skills/<name>/SKILL.md: ${fileName}`,
+        `Skill definition must be stored at .agents/skills/<name>/SKILL.md: ${fileName}`,
     );
 }
 /**
@@ -441,7 +441,7 @@ function inspectSkillSourceEntry(source, seen) {
     findings.push(`Root opencode.jsonc has duplicate skill source: ${source}`);
   }
   seen.add(source);
-  if (source === "./.github/skills") {
+  if (source === "./.agents/skills") {
     return { findings, hasCanonical: true };
   }
   const isRemote =
@@ -512,7 +512,7 @@ function inspectSharedMcpOwnership(mcp) {
  * Validates root OpenCode discovery configuration content.
  *
  * @remarks
- * The only local source must be `./.github/skills`; duplicate or conflicting
+ * The only local source must be `./.agents/skills`; duplicate or conflicting
  * local skill roots are rejected, while remote catalog URLs are allowed.
  *
  * @param content - Root OpenCode discovery configuration content.
@@ -546,7 +546,7 @@ export function inspectDiscoveryConfiguration(content) {
     hasCanonical = hasCanonical || result.hasCanonical;
   }
   if (!hasCanonical) {
-    findings.push("Root opencode.jsonc must include ./.github/skills.");
+    findings.push("Root opencode.jsonc must include ./.agents/skills.");
   }
   return findings;
 }
@@ -591,7 +591,7 @@ function inspectSkillFiles(skillFiles) {
   const skillNames = [];
 
   if (skillFiles.length === 0) {
-    findings.push("No skills were discovered under .github/skills/.");
+    findings.push("No skills were discovered under .agents/skills/.");
   }
 
   for (const fileName of skillFiles) {

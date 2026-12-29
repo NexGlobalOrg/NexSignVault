@@ -16,7 +16,7 @@
 - Keep application and domain code independent of infrastructure adapters; verify
   dependency direction with `pnpm lint:architecture`.
 - Consume Nex UI only through its public package contract and follow
-  [package release consumption](../.github/skills/repository-release-validation/SKILL.md).
+  [package release consumption](../.agents/skills/repository-release-validation/SKILL.md).
   The canonical published dependency is `@nexglobalorg/nex-ui` from GitHub
   Packages with an exact version pin and authenticated access. The existing
   `@nex-ui/react` alias and single active
@@ -33,7 +33,7 @@
   validators live in `frontend/scripts/<category>/`; source rules live in the
   local ESLint plugin. `pnpm lint` is the complete static/governance entry point
   and `pnpm quality` composes it with tests, coverage, typecheck and build.
-- Use `.github/skills/frontend-architecture/SKILL.md` for feature ownership,
+- Use `.agents/skills/frontend-architecture/SKILL.md` for feature ownership,
   dependency direction, shared UI, and application composition changes.
 - Repository-root `../graphify-out/` is the canonical Graphify artifact covering
   frontend and contracts; never create `frontend/graphify-out/`. Run
@@ -63,9 +63,9 @@
   measurable visual standards and AI-generated UI anti-patterns in
   [UX guidelines](docs/ux/guidelines.md) and
   [anti-patterns](docs/ux/anti-patterns.md), and activate
-  [visual quality](../.github/skills/frontend-accessibility/SKILL.md). Reuse existing design
+  [visual quality](../.agents/skills/frontend-accessibility/SKILL.md). Reuse existing design
   patterns and public Nex UI components; use
-  [product completeness](../.github/skills/frontend-development/SKILL.md) for
+  [product completeness](../.agents/skills/frontend-development/SKILL.md) for
   capability or journey changes and record the chosen composition before editing.
 - The visual quality gate and visual self-review are mandatory before declaring
   UI work complete. Inspect the rendered interface for typography, spacing,
@@ -95,7 +95,7 @@
   belongs in URLs when supported, with navigation regression tests.
 - Business behavior, data transformations, and feature state remain independently
   testable; do not move a component monolith into a monolithic hook. Use
-  `.github/skills/frontend-mock-backend/SKILL.md` for mock API or persistence changes.
+  `.agents/skills/frontend-mock-backend/SKILL.md` for mock API or persistence changes.
 
 ## Source, testing, and governance
 

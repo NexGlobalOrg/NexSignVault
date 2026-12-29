@@ -4,7 +4,7 @@
 
 Open the repository root as the VS Code workspace; the shared editor settings
 resolve frontend tools from `frontend/`. Copilot custom agents and skills are
-discovered from the repository-root `.github/agents/` and `.github/skills/`
+discovered from the repository-root `.agents/agents/` and `.agents/skills/`
 directories. The six profiles below own existing frontend and repository
 capabilities only. No backend directory or backend agent is defined.
 
@@ -119,7 +119,8 @@ references, names, and size.
 | `frontend/src/modules/envelopes/` | Owns envelope application contracts, API/validation adapters, display models, forms, and workflows.                    |
 | `frontend/src/modules/documents/` | Owns workspace document ports, HTTP validation, and file-library presentation.                                         |
 | `frontend/src/modules/templates/` | Owns template application ports, contract-backed HTTP adapters, and template lifecycle workflows.                      |
-| `.github/`                        | Repository-root GitHub configuration: CI workflows, project instructions, custom-agent profiles, and skill workflows.  |
+| `.agents/`                        | Repository-root vendor-neutral AI instructions, custom-agent profiles, and skill workflows.                            |
+| `.github/`                        | Repository-root GitHub configuration: CI workflows and templates.                                                      |
 | `.husky/`                         | Repository-root Git hooks route validation for the monorepo and affected frontend paths.                               |
 | `frontend/scripts/`               | Repository governance and quality tooling uses specialized parsing, physical root ownership checks, and focused tests. |
 
@@ -146,14 +147,14 @@ activation, complexity, handoff, permissions, and current limitations.
   inherit it unless they have a separately approved invariant that cannot be
   expressed there.
 - Keep frontend documentation under `frontend/docs/`; GitHub-specific
-  configuration, including Copilot instructions, custom agents, and skills,
-  belongs to the repository-root `.github/` directory. Do not create nested
-  `.github` directories; the quality-integrity validator rejects them outside
-  dependency, generated, and fixture subtrees. No `backend/` directory is
-  created by this policy.
-- Keep Serena and VS Code project configuration at the repository root. Add an
-  `AGENTS.md` only when a distinct instruction boundary needs specialized
-  rules; configuration directories do not automatically require one.
+  configuration belongs to the repository-root `.github/` directory;
+  repository-owned AI instructions, agent profiles, and skills live in root
+  `.agents/`. Do not create nested `.github` directories; the quality-integrity
+  validator rejects them outside dependency, generated, and fixture subtrees.
+  No `backend/` directory is created by this policy.
+- Keep Serena project configuration at the repository root. Add an `AGENTS.md`
+  only when a distinct instruction boundary needs specialized rules;
+  configuration directories do not automatically require one.
 - Do not add project instruction files to generated output, caches, vendored
   content, or third-party dependency directories. Put generation guidance at
   the owning source boundary.
@@ -170,10 +171,10 @@ activation, complexity, handoff, permissions, and current limitations.
   skills prematurely.
 - Cross-cutting skills use repository-wide names instead of an incorrect
   `frontend-` or `backend-` prefix.
-- Canonical discovery paths are repository-root `.github/agents/<name>.agent.md`
-  and `.github/skills/<name>/SKILL.md`; the skill directory and metadata name
+- Canonical discovery paths are repository-root `.agents/agents/<name>.agent.md`
+  and `.agents/skills/<name>/SKILL.md`; the skill directory and metadata name
   must match, and skill reference documents live beside the skill under
-  `.github/skills/<name>/references/` (never in `frontend/skills/`). Do not maintain duplicate copies at nested `.github` locations or
+  `.agents/skills/<name>/references/` (never in `frontend/skills/`). Do not maintain duplicate copies at nested `.github` locations or
   in tool-specific directories; `AGENTS.md`, `AGENTS.md`-based agents, and the
   repository skills are the single source consumed by supported integrations.
 - `pnpm agents:check` validates agent and skill naming, ownership prefixes,
@@ -187,10 +188,11 @@ activation, complexity, handoff, permissions, and current limitations.
 - State only actionable, scope-specific rules. Link to canonical policies
   rather than duplicating global requirements.
 - Use exact `AGENTS.md` capitalization. Keep Markdown references and
-  repository-root `.github/skills/<name>/SKILL.md` references valid. Custom
-  agents belong in repository-root `.github/agents/<name>.agent.md` and must
-  have valid VS Code agent frontmatter. GitHub discovers these customizations
-  from the repository-root `.github/` directory.
+  repository-root `.agents/skills/<name>/SKILL.md` references valid. Custom
+  agents belong in repository-root `.agents/agents/<name>.agent.md` and must
+  have valid agent frontmatter. The repository validators enforce the canonical
+  `.agents` layout; `.github/` remains for GitHub-specific workflows and
+  templates.
 - `agents.config.json` discovers package roots and domain/application module
   candidates, validates explicit justification, rejects stale registrations,
   and rejects unregistered instruction files. `pnpm agents:check` also
