@@ -1859,7 +1859,7 @@ describe("centralized commit-range resolution", () => {
     );
   });
 
-  it("treats every head-tree path as changed when a pull request has no merge base", async () => {
+  it("fails closed when a pull request has no merge base", async () => {
     vi.spyOn(ts.sys, "readFile").mockReturnValue(fixture.commitMessage);
     const harness = installHarness(
       validHarness({
@@ -1868,16 +1868,13 @@ describe("centralized commit-range resolution", () => {
         revLists: { "head-sha": ["head-sha"] },
       }),
     );
-    expect(
-      await validatePullRequest({
+    await expect(
+      validatePullRequest({
         base: "old-base",
         head: "head",
         messagePath: messageFile,
       }),
-    ).toEqual([]);
-    expect(harness.execCalls).toContain(
-      "git ls-tree -r --name-only -z head-sha",
-    );
+    ).rejects.toThrow(/no merge base exists/u);
     expect(harness.execCalls.some((call) => call.startsWith("git diff "))).toBe(
       false,
     );

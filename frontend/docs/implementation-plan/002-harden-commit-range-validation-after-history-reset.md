@@ -6,12 +6,13 @@ area: "governance"
 type: "governance"
 status: AWAITING_DELIVERY
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 completed: null
 related_implementations:
   - "nex-ui:IMP-002"
 related_issues: []
-related_pull_requests: []
+related_pull_requests:
+  - "https://github.com/NexGlobalOrg/NexSignVault/pull/22"
 related_decisions: []
 depends_on: []
 remediation_of:
@@ -78,8 +79,8 @@ and root commits, and keeps validation strict instead of skipping commits.
   inaccurate, and update the explicitly listed engineering documentation to
   match the implemented contract.
 - Record observed local and remote validation evidence, including run IDs, PR
-  URL, commit SHAs, and final repository state; deliver through the established
-  FlowGraph lifecycle.
+  URL, commit SHAs, and final repository state; deliver through the repository
+  branch, hook, and pull-request workflow.
 
 ## 6. Non-Objectives
 
@@ -623,13 +624,12 @@ and TypeScript`.
 - `AGENTS.md` inspection — root and `frontend/AGENTS.md` contain no stale
   commit-range resolution statements requiring edits; referenced governance and
   lifecycle guidance remains accurate.
-- Pending delivery actions (`AWAITING_DELIVERY`): atomic Conventional Commits
-  through the real Husky hooks (never `--no-verify`), push of
-  `fix/commit-range-validation-delivery`, independent pull request creation with
-  the required squash message, independent PR review, required GitHub Actions
-  checks, owner-controlled manual squash merge, and separate post-merge
-  verification. Commit SHAs beyond the baseline, PR URL, CI run IDs, and merge
-  evidence are not claimed until observed.
+- Delivery (`AWAITING_DELIVERY`): commits `217a805` and `533b952` were pushed through the
+  real Husky hooks on `fix/commit-range-validation-delivery`; PR https://github.com/NexGlobalOrg/NexSignVault/pull/22 is open.
+  Independent PR review and required GitHub Actions checks for the final
+  reviewed HEAD/base, owner-controlled manual squash merge, and separate
+  post-merge verification remain pending; merge evidence is not claimed before
+  observation.
 
 ## 31. Migration and Compatibility
 
@@ -662,13 +662,11 @@ No historical commits are rewritten or ignored; full-history fallback may
 validate more commits after a rewrite, which is intentional. The IMP-003
 vendor-neutral agent-asset migration is preserved outside this branch for a
 future independent delivery; this IMP-002 change targets the baseline
-`.github/skills/` layout and must not absorb IMP-003 paths. Shared manual-merge
-FlowGraph statement updates are retained as part of the manual-merge lifecycle
-alignment. Remote delivery requires GitHub permissions, required CI and
-owner-controlled manual merge beyond local runtime.
+`.github/skills/` layout and must not absorb IMP-003 paths. Remote delivery requires GitHub permissions, required CI and owner-controlled manual merge beyond local runtime.
 
 ## 35. Implementation Deviations
 
+- Pull request changed-path resolution fails closed when no merge base exists instead of treating every head-tree path as changed, with a regression test proving validation does not lose record ownership.
 - Delivery-hook compatibility: the pre-commit hooks run in linked worktrees with inherited `GIT_*` variables set by Git. During real hook execution the affected-validation fixture tests resolved the parent repository's `origin/main` instead of the temporary fixture baseline. `frontend/scripts/shared/affected-module-validation.mjs`, `frontend/scripts/governance/validate-quality-integrity.test.mjs`, and `frontend/scripts/governance/validate-skill-structure.test.mjs` fixture helpers now remove inherited `GIT_*` variables before running Git against explicit working directories; no validation was skipped or weakened.
 
 ## 36. Implementation Progress
@@ -683,9 +681,7 @@ terminology, and added required delivery evidence fields.
 verified a recovery snapshot outside the repository, classified every changed
 file and mixed diff hunk, isolated IMP-002 only on this branch, and preserved
 IMP-003 vendor-neutral agent-asset and `.vscode` changes separately for a
-future delivery. Shared manual-merge FlowGraph statement updates in root
-`AGENTS.md` and `frontend/AGENTS.md` remain with this governance change.
-Recovered scope contains the frontend governance validator plus the
+future delivery. Recovered scope contains the frontend governance validator plus the
 IMP-002 hunks in traceability, quality-gate and implementation-workflow
 documentation; the governance regression tests, `.github/workflows/quality.yml`,
 its workflow contract assertions, `.github/skills/repository-governance/SKILL.md`,
@@ -717,8 +713,8 @@ confirmed both repository plans approved with no scope changes. Transitioned
 status from `PLANNED` to `IN_PROGRESS` on the isolated branch
 `fix/commit-range-validation-delivery` after the approvals; implementation has
 not started in this node.
-2026-12-28: Completed implementation in the isolated worktree after the
-FlowGraph Ralph-Coordinator node exhausted its step budget on reconnaissance.
+2026-12-28: Completed implementation in the isolated worktree after recovering from the
+interrupted execution.
 Removed the inline `git merge-base` fallback from root
 `.github/workflows/quality.yml`; added exact command/env contract assertions to
 `frontend/scripts/governance/validate-quality-integrity.test.mjs`; repaired the
@@ -750,6 +746,8 @@ post-merge verification actions.
 
 2026-12-28: Delivery pre-commit hook exposed inherited `GIT_*` variables in the linked worktree causing affected-validation fixture resolutions to observe the parent repository. Isolated Git environment handling in the affected-validation helper and its fixture tests; focused tests pass with hook-style `GIT_DIR`/`GIT_WORK_TREE` set, and canonical quality was re-run after the change.
 
+2026-12-29: Review correction removed obsolete workspace FlowGraph statement changes from repository instructions and record text, made pull-request changed-path resolution fail closed when no merge base exists, recorded delivery PR https://github.com/NexGlobalOrg/NexSignVault/pull/22, and corrected commit/checklist evidence.
+
 ## 37. Related Resources
 
 [Implementation traceability](../engineering/IMPLEMENTATION_TRACEABILITY.md),
@@ -761,20 +759,12 @@ Nex UI cross-repository record `nex-ui:IMP-002`.
 ## 38. Final Outcome
 
 AWAITING_DELIVERY: centralized commit-range resolution, regression tests,
-workflow, skill, and documentation updates are implemented in the isolated
-worktree `.worktrees/run_00my7rwq7a_0cdaae040619/nex-sign-vault` on branch
-`fix/commit-range-validation-delivery` (HEAD
-`62e2c9bd91bcce76d445feddf0a63198d0631411` plus the staged IMP-002 changes),
-independently reviewed with no blocking findings and validated locally (`make
-quality` and `make repository-check` exit 0; 153 test files / 1,071 tests).
-Pending delivery actions: create atomic Conventional Commits with
-`Implementation: IMP-002` trailers through the real Husky hooks, push the
-feature branch, open an independent pull request with the required squash
-message, complete independent PR review and the required GitHub Actions checks,
-and leave it ready for owner-controlled manual squash merge. The record remains
-`AWAITING_DELIVERY`; the PR URL, commit SHAs, CI run IDs, squash merge SHA,
-post-merge verification, final `main` SHA, and final repository state will be
-recorded only from observed evidence.
+workflow, skill, and documentation updates are committed on
+`fix/commit-range-validation-delivery` (`217a805` and `533b952`) and PR https://github.com/NexGlobalOrg/NexSignVault/pull/22 is open.
+Independent review and required GitHub Actions checks for the final reviewed
+HEAD/base, owner-controlled manual squash merge, and separate post-merge
+verification remain pending. The record remains `AWAITING_DELIVERY` until
+observed merge and post-merge evidence exist.
 
 ## 39. Validation Plan
 
@@ -827,4 +817,4 @@ recorded only from observed evidence.
 - [x] 9. Execute applicable build and architecture validations.
 - [x] 10. Correct all introduced or affected violations.
 - [x] 11. Record actual validation results.
-- [ ] 12. Create atomic Conventional Commits.
+- [x] 12. Create atomic Conventional Commits.

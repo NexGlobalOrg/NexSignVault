@@ -132,5 +132,3 @@
   unless backend work is requested.
 
 - Lifecycle states are `PLANNED`, `IN_PROGRESS`, `LOCALLY_VALIDATED`, `AWAITING_DELIVERY`, `BLOCKED`, and `COMPLETED`. Require unit-test and quality evidence for local validation, a precise blocker/action for blocked records, and a recorded pending delivery action or blocker for awaiting delivery. Local quality is not remote delivery; strict prospective sequencing applies to current IMP-### records, with documented non-circular remediation for governance or security blockers.
-
-- FlowGraph automation from the workspace uses Nex agents and Ralph-Coordinator for the manual-merge lifecycle: plan validation and approval, implementation, independent implementation review, local quality, `AWAITING_DELIVERY` record readiness, commit/PR/CI validation and completion ready for owner-controlled manual merge. Delivery never merges or auto-merges; separate explicitly invoked post-merge verification and safe local synchronization finalize records to `COMPLETED` only with observed merge evidence. Keep frontend-owned branches, records, changelog entries and evidence independent; never bypass hooks or protections.

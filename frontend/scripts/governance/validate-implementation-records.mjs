@@ -2420,47 +2420,19 @@ function validateRangeCommit(commit, { changedPaths, changelogIds, records }) {
 }
 
 /**
- * Lists every frontend-owned path in one committed tree.
- *
- * @remarks
- * Used when a pull request has no merge base, so every frontend path in the
- * head tree is treated as changed for traceability purposes.
- *
- * @param commit - Commit whose complete tree paths are requested.
- *
- * @returns Frontend-relative paths in Git tree order.
- *
- * @throws {Error} When Git cannot list the committed tree.
- *
- */
-function listFrontendTreePaths(commit) {
-  const output = execFileSync(
-    "git",
-    ["ls-tree", "-r", policy.changelogNameOnlyFlag, "-z", commit],
-    {
-      cwd: policy.repositoryRoot,
-      encoding: "utf8",
-    },
-  );
-  return output
-    .split("\0")
-    .filter(Boolean)
-    .filter((path) => path.startsWith(policy.workspacePrefix))
-    .map((path) => path.slice(policy.workspacePrefix.length));
-}
-
-/**
  * Collects frontend-relative changed paths for a pull request.
  *
  * @remarks
  * Changed paths come from the merge base of the PR base and head. An
- * unresolvable base uses the resolver's default-branch merge-base fallback, and
- * when no merge base exists at all every frontend path in the head tree is
- * treated as changed so traceability is enforced instead of skipped.
+ * unresolvable base uses the resolver's default-branch merge-base fallback.
+ * When no merge base exists, validation fails closed instead of treating the
+ * complete head tree as changed and weakening implementation record ownership.
  *
  * @param resolution - Resolved commit range for the pull request.
  *
  * @returns Frontend-relative changed paths for the future squash commit.
+ *
+ * @throws {Error} When no merge base exists to determine PR changes.
  *
  */
 function collectPullRequestFrontendPaths(resolution) {
@@ -2473,7 +2445,11 @@ function collectPullRequestFrontendPaths(resolution) {
   } else if (resolution.source === RESOLUTION_SOURCE.mergeBase) {
     comparisonBase = resolution.base;
   }
-  if (!comparisonBase) return listFrontendTreePaths(resolution.head);
+  if (!comparisonBase) {
+    throw new Error(
+      `Could not determine pull request changed paths: no merge base exists between base ${resolution.base ?? "missing"} and head ${resolution.head}.`,
+    );
+  }
   const changed = execFileSync(
     "git",
     ["diff", policy.changelogNameOnlyFlag, comparisonBase, resolution.head],
