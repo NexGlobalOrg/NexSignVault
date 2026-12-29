@@ -132,7 +132,7 @@ const basePaths = [
   "contracts/openapi/envelopes.yaml",
   paths.frontendAgent,
   paths.docsAgent,
-  "frontend/docs/engineering/QUALITY_GATES.md",
+  "frontend/docs/engineering/quality-gates.md",
   paths.customizationsAgent,
   paths.skill,
   paths.customAgent,
@@ -350,11 +350,11 @@ describe("validateGovernance", () => {
       ...baseContents,
       [paths.frontendAgent]: [
         "# Instructions",
-        "[Policy](docs/engineering/QUALITY_GATES.md#checks)",
+        "[Policy](docs/engineering/quality-gates.md#checks)",
         "[Directory](docs/engineering/)",
         "[External](https://example.com/missing.md)",
         "[Anchor](#instructions)",
-        "See `frontend/docs/engineering/QUALITY_GATES.md#checks`.",
+        "See `frontend/docs/engineering/quality-gates.md#checks`.",
         `Use \`${paths.skill}\`.`,
       ].join("\n"),
     };

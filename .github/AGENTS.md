@@ -6,7 +6,7 @@
 - Do not use `continue-on-error`, optional commands, or shell fallbacks to hide
   validation failures.
 - Keep CI checks aligned with the canonical `frontend/package.json` quality
-  scripts and [quality-gate policy](../frontend/docs/engineering/QUALITY_GATES.md).
+  scripts and [quality-gate policy](../frontend/docs/engineering/quality-gates.md).
 - Run frontend workspace commands with `working-directory: frontend` and pin
   actions to full commit SHAs with least-privilege permissions.
 - Update this boundary only while changing CI behavior; general repository
@@ -27,11 +27,11 @@
 - Skills supplement applicable `AGENTS.md` instructions; they do not override
   mandatory quality or safety requirements.
 - Use the
-  [instruction-governance policy](../frontend/docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md)
+  [instruction-governance policy](../frontend/docs/engineering/agent-governance.md)
   when adding, moving, or consolidating skill guidance.
 - Update linked skills when their procedures or enforcement tools change.
 - Skills and instructions implement the
-  [mandatory implementation workflow](../frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md);
+  [mandatory implementation workflow](../frontend/docs/engineering/implementation-workflow.md);
   keep catalog, activation matrix, and skill procedures in sync when it changes.
 - Use descriptive kebab-case names with approved ownership prefixes:
   `frontend-` for frontend capabilities, `repository-` for cross-cutting

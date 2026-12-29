@@ -2528,9 +2528,9 @@ describe("automated dependency commit policy", () => {
     ).toContain("must change dependency metadata");
     expect(
       validateAutomatedDependencyCommit({
-        changedPaths: ["docs/engineering/IMPLEMENTATION_WORKFLOW.md"],
+        changedPaths: ["docs/engineering/implementation-workflow.md"],
         message: reactBumpMessage,
       }).join("\n"),
-    ).toContain("cannot change docs/engineering/IMPLEMENTATION_WORKFLOW.md.");
+    ).toContain("cannot change docs/engineering/implementation-workflow.md.");
   });
 });

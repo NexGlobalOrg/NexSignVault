@@ -11,5 +11,5 @@
 - Add focused unit tests for changed behavior; do not introduce browser
   automation or integration test suites.
 - Keep detailed API and module requirements in
-  [architectural contracts](../../../docs/architecture/ARCHITECTURAL_CONTRACTS.md).
+  [architectural contracts](../../../docs/architecture/architectural-contracts.md).
 - Document loading states must use actual query/mutation state: table skeletons for initial loads, `isFetching` busy state with cached rows during revalidation, button/confirmation/pending indicators for upload, rename, duplicate, delete, download, and preview, and no simulated timers.

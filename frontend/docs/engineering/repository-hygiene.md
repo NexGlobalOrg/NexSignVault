@@ -186,7 +186,7 @@ document its purpose, and stage it explicitly. Never add a blanket exclusion for
 the canonical root `graphify-out/`.
 Keep `AGENTS.md`, skills, Graphify instructions, and curated architecture
 documentation outside the generated output directory. Follow the
-[instruction-governance policy](AGENT_INSTRUCTION_GOVERNANCE.md) for
+[instruction-governance policy](agent-governance.md) for
 instruction-file placement.
 
 Generate and check the graph from the repository root with `make graphify` or

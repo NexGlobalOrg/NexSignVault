@@ -7,4 +7,4 @@
 - Generated TypeScript types, generation scripts, and tests belong in
   `../frontend/packages/contracts/` and must consume these canonical sources.
 - Update generated outputs and contract tests with changes to these sources.
-- Follow the repository's [zero validation suppression policy](../frontend/docs/engineering/ZERO_VALIDATION_SUPPRESSION.md).
+- Follow the repository's [zero validation suppression policy](../frontend/docs/engineering/zero-validation-suppression.md).

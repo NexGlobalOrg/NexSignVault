@@ -27,7 +27,7 @@ interactive controls, simulated backend behavior, or feature coverage.
    make coverage appear complete.
 4. Keep mock-specific behavior behind HTTP and generic controls in Nex UI.
    Apply the mandatory loading-state standard in
-   `docs/engineering/ASYNC_FEEDBACK.md`: every async operation derives loading,
+   `docs/engineering/async-feedback.md`: every async operation derives loading,
    button, dropdown, select, form, dashboard, card, and table feedback from
    actual pending request state, preserves cached context during revalidation,
    blocks duplicate submissions, and distinguishes success, error, empty, and

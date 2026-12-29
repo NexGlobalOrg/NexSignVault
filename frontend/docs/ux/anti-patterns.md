@@ -31,7 +31,7 @@ of a promised production state.
 ## Concrete composition examples
 
 These pairs illustrate the apply-ready meaning of the [design quality
-requirements](./GUIDELINES.md#design-quality-requirements). They are guidance
+requirements](./guidelines.md#design-quality-requirements). They are guidance
 examples, not a promise that every shown screen exists.
 
 ### Unacceptable composition
@@ -153,6 +153,6 @@ context does not otherwise distinguish an action.
 - Visible actions have real behavior through the approved architecture. A
   green test suite cannot certify visual hierarchy or feature completeness.
 - The rendered result was visually self-reviewed against the
-  [design quality requirements](./GUIDELINES.md#design-quality-requirements):
+  [design quality requirements](./guidelines.md#design-quality-requirements):
   density, hierarchy, container choice, spacing, action hierarchy, accent
   restraint, responsiveness, theme parity, skeleton parity, and dimensions.

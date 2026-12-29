@@ -26,4 +26,4 @@
   shared `@nexsignvault/validation` schemas and `serializeUtcTimestamp`; preserve
   date-only calendar values without zone conversion and store IANA timezone
   preferences, never offsets. Follow
-  [UTC and timezone policy](../../docs/engineering/UTC_AND_TIMEZONE.md).
+  [UTC and timezone policy](../../docs/engineering/utc-and-timezone.md).

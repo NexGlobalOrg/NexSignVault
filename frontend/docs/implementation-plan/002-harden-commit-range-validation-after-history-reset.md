@@ -750,9 +750,9 @@ post-merge verification actions.
 
 ## 37. Related Resources
 
-[Implementation traceability](../engineering/IMPLEMENTATION_TRACEABILITY.md),
-[quality gates](../engineering/QUALITY_GATES.md),
-[implementation workflow](../engineering/IMPLEMENTATION_WORKFLOW.md),
+[Implementation traceability](../engineering/implementation-traceability.md),
+[quality gates](../engineering/quality-gates.md),
+[implementation workflow](../engineering/implementation-workflow.md),
 [repository-governance skill](../../../.github/skills/repository-governance/SKILL.md),
 Nex UI cross-repository record `nex-ui:IMP-002`.
 

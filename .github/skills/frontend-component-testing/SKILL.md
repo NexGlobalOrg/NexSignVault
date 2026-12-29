@@ -17,7 +17,7 @@ browser, visual-regression, or end-to-end suites.
 
 1. Read the applicable `AGENTS.md` files, the changed source, its callers, the
    matching application port or contract, and the nearest existing test file.
-   Follow [quality gates](../../../frontend/docs/engineering/QUALITY_GATES.md)
+   Follow [quality gates](../../../frontend/docs/engineering/quality-gates.md)
    and [frontend architecture](../frontend-architecture/SKILL.md) for the
    ownership boundary under test.
 2. Test observable behavior through public component or module contracts:

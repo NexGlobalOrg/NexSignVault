@@ -22,7 +22,7 @@ decide: a table for stable, comparable fields, a compact list for ordered
 entries, cards only for a few resource-specific facts, and a detail view when
 context matters. Avoid oversized spacing or hero panels that push the working
 collection below the fold. Apply the canonical
-[design quality requirements](./GUIDELINES.md#design-quality-requirements) for
+[design quality requirements](./guidelines.md#design-quality-requirements) for
 density, hierarchy, typography, action emphasis, accent restraint, responsiveness,
 skeleton parity, dimensions, and theme compatibility. Record any archetype
 capability that is documented but not yet implemented rather than presenting a

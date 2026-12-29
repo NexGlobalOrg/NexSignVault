@@ -13,8 +13,8 @@ behavior across presentation, application, domain, and adapter layers.
 
 ## Implementation workflow
 
-1. Read `docs/architecture/ARCHITECTURAL_CONTRACTS.md`,
-   `ARCHITECTURE_COMPLIANCE.md`, `COMPONENT_INVENTORY.md`, and the applicable
+1. Read `docs/architecture/architectural-contracts.md`,
+   `architecture-compliance.md`, `component-inventory.md`, and the applicable
    root-to-target `AGENTS.md` chain. Trace the existing feature's public
    exports and callers.
 2. Keep feature code under `frontend/src/modules/<feature>/` and follow the
@@ -49,9 +49,9 @@ behavior across presentation, application, domain, and adapter layers.
    Render absolute timestamps only through shared locale + IANA timezone
    formatting helpers, preserve date-only values, and use UTC RFC 3339 `Z` on
    wire boundaries; follow
-   [UTC and timezone policy](../../../frontend/docs/engineering/UTC_AND_TIMEZONE.md).
+   [UTC and timezone policy](../../../frontend/docs/engineering/utc-and-timezone.md).
    Follow the mandatory loading-state standard in
-   `docs/engineering/ASYNC_FEEDBACK.md` for every asynchronous read and
+   `docs/engineering/async-feedback.md` for every asynchronous read and
    mutation: actual pending-state skeletons/buttons/busy regions, preserved
    filters/search/sort/pagination and cached rows during revalidation,
    duplicate-submission prevention, distinct loading/success/empty/error
@@ -75,7 +75,7 @@ behavior across presentation, application, domain, and adapter layers.
    compliance matrix, relevant `AGENTS.md` files, and Graphify when ownership
    or dependency relationships change. Register a new module boundary only
    when it has a distinct domain/application responsibility, following
-   `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md`.
+   `docs/engineering/agent-governance.md`.
 8. Treat the browser URL as navigation authority. Preserve the requested path,
    query and fragment through startup and pending session/workspace resolution;
    never let a splash decide navigation. Support history and direct links,

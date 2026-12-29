@@ -14,9 +14,9 @@ contracts.
 ## Implementation workflow
 
 1. Read the applicable root-to-target `AGENTS.md` chain, the canonical
-   `docs/engineering/SOURCE_CODE_DOCUMENTATION.md`, implementation, callers,
+   `docs/engineering/source-code-documentation.md`, implementation, callers,
    tests, and contracts before editing. Use
-   `docs/engineering/AGENT_INSTRUCTION_GOVERNANCE.md` when instruction
+   `docs/engineering/agent-governance.md` when instruction
    placement or discovery is unclear.
 2. Identify every changed applicable declaration, including functions,
    classes, methods, constructors, interfaces, meaningful properties, type
@@ -60,4 +60,4 @@ changes and [repository-compliance](../repository-compliance/SKILL.md)
 for repository-wide audits.
 
 Canonical policy:
-`docs/engineering/SOURCE_CODE_DOCUMENTATION.md`.
+`docs/engineering/source-code-documentation.md`.

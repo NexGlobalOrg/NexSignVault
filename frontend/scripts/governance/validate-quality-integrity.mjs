@@ -383,7 +383,7 @@ const forbiddenRootWorkspaceFiles = new Set([
  *
  * @remarks
  * The matching ownership reasons are documented in
- * `frontend/docs/engineering/REPOSITORY_HYGIENE.md`. Git metadata is handled
+ * `frontend/docs/engineering/repository-hygiene.md`. Git metadata is handled
  * separately because it is managed by Git rather than the project.
  *
  */

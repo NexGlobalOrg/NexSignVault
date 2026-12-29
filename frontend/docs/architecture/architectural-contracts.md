@@ -77,7 +77,7 @@ boundaries from an explicit locale and effective IANA timezone. Preference
 resolution, UTC serialization, and timezone calculations belong to shared
 helpers; feature code must not recreate them or store numeric offsets as zone
 identities. Automated rule boundaries and their static-analysis limits are
-documented in [UTC and timezone policy](../engineering/UTC_AND_TIMEZONE.md).
+documented in [UTC and timezone policy](../engineering/utc-and-timezone.md).
 
 ## Provider independence
 
@@ -109,5 +109,5 @@ independence manually. Add a component inventory and compliance matrix for
 audited reusable components. Do not add abstractions without a clear owner and
 replaceability benefit.
 
-See [SOURCE_CODE_DOCUMENTATION.md](../engineering/SOURCE_CODE_DOCUMENTATION.md)
+See [source-code-documentation.md](../engineering/source-code-documentation.md)
 for required documentation of architectural declarations.

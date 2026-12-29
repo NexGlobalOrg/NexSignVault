@@ -3,7 +3,7 @@
 README screenshots are captured from the locally running application; do not
 create mockups or hand-edited recreations. Current README assets live in
 [`frontend/docs/screenshots/readme/`](../screenshots/readme/) and follow the
-shared [screenshot contract](./DOCUMENTATION_STANDARDS.md#screenshots-and-visual-assets).
+shared [screenshot contract](./documentation-standards.md#screenshots-and-visual-assets).
 
 ## Current assets
 
@@ -104,7 +104,7 @@ mobile with readable text in light and dark themes.
 
    ```sh
    pnpm docs:validate
-   pnpm exec prettier --check ../README.md README.md docs/engineering/SCREENSHOT_GENERATION.md
+   pnpm exec prettier --check ../README.md README.md docs/engineering/screenshot-generation.md
    ```
 
 4. Before deleting an obsolete screenshot, verify it is no longer referenced by

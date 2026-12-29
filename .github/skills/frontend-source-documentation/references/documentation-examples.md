@@ -1,6 +1,6 @@
 # Documentation examples
 
-See `docs/engineering/DOCUMENTATION_EXAMPLES.md` for valid function and type
+See `docs/engineering/source-code-documentation.md` for valid function and type
 examples and examples of placeholder, name-only, redundant, and unsupported
 documentation.
 

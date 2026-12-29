@@ -1,11 +1,59 @@
-# Motion integration checklist and matrix
+# Motion system
+
+NexSignVault consumes motion tokens and primitives from the unpublished local
+`@nex-ui/react` package. The package owns generic presence and preference
+behavior; the frontend owns localized product state and chooses which
+application interactions use those primitives. Keep this guidance aligned
+with the [Nex UI motion contract](../../../../nex-ui/docs/design/motion-system.md).
+
+## Implementation rules
+
+- Wrap the application in `MotionProvider mode="system"` and use
+  `useMotionPreference` only when product behavior must branch on the resolved
+  preference. Prefer CSS token overrides for ordinary transitions.
+- Use `MotionPresence` for conditional surfaces that must finish an exit:
+  toasts, dialogs, side panels, and anchored menus. Keep controlled overlays
+  mounted until `onExitComplete`; make the exit reversible if visibility
+  returns before completion.
+- Use `accessibleWhileExiting` and `blockInteractionsOnExit` together for a
+  modal layer whose semantics and backdrop must persist until exit. Non-modal
+  surfaces should become inert and hidden to assistive technology immediately.
+- Use `--nex-motion-*` tokens for hover, focus, selection, sidebar, card, and
+  row state transitions. Do not add a competing timing scale or global
+  `transition: all` rule.
+- Keep reduced-motion behavior meaningful: remove travel and long-running
+  animation while preserving state changes, status announcements, keyboard
+  behavior, and focus restoration.
+- Never delay API completion, form reset, navigation, or business state to
+  wait for a visual transition. `onExitComplete` is presentation cleanup only.
+- Do not add an animation package, E2E framework, or browser automation for
+  motion. Use existing unit/component tests and manual inspection when
+  available.
+
+## Surfaces in this application
+
+The current integration and its evidence are tracked in the motion integration
+checklist and surface matrix below. Update that record whenever a surface is
+added, removed, or verified. Keep
+implementation, automated evidence, and visual inspection as separate status
+fields; do not infer a visual pass from source or tests.
+
+## Validation
+
+From `frontend/`, run the focused changed-component tests, `pnpm typecheck`,
+`pnpm lint`, `pnpm test`, and `pnpm build`. Validate the local Nex UI package
+using its own typecheck, lint, style lint, coverage, build, and isolated
+consumer checks. Do not publish, commit, or push a package as part of this
+workflow.
+
+## Motion integration checklist and surface matrix
 
 This record separates implementation from evidence. `IMPLEMENTED` means source
 contains the behavior; `UNIT_VERIFIED` and `BUILD_VERIFIED` are limited to the
 named checks. `NOT_VERIFIED` is intentional and must not be read as a pass. Manual visual
 inspection is recorded below for the explicitly listed viewports and states.
 
-## Durable checklist
+### Durable checklist
 
 - [x] Define shared semantic motion tokens and reduced-motion overrides in
       Nex UI.
@@ -23,7 +71,7 @@ inspection is recorded below for the explicitly listed viewports and states.
 - [x] Record any visual defects found during manual inspection and verify
       their fixes.
 
-## Surface matrix
+### Surface matrix
 
 | Surface                                                   | Motion behavior implemented                                                                              | Reduced/accessibility behavior                                                                          | Automated evidence                                                                                                                  | Visual evidence                                                                                                |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +85,7 @@ inspection is recorded below for the explicitly listed viewports and states.
 | Loading, error, empty, and progress states                | Shared loading animations use Nex UI tokens                                                              | Reduced-motion rules disable indefinite loading animation without removing status or progress semantics | `IMPLEMENTED`; existing query status and feedback tests cover semantics, not visual timing                                          | `NOT_VERIFIED`                                                                                                 |
 | Theme switching                                           | Theme preference changes through `ThemeSwitcher`; no blanket color-transition rule is added              | Nex UI `Select` and consumer-localized labels remain available in all preferences                       | `IMPLEMENTED`; existing theme-switcher test                                                                                         | Profile `ThemeSwitcher` visually changed the portal between light and dark                                     |
 
-## Recorded verification
+### Recorded verification
 
 Verified locally:
 

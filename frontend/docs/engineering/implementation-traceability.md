@@ -11,7 +11,7 @@ commit-body details, hooks, and validation rules are NexSignVault conventions.
 
 Every feature, fix, refactor, documentation, dependency, and configuration
 change follows the
-[mandatory implementation workflow](./IMPLEMENTATION_WORKFLOW.md). A numbered
+[mandatory implementation workflow](./implementation-workflow.md). A numbered
 record and linked changelog entry are created and validated before edits;
 implementation, tests, skills, lint, type checks, build/architecture checks,
 violation correction, evidence, and atomic commits are mandatory steps.
@@ -129,8 +129,9 @@ messages are never rewritten.
 - `pnpm implementation:pr -- <base-sha> <head-sha> <message-file>` validates a
   pull request title and body as its future squash commit message. Changed
   paths come from the merge base of base and head; an unresolvable base uses
-  the same default-branch merge-base fallback, and when no merge base exists at
-  all every frontend path in the head tree is treated as changed.
+  the same default-branch merge-base fallback, and when no merge base exists
+  validation fails closed instead of treating every frontend path in the head
+  tree as changed.
 - The root `pre-push` hook runs the existing unit-only quality command and
   outgoing commit checks; frontend records are required only for commits that
   change frontend-owned files. A new-branch push resolves its base from
@@ -175,3 +176,29 @@ active record. A later record may proceed only when its frontmatter lists every
 earlier active blocker in `remediation_of` and provides a substantive
 `remediation_reason`; earlier-only targets prevent circular remediation chains.
 Only the current `IMP-###` records participate in governance validation.
+
+## Repository tooling ownership
+
+Repository quality commands are self-contained and do not depend on external
+workflow orchestration or sibling repositories. `NexSignVault` owns its repository-specific
+tooling and OpenCode configuration; shared workspace/global configuration is
+outside this repository.
+
+## Configuration ownership
+
+- **Global:** `~/.config/opencode/opencode.jsonc` owns user-global MCP servers,
+  global plugins, and global agents/skills in `~/.config/opencode/`.
+- **Workspace:** `nex-workspace/opencode.jsonc` owns shared workspace
+  configuration and shared skill sources.
+- **Repository:** this repository's root `opencode.jsonc` retains only
+  repository-specific discovery. Shared orchestration keys such as `plugins`
+  and global MCP servers must not be duplicated here. Project-specific MCP
+  integrations may still be configured under `mcp.servers` when they are not
+  shared global servers.
+
+## Validation
+
+`pnpm lint` validates repository-specific configuration ownership, documentation
+references, and policy consistency without requiring external orchestration.
+
+See [repository hygiene](./repository-hygiene.md) and [quality gates](./quality-gates.md).
