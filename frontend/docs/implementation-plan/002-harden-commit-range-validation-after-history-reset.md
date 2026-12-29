@@ -89,10 +89,10 @@ and root commits, and keeps validation strict instead of skipping commits.
   Commitlint, record, changelog, or quality requirements.
 - Do not change application source, API contracts, mock behavior, release
   metadata, or the vendored Nex UI package.
-- Do not include IMP-003 (vendor-neutral `.agents/` agent-asset and `.vscode`
+- Do not include IMP-004 (vendor-neutral `.agents/` agent-asset and `.vscode`
   migration) changes in this delivery; those interrupted changes are preserved
   separately for a future independent delivery, and this plan targets the
-  baseline `.agents/skills/` layout.
+  baseline `.github/skills/` layout.
 
 ## 7. Requirements
 
@@ -176,7 +176,7 @@ and root commits, and keeps validation strict instead of skipping commits.
 - `frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md` (lines 53-54,
   132-133, 136-137, and 141-145), `frontend/docs/engineering/QUALITY_GATES.md`
   (lines 73-80), `frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md` (lines
-  70-76), and `.agents/skills/repository-governance/SKILL.md` describe the
+  70-76), and `.github/skills/repository-governance/SKILL.md` describe the
   centralized behavior and the observed remote default branch, ruleset, and CI
   state.
 - Root `AGENTS.md` and `frontend/AGENTS.md` are inspected for range statements;
@@ -340,7 +340,7 @@ remote SHA path.
    pins, and frontend working directory.
 4. Update `frontend/docs/engineering/IMPLEMENTATION_TRACEABILITY.md` (including
    the stale remote/ruleset/new-branch wording), `QUALITY_GATES.md`,
-   `IMPLEMENTATION_WORKFLOW.md`, and `.agents/skills/repository-governance/SKILL.md`;
+   `IMPLEMENTATION_WORKFLOW.md`, and `.github/skills/repository-governance/SKILL.md`;
    inspect root and frontend `AGENTS.md` statements, record the verification in
    section 36, and edit any that are inaccurate.
 5. Refresh and verify Graphify from the repository root: run `make graphify`
@@ -452,7 +452,7 @@ explicitDefaultBranch)` selects `options.defaultBranch`, then
   132-133, 136-137, 141-145), `frontend/docs/engineering/QUALITY_GATES.md`
   (lines 73-80), `frontend/docs/engineering/IMPLEMENTATION_WORKFLOW.md` (lines
   70-76): document the resolution contract and observed remote state.
-- `.agents/skills/repository-governance/SKILL.md`: skill guidance for the
+- `.github/skills/repository-governance/SKILL.md`: skill guidance for the
   resolution contract and failure semantics.
 - Root `AGENTS.md` and `frontend/AGENTS.md`: inspect range statements, record
   whether each remains accurate in section 36, and update only those found
@@ -659,10 +659,10 @@ quality` unchanged, and enforce the exact command/env contract in
 ## 34. Known Limitations
 
 No historical commits are rewritten or ignored; full-history fallback may
-validate more commits after a rewrite, which is intentional. The IMP-003
+validate more commits after a rewrite, which is intentional. The IMP-004
 vendor-neutral agent-asset migration is preserved outside this branch for a
 future independent delivery; this IMP-002 change targets the baseline
-`.agents/skills/` layout and must not absorb IMP-003 paths. Remote delivery requires GitHub permissions, required CI and owner-controlled manual merge beyond local runtime.
+`.github/skills/` layout and must not absorb IMP-004 paths. Remote delivery requires GitHub permissions, required CI and owner-controlled manual merge beyond local runtime.
 
 ## 35. Implementation Deviations
 
@@ -680,15 +680,15 @@ terminology, and added required delivery evidence fields.
 2026-12-28: Recovered IMP-002 working tree after interrupted implementation:
 verified a recovery snapshot outside the repository, classified every changed
 file and mixed diff hunk, isolated IMP-002 only on this branch, and preserved
-IMP-003 vendor-neutral agent-asset and `.vscode` changes separately for a
+IMP-004 vendor-neutral agent-asset and `.vscode` changes separately for a
 future delivery. Recovered scope contains the frontend governance validator plus the
 IMP-002 hunks in traceability, quality-gate and implementation-workflow
 documentation; the governance regression tests, `.github/workflows/quality.yml`,
-its workflow contract assertions, `.agents/skills/repository-governance/SKILL.md`,
+its workflow contract assertions, `.github/skills/repository-governance/SKILL.md`,
 remaining validation, quality gates and delivery evidence are still pending. Revised
 delivery wording for owner-controlled manual merge and separate post-merge
-verification; plan path references target the baseline `.agents/skills/` layout
-and exclude IMP-003.
+verification; plan path references target the baseline `.github/skills/` layout
+and exclude IMP-004.
 2026-12-28: Revised plan after independent review: aligned the
 `validate-quality-integrity.test.mjs` `HEAD_SHA` assertion with the exact
 `${{ github.event.pull_request.head.sha || github.sha }}` workflow expression,
@@ -704,7 +704,7 @@ root or `graphify update ..` from `frontend/`, verify with
 refresh/check evidence in this section.
 2026-12-28: Revised plan after independent quality review: corrected the
 section 37 `repository-governance` skill link to
-`../../../.agents/skills/repository-governance/SKILL.md`, which resolves from
+`../../../.github/skills/repository-governance/SKILL.md`, which resolves from
 `frontend/docs/implementation-plan/` to the repository-root skill directory;
 the prior `../../.github/...` target pointed at nonexistent `frontend/.github/`.
 2026-12-28: Independent architecture, security, and quality plan reviews
