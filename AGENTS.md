@@ -13,7 +13,7 @@ rules.
 
 ## Repository ownership
 
-- Root `.husky/`, `.serena/`, `.vscode/`, `.github/`, `.gitignore`, repository-specific `opencode.jsonc`, `commitlint.config.mjs`,
+- Root `.agents/`, `.husky/`, `.serena/`, `.github/`, `.gitignore`, repository-specific `opencode.jsonc`, `commitlint.config.mjs`,
   `CONTRIBUTING.md`, `SECURITY.md`, this file, `README.md`, and `Makefile` govern the entire monorepo.
 - FlowGraph delivery workflows are centralized in `nex-workspace/.flowgraph`,
   with a sanitized canonical copy in the organization staging; see
@@ -29,8 +29,9 @@ rules.
   manifests, lockfiles, dependencies, scripts, lint/type/build configuration,
   application source, packages (including the mock backend), tests, `docs/`,
   `CHANGELOG.md`, and implementation plans.
-- Root `.github/` owns repository-wide GitHub configuration, including CI
-  workflows, Copilot instructions, custom agent profiles, and skills.
+- Root `.agents/` owns repository-owned AI instructions, agent profiles, and
+  skills. Root `.github/` owns GitHub-specific configuration, including CI
+  workflows and templates.
 - Root `contracts/` contains canonical language-independent API sources.
   `frontend/packages/contracts/` owns generated TypeScript types, runtime
   validation-facing constraints, generation scripts, and tests derived from
@@ -40,9 +41,9 @@ rules.
   tests, documentation, and configuration. Do not create a `backend/` directory
   until backend work is requested.
 - Keep NexSignVault frontend documentation, changelog, and implementation plans
-  under `frontend/`; repository-owned agents and skills live under root
-  `.github/`. Add `AGENTS.md` files only where a directory has genuinely
-  localized instructions.
+  under `frontend/`; repository-owned AI instructions, agent profiles, and
+  skills live under root `.agents/`. Add `AGENTS.md` files only where a
+  directory has genuinely localized instructions.
 - Use the root `Makefile` for install, development, lint, typecheck, test,
   build, quality, and contract commands. It delegates to `frontend/` and
   installs with the frozen lockfile; direct pnpm commands run from
@@ -55,9 +56,9 @@ rules.
   `make quality` checks actual filesystem entries, including ignored and
   hidden files. Update the validator, its tests, and repository hygiene docs
   together when an architectural exception is approved.
-- Open the repository root in VS Code. Root workspace settings direct ESLint
-  and TypeScript to the frontend configuration; Serena indexes the monorepo
-  with TypeScript and Go language-server support.
+- Run tooling from the repository root or `frontend/` workspace; editor-specific
+  settings are intentionally not stored in the repository. Serena indexes the
+  monorepo with TypeScript and Go language-server support.
 
 ## Engineering requirements
 
@@ -70,7 +71,7 @@ rules.
   and cross-feature dependencies. The canonical published Nex UI coordinate is
   `@nexglobalorg/nex-ui` from GitHub Packages with an exact version and
   authenticated install; follow
-  [package release consumption](.github/skills/repository-release-validation/SKILL.md).
+  [package release consumption](.agents/skills/repository-release-validation/SKILL.md).
   Until that package is published and a registry-based clean-clone install is
   demonstrated, the frozen `@nex-ui/react` alias to the single active
   `frontend/vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz` artifact remains the
@@ -126,7 +127,7 @@ rules.
   `make graphify` / `graphify update .` from the repository root, or
   `graphify update ..` from `frontend/`; do not create nested graph outputs.
 - Choose applicable workflows through
-  `.github/skills/SKILL_ACTIVATION.md`.
+  `.agents/skills/SKILL_ACTIVATION.md`.
 - Run repository-wide checks through `make repository-check` when changes are
   limited to shared instructions or tooling; use the root `Makefile` for
   technology-independent orchestration.

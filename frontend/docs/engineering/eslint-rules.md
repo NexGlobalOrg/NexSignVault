@@ -52,8 +52,8 @@ maintained plugins, and the custom plugin into the only Flat Config.
 `pnpm lint` builds workspace dependencies and the plugin, then runs the full
 configuration with zero tolerated warnings. A successful frontend `prepare`
 build makes the plugin resolvable by editor integrations after installation;
-open the repository root as the VS Code workspace. Its settings route ESLint
-to `frontend/`.
+run ESLint from the repo root or `frontend/` workspace. Editor-specific settings
+are not stored in the repository.
 
 The plugin package is private and workspace-owned. Do not create another
 plugin, duplicate a rule under an alias, or add a frontend-specific package to

@@ -1,9 +1,9 @@
 # NexSignVault AI skill catalog
 
-These skills are owned at the repository-root `.github/skills/` boundary and
-are discovered from this repository. Copilot discovers `.github/skills/`
+These skills are owned at the repository-root `.agents/skills/` boundary and
+are discovered from this repository. Agent clients discover `.agents/skills/`
 natively; OpenCode discovers the same tree through root `opencode.jsonc`
-(`"skills": ["./.github/skills"]`). Open the monorepo root as the VS Code
+(`"skills": ["./.agents/skills"]`). Open the monorepo root as the VS Code
 workspace; it is the repository-wide tooling boundary, while `frontend/` remains
 the only pnpm workspace.
 

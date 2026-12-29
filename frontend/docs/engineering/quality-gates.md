@@ -103,10 +103,10 @@ configuration, and zero-warning linting fails on ignored directives. The
 broader quality-integrity scanner also covers comments in excluded/generated
 source, CSS, and shell files.
 
-After a clean installation, `prepare` builds the plugin so VS Code's ESLint
-integration can load the canonical Flat Config. Open the repository root as
-the VS Code workspace; root `.vscode/settings.json` pins ESLint's working
-directory and TypeScript SDK to `frontend/`.
+After a clean installation, `prepare` builds the plugin for lint and editor
+integration. Run ESLint from `frontend/` or configure an editor externally to
+use the `frontend/` workspace and its installed TypeScript SDK; editor-specific
+settings are intentionally not stored in the repository.
 
 Root `.serena/project.yml` scopes analysis to the monorepo and configures both
 TypeScript and Go language servers. Go analysis requires `gopls` to be

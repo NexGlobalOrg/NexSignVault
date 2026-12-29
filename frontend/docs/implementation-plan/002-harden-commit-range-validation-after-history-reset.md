@@ -89,7 +89,7 @@ and root commits, and keeps validation strict instead of skipping commits.
   Commitlint, record, changelog, or quality requirements.
 - Do not change application source, API contracts, mock behavior, release
   metadata, or the vendored Nex UI package.
-- Do not include IMP-003 (vendor-neutral `.agents/` agent-asset and `.vscode`
+- Do not include IMP-004 (vendor-neutral `.agents/` agent-asset and `.vscode`
   migration) changes in this delivery; those interrupted changes are preserved
   separately for a future independent delivery, and this plan targets the
   baseline `.github/skills/` layout.
@@ -659,10 +659,10 @@ quality` unchanged, and enforce the exact command/env contract in
 ## 34. Known Limitations
 
 No historical commits are rewritten or ignored; full-history fallback may
-validate more commits after a rewrite, which is intentional. The IMP-003
+validate more commits after a rewrite, which is intentional. The IMP-004
 vendor-neutral agent-asset migration is preserved outside this branch for a
 future independent delivery; this IMP-002 change targets the baseline
-`.github/skills/` layout and must not absorb IMP-003 paths. Remote delivery requires GitHub permissions, required CI and owner-controlled manual merge beyond local runtime.
+`.github/skills/` layout and must not absorb IMP-004 paths. Remote delivery requires GitHub permissions, required CI and owner-controlled manual merge beyond local runtime.
 
 ## 35. Implementation Deviations
 
@@ -680,7 +680,7 @@ terminology, and added required delivery evidence fields.
 2026-12-28: Recovered IMP-002 working tree after interrupted implementation:
 verified a recovery snapshot outside the repository, classified every changed
 file and mixed diff hunk, isolated IMP-002 only on this branch, and preserved
-IMP-003 vendor-neutral agent-asset and `.vscode` changes separately for a
+IMP-004 vendor-neutral agent-asset and `.vscode` changes separately for a
 future delivery. Recovered scope contains the frontend governance validator plus the
 IMP-002 hunks in traceability, quality-gate and implementation-workflow
 documentation; the governance regression tests, `.github/workflows/quality.yml`,
@@ -688,7 +688,7 @@ its workflow contract assertions, `.github/skills/repository-governance/SKILL.md
 remaining validation, quality gates and delivery evidence are still pending. Revised
 delivery wording for owner-controlled manual merge and separate post-merge
 verification; plan path references target the baseline `.github/skills/` layout
-and exclude IMP-003.
+and exclude IMP-004.
 2026-12-28: Revised plan after independent review: aligned the
 `validate-quality-integrity.test.mjs` `HEAD_SHA` assertion with the exact
 `${{ github.event.pull_request.head.sha || github.sha }}` workflow expression,
@@ -753,7 +753,7 @@ post-merge verification actions.
 [Implementation traceability](../engineering/implementation-traceability.md),
 [quality gates](../engineering/quality-gates.md),
 [implementation workflow](../engineering/implementation-workflow.md),
-[repository-governance skill](../../../.github/skills/repository-governance/SKILL.md),
+[repository-governance skill](../../../.agents/skills/repository-governance/SKILL.md),
 Nex UI cross-repository record `nex-ui:IMP-002`.
 
 ## 38. Final Outcome

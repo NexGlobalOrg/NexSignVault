@@ -65,4 +65,4 @@ The independent integrity checker also inspects package manifests and Knip
 configuration for suppression options, enforces the strict Knip command, and
 keeps the dead-code check reachable from canonical quality and CI.
 
-See `.github/skills/frontend-quality-validation/SKILL.md` for the operational procedure.
+See `.agents/skills/frontend-quality-validation/SKILL.md` for the operational procedure.

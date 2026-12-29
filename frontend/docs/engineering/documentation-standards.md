@@ -13,7 +13,7 @@ this standard and its own documentation validator.
 
 - This standard applies to `README.md`, `frontend/README.md`, maintained
   Markdown documents under `frontend/docs/`, skills under
-  `.github/skills/`, contracts, and repository policy files.
+  `.agents/skills/`, contracts, and repository policy files.
   Historical implementation records and audits retain their original evidence
   but must not contain broken in-repository links.
 - The root README is the concise product entry point. Detailed procedures belong

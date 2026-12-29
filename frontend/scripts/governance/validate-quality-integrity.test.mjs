@@ -196,10 +196,10 @@ function withRepositoryRoot(callback) {
 
   try {
     process.chdir(rootDirectory);
+    mkdirSync(".agents");
     mkdirSync(".github");
     mkdirSync(".husky");
     mkdirSync(".serena");
-    mkdirSync(".vscode");
     mkdirSync("contracts");
     mkdirSync("frontend");
     mkdirSync("graphify-out");
@@ -677,7 +677,7 @@ const invalidCommitlintShimContent = "export default {};\n";
  * Observed frontend skills directory used by duplicate-location tests.
  *
  * @remarks
- * Repository-owned AI skills live in `.github/skills`.
+ * Repository-owned AI skills live in `.agents/skills`.
  *
  */
 const frontendSkillsPath = "frontend/skills";
@@ -1343,6 +1343,10 @@ describe("quality integrity checks", () => {
     {
       toolingDirectory: ".vscode",
       createDirectory: () => mkdirSync("frontend/.vscode"),
+    },
+    {
+      toolingDirectory: ".agents",
+      createDirectory: () => mkdirSync("frontend/.agents"),
     },
   ])(
     "rejects duplicated repository-wide tooling under frontend: $toolingDirectory",
@@ -2065,9 +2069,9 @@ describe("repository configuration ownership", () => {
       [
         commitlintConfigPath,
         agentsConfigPath,
-        ".github/skills/frontend-architecture/SKILL.md",
+        ".agents/AGENTS.md",
+        ".agents/skills/frontend-architecture/SKILL.md",
         preCommitHookPath,
-        ".vscode/settings.json",
         ".serena/project.yml",
         rootManifestPath,
         frontendNpmrcPath,
@@ -2089,6 +2093,8 @@ describe("repository configuration ownership", () => {
   it("reports missing root configuration and misplaced frontend configuration", () => {
     const findings = inspectRepositoryConfigurationOwnership([
       "frontend/.github/AGENTS.md",
+      "frontend/.github/README.md",
+      "frontend/.agents/AGENTS.md",
       "frontend/.husky/pre-commit",
       "frontend/.vscode/settings.json",
       "frontend/.serena/project.yml",
@@ -2112,7 +2118,10 @@ describe("repository configuration ownership", () => {
       "Repository-wide Git hooks belong in the repository-root .husky/ directory.",
     );
     expect(messages).toContain(
-      "Repository-owned AI skills belong in .github/skills, not frontend/skills.",
+      "Repository-owned AI skills belong in .agents/skills, not frontend/skills.",
+    );
+    expect(messages).toContain(
+      "Repository-wide AI configuration belongs in the repository-root .agents/ directory.",
     );
     expect(messages).toContain(
       "Repository-wide Commitlint configuration belongs at the repository root: commitlint.config.mjs.",
@@ -2163,7 +2172,7 @@ describe("repository configuration ownership", () => {
     expect(findings).toContainEqual(
       expect.objectContaining({
         fileName: frontendSkillsPath,
-        message: expect.stringContaining(".github/skills"),
+        message: expect.stringContaining(".agents/skills"),
       }),
     );
   });

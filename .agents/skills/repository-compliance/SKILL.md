@@ -44,7 +44,7 @@ files.
 ## NexSignVault architecture checks
 
 - Verify monorepo ownership boundaries: repository governance (`.github/`,
-  `.husky/`, `.vscode/`, `.serena/`, `.flowgraph/`, root AI configuration, root
+  `.agents/`, `.husky/`, `.serena/`, `.flowgraph/`, root AI configuration, root
   instructions, `Makefile`, and shared `contracts/`) stays at the root;
   application source, packages, mock backend, dependencies, lockfiles, scripts,
   lint/build/test configuration, docs, changelog, and implementation plans stay

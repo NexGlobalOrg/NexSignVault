@@ -653,7 +653,7 @@ const prohibitedFrontendConfigurationPaths = new Map([
   ],
   [
     "frontend/.vscode/",
-    "Repository-wide editor configuration belongs in the repository-root .vscode/ directory.",
+    "Repository-wide editor configuration is not stored in this repository; remove .vscode directories.",
   ],
   [
     "frontend/.serena/",
@@ -661,7 +661,11 @@ const prohibitedFrontendConfigurationPaths = new Map([
   ],
   [
     "frontend/skills/",
-    "Repository-owned AI skills belong in .github/skills, not frontend/skills.",
+    "Repository-owned AI skills belong in .agents/skills, not frontend/skills.",
+  ],
+  [
+    "frontend/.agents/",
+    "Repository-wide AI configuration belongs in the repository-root .agents/ directory.",
   ],
 ]);
 /**
@@ -672,11 +676,11 @@ const prohibitedFrontendConfigurationPaths = new Map([
  *
  */
 const allowedRootEntryKinds = new Map([
+  [".agents", directoryEntryKind],
   [".github", directoryEntryKind],
   [".husky", directoryEntryKind],
   [gitIgnoreFileName, regularFileEntryKind],
   [".serena", directoryEntryKind],
-  [".vscode", directoryEntryKind],
   ["opencode.jsonc", regularFileEntryKind],
   ["AGENTS.md", regularFileEntryKind],
   ["CONTRIBUTING.md", regularFileEntryKind],
@@ -4210,6 +4214,7 @@ function inspectWorkspaceBoundary(
  */
 function inspectFrontendGlobalTooling(rootDirectory) {
   const repositoryToolingDirectories = new Set([
+    ".agents",
     ".github",
     ".husky",
     ".serena",
@@ -4220,14 +4225,21 @@ function inspectFrontendGlobalTooling(rootDirectory) {
   return withWorkingDirectory(rootDirectory, () =>
     readdirSync("frontend", { withFileTypes: true })
       .filter((entry) => repositoryToolingDirectories.has(entry.name))
-      .map((entry) => ({
-        fileName: `frontend/${entry.name}`,
-        line: 1,
-        message:
-          entry.name === "skills"
-            ? "Repository-owned AI skills must live in .github/skills, not under frontend/."
-            : `Repository-wide tooling ${entry.name}/ must live at the monorepo root, not under frontend/.`,
-      })),
+      .map((entry) => {
+        let message = `Repository-wide tooling ${entry.name}/ must live at the monorepo root, not under frontend/.`;
+        if (entry.name === "skills") {
+          message =
+            "Repository-owned AI skills must live in .agents/skills, not under frontend/.";
+        } else if (entry.name === ".vscode") {
+          message =
+            "Repository-wide tooling .vscode/ must not exist; remove .vscode directories from the repository.";
+        }
+        return {
+          fileName: `frontend/${entry.name}`,
+          line: 1,
+          message,
+        };
+      }),
   );
 }
 
