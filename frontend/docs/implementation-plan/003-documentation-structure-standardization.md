@@ -178,6 +178,8 @@ No functional deviations. The existing implementation-record validator already e
 
 2026-12-29: Reconciled onto updated main containing IMP-002 commit-range validation (#22, merge commit fdfa3880f561): resolved AGENTS, quality-gate and affected-module fixture conflicts while preserving merged FlowGraph-free AGENTS text and hook isolation, updated IMP-002 links to lowercase documentation paths, declared IMP-002 remediation, and regenerated Graphify outputs.
 
+2026-12-29: Reconciled traceability wording with merged fail-closed no-merge-base PR validation behavior; replacement PR #26 remains open for required CI and manual owner merge.
+
 ## 37. Related Resources
 
 Applicable AGENTS.md, docs/AGENTS.md, skills, documentation standards, existing governance validators/tests, README, implementation plans and CHANGELOG.

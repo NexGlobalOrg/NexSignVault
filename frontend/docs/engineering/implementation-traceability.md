@@ -129,8 +129,9 @@ messages are never rewritten.
 - `pnpm implementation:pr -- <base-sha> <head-sha> <message-file>` validates a
   pull request title and body as its future squash commit message. Changed
   paths come from the merge base of base and head; an unresolvable base uses
-  the same default-branch merge-base fallback, and when no merge base exists at
-  all every frontend path in the head tree is treated as changed.
+  the same default-branch merge-base fallback, and when no merge base exists
+  validation fails closed instead of treating every frontend path in the head
+  tree as changed.
 - The root `pre-push` hook runs the existing unit-only quality command and
   outgoing commit checks; frontend records are required only for commits that
   change frontend-owned files. A new-branch push resolves its base from
