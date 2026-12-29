@@ -10,6 +10,10 @@ description: Implement and audit NexSignVault frontend features, product journey
 Use when adding, extending, or auditing product capabilities, navigation,
 interactive controls, simulated backend behavior, or feature coverage.
 
+## Prerequisites
+
+Read applicable AGENTS.md files, feature docs, API contracts under `contracts/`, mock/backend boundaries, `frontend/docs/engineering/async-feedback.md`, `frontend/docs/engineering/utc-and-timezone.md`, and UX guidance.
+
 ## Implementation workflow
 
 1. Read applicable instructions, product requirements, implementation records,
@@ -39,6 +43,14 @@ interactive controls, simulated backend behavior, or feature coverage.
    public product documentation for unresolved behavior where appropriate;
    cite sources and do not copy proprietary implementations.
 
+## Prohibited patterns
+
+Do not fabricate progress or readiness, bypass API contracts, hard-code sensitive data, leave loading/error/empty states inconsistent, claim visual verification from unit tests, or expand unrelated scope.
+
+## Related skills
+
+`frontend-architecture`, `frontend-mock-backend`, `frontend-accessibility`, `frontend-motion-system`, `frontend-component-testing`, `frontend-source-documentation`.
+
 ## Validation and remediation
 
 - Run focused tests and canonical quality gates without suppressions.
@@ -48,9 +60,23 @@ interactive controls, simulated backend behavior, or feature coverage.
 - Keep implementation records and changelogs current. A feature remains
   incomplete while approved behavior or required verification is missing.
 
+Run from `frontend/`: `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage`, `pnpm build`, and `pnpm quality`; run root `make quality` when shared policies or root files change.
+
+Validation scripts: `frontend/scripts/governance/validate-quality-integrity.mjs`, `frontend/scripts/build/verify-mock-isolation.mjs`.
+Configuration files: `frontend/package.json`, `frontend/vitest.config.ts`, `.github/workflows/quality.yml`.
+Regression tests: `frontend/src/app/navigation.test.ts`, `frontend/src/app/initialization/initialization-coordinator.test.ts`.
+
 ## Boundaries
 
 This skill coordinates product evidence and journeys; it does not replace
 frontend architecture, mock-backend, accessibility, motion, or quality-gate
 workflows. It does not authorize browser automation, real services, deployment,
 or changes to unrelated repositories.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record implemented journeys, contract tests, states and viewport/theme checks, `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage`, and `pnpm quality` results with manual limitations.

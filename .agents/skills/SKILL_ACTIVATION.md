@@ -28,3 +28,26 @@ workflows.
 
 Skills supplement repository `AGENTS.md` instructions and never override
 mandatory quality or safety policies. See the [skill catalog](./README.md).
+
+## Lifecycle activation
+
+Apply the directly relevant skills at each lifecycle phase; select skills by task scope rather than activating unrelated skills. Reading a skill is not sufficient: apply its requirements and record its evidence.
+
+| Lifecycle phase                   | Required or recommended skills                                                                                                                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial analysis                  | `repository-governance`, `repository-compliance`, `frontend-architecture`                                                                                                                      |
+| Architecture discovery            | `frontend-architecture`, `frontend-mock-backend`, `frontend-source-documentation`                                                                                                              |
+| Implementation planning           | `repository-governance`, `frontend-architecture`                                                                                                                                               |
+| Independent plan review           | `repository-governance`, `frontend-architecture`, `repository-compliance`                                                                                                                      |
+| Branch preparation                | `repository-governance`                                                                                                                                                                        |
+| Implementation                    | `frontend-development`, `frontend-architecture`, `frontend-accessibility`, `frontend-motion-system`, `frontend-mock-backend`, `frontend-source-documentation`, `repository-release-validation` |
+| Unit testing                      | `frontend-component-testing`                                                                                                                                                                   |
+| Independent implementation review | `frontend-architecture`, `frontend-accessibility`, `frontend-source-documentation`, `repository-compliance`                                                                                    |
+| Documentation                     | `frontend-source-documentation`, `frontend-development`, `frontend-accessibility`, `repository-compliance`                                                                                     |
+| Security review                   | `repository-release-validation`, `frontend-mock-backend`, `repository-compliance`                                                                                                              |
+| Canonical quality validation      | `frontend-quality-validation`, `frontend-component-testing`, `repository-governance`                                                                                                           |
+| Commit preparation                | `repository-governance`                                                                                                                                                                        |
+| Pull request creation             | `repository-governance`, `repository-release-validation`                                                                                                                                       |
+| Independent PR review             | `repository-compliance`, `frontend-architecture`, `frontend-quality-validation`                                                                                                                |
+| CI validation                     | `repository-governance`, `frontend-quality-validation`, `repository-release-validation`                                                                                                        |
+| Post-merge verification           | `repository-governance`, `repository-compliance`                                                                                                                                               |

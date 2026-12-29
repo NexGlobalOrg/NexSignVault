@@ -11,6 +11,10 @@ Use this workflow when creating, changing, reviewing, refactoring, or auditing
 source declarations, signatures, behavior, schemas, modules, or architectural
 contracts.
 
+## Prerequisites
+
+Read `frontend/docs/engineering/source-code-documentation.md`, `frontend/docs/engineering/documentation-standards.md`, `frontend/scripts/governance/validate-quality-integrity.mjs`, and affected declarations.
+
 ## Implementation workflow
 
 1. Read the applicable root-to-target `AGENTS.md` chain, the canonical
@@ -38,6 +42,14 @@ contracts.
 6. Update the documentation in the same change as behavior and link canonical
    references instead of duplicating policy prose.
 
+## Prohibited patterns
+
+Do not add implementation comments, TODO/FIXME, lint suppressions, inaccurate docs, or scanner exclusions; do not rely on comments instead of clear code.
+
+## Related skills
+
+`frontend-architecture`, `frontend-development`, `frontend-quality-validation`, `repository-compliance`.
+
 ## Validation and remediation
 
 - Run pnpm commands from `frontend/`, the only pnpm workspace.
@@ -51,6 +63,12 @@ contracts.
   policy.
 - Run applicable unit-only quality commands; do not invoke E2E/browser suites.
 
+Run from `frontend/`: `pnpm lint`, `pnpm docs:check`, `pnpm typecheck`, and applicable tests; run root `make quality` when root governance or tooling changes.
+
+Validation scripts: `frontend/scripts/governance/validate-quality-integrity.mjs`, `frontend/scripts/documentation/validate-documentation.mjs`.
+Configuration files: `frontend/eslint.config.mjs`, `frontend/tsconfig.app.json`.
+Regression tests: `frontend/scripts/documentation/validate-documentation.test.mjs`, `frontend/scripts/governance/validate-quality-integrity.test.mjs`.
+
 ## Boundaries
 
 This skill owns source-code documentation quality, not architectural
@@ -61,3 +79,11 @@ for repository-wide audits.
 
 Canonical policy:
 `docs/engineering/source-code-documentation.md`.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record declarations changed, semantic accuracy review, `pnpm lint`, `pnpm docs:check`, focused tests, and any documentation coverage limitation.

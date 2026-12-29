@@ -14,6 +14,10 @@ apply steps 1–3 and record the chosen archetype/composition before editing; do
 not begin UI implementation while treating this skill as optional. It is also
 mandatory before declaring any UI implementation complete.
 
+## Prerequisites
+
+Read `frontend/docs/ux/guidelines.md`, `frontend/docs/ux/page-archetypes.md`, `frontend/docs/ux/anti-patterns.md`, `frontend/docs/engineering/async-feedback.md`, applicable design-system guidance, and the owning feature code.
+
 ## Implementation workflow
 
 1. Read [NexSignVault UX governance](../../../frontend/docs/ux/README.md), its
@@ -120,12 +124,19 @@ mandatory before declaring any UI implementation complete.
     and fix shared defaults in Nex UI when the issue originates there; never
     use raw spacing values or page-specific workarounds.
 
+## Prohibited patterns
+
+Do not remove keyboard access or focus visibility, hide semantics with ARIA, use raw visual constants, add fake loading progress, invoke browser automation, or claim visual verification without recorded evidence.
+
+## Related skills
+
+`frontend-development`, `frontend-architecture`, `frontend-motion-system`, `frontend-component-testing`, `frontend-source-documentation`.
+
 ## Validation and remediation
 
-The rendered visual quality gate is mandatory. Passing lint, TypeScript
-compilation, build, or unit tests alone is never sufficient evidence of visual
-quality; complete this binary visual quality gate before declaring UI work
-complete and record its result in the implementation record/changelog:
+The rendered visual quality gate is mandatory; lint, TypeScript, build, or unit
+tests alone never prove visual quality. Complete this binary gate before
+declaring UI work complete and record its result in the plan/changelog:
 
 - [ ] Measure tokens only: 4px spacing scale, 6/8/12px radius roles, <=24px
       product title, border-only neutral surfaces, no static card shadows, no raw
@@ -159,21 +170,18 @@ complete and record its result in the implementation record/changelog:
 
 - Run focused unit tests, lint, typecheck, build, and quality. `pnpm design:check`
   must confirm the canonical requirements remain present.
-- Perform and record a **visual self-review** before declaring UI work complete.
-  Compare the rendered result against the measurable visual standards, the
-  measurable acceptance criteria, the approved Nex UI Storybook examples, and
-  the anti-pattern catalog; passing lint, types, build, or unit tests is not
-  visual acceptance.
-- Inspect long resource names and populated action groups. Ask whether the page
-  has one obvious primary action, consistent padding/radius, aligned metadata,
-  intentional density, restrained accent color, and recoverable behavior.
-- Fix root layout defects rather than hiding overflow. Keep tables that require
-  scrolling inside a dedicated scroll container.
-- Do not add or run E2E or visual-regression suites; screenshots are manual
-  review evidence only and never replace visual self-review.
-- Report what was inspected (screen, viewport, theme, states, screenshot
-  evidence) and explicitly mark the implementation as visually unverified for
-  any uninspected conditions.
+- Perform and record a **visual self-review** against measurable standards,
+  approved Storybook examples and anti-patterns before declaring UI work
+  complete; lint/types/build/tests are not visual proof. Check one primary
+  action, consistent geometry, restrained accent, recovery, root layout fixes,
+  bounded table scrolling, no E2E/visual-regression suites, and explicit
+  inspected viewport/theme/state evidence or limitations.
+
+Run from `frontend/`: `pnpm design:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm quality`; record the rendered visual quality gate outcome and any uninspected state.
+
+Validation scripts: `frontend/scripts/documentation/validate-design-governance.mjs`.
+Configuration files: `frontend/eslint.config.mjs`, `frontend/.stylelintrc.json`, `frontend/vitest.config.ts`.
+Regression tests: `frontend/scripts/documentation/validate-design-governance.test.mjs`, `frontend/scripts/design/validate-css-semantic-colors.test.mjs`.
 
 ## Boundaries
 
@@ -182,3 +190,11 @@ This skill owns visual composition and interaction polish. Use
 state, and component ownership; use [motion-system](../frontend-motion-system/SKILL.md)
 for transitions; use [mock-backend](../frontend-mock-backend/SKILL.md) for simulated
 data and HTTP behavior.
+
+## Definition of done
+
+Applicable checks, tests, documentation, and traceability evidence pass with thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record inspected screen, viewport, theme, states, keyboard/focus checks, test and quality results, and either visual evidence references or the explicit visual-unverified limitation.
