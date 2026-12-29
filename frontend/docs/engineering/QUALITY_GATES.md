@@ -70,14 +70,16 @@ comprehensive `pnpm quality`. `commit-msg` always runs Commitlint and
 verifies the implementation trailer and staged record update for every commit;
 use `pnpm implementation:validate` or `--staged` for the exact snapshot. Pre-push retains the existing quality check; outgoing range validation
 requires frontend records only for commits that modify `frontend/`.
-GitHub Actions fetches full history,
-validates the incoming range in the `quality` job, and then runs
+GitHub Actions fetches full history, validates the incoming range in the
+`quality` job through the centralized `resolveCommitRange` resolver using raw
+`BASE_SHA`, `HEAD_SHA`, and `DEFAULT_BRANCH` event values, and then runs
 `pnpm quality`.
 
-The NexSignVault remote currently has no default branch or ruleset. CI
-validation is therefore a repository workflow check, not a configured
-required-merge protection. NexSignVault has no release workflow; do not infer
-or create one as part of local traceability validation. See
+The observed NexSignVault remote `main` branch is protected by the active
+`Protect main` repository ruleset (ID `30705768`) with required `quality` and
+`Analyze JavaScript and TypeScript` checks and squash-only merges. Live GitHub
+settings remain the source of truth. NexSignVault has no release workflow; do
+not infer or create one as part of local traceability validation. See
 [implementation traceability](./IMPLEMENTATION_TRACEABILITY.md) for record,
 commit, and lifecycle requirements.
 
