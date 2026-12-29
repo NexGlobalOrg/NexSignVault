@@ -12,6 +12,7 @@ related_implementations: []
 related_issues: []
 related_pull_requests:
   - "https://github.com/NexGlobalOrg/NexSignVault/pull/21"
+  - "https://github.com/NexGlobalOrg/NexSignVault/pull/26"
 related_decisions: []
 depends_on: []
 remediation_of:
@@ -171,7 +172,7 @@ No functional deviations. The existing implementation-record validator already e
 
 ## 36. Implementation Progress
 
-2026-12-28: Documentation audit, audit directory removal, consolidation of durable async/motion/identity/ESLint/source-doc/agent/workflow/quality content, lowercase kebab-case renames, reference/policy updates, validator enforcement with positive/negative tests, full local quality gates completed. Delivery (commit/push/open PR/CI/review) remains awaiting owner-controlled manual merge.
+2026-12-29: Documentation audit, audit directory removal, consolidation of durable async/motion/identity/ESLint/source-doc/agent/workflow/quality content, lowercase kebab-case renames, reference/policy updates, validator enforcement with positive/negative tests, full local quality gates completed. Delivery (commit/push/open PR/CI/review) remains awaiting owner-controlled manual merge.
 
 2026-12-29: Review correction removed obsolete FlowGraph validation and run-ID evidence, synchronized PR/CI delivery records, and isolated fixture Git commands from inherited hook environment variables; validation behavior was not weakened.
 
@@ -183,7 +184,7 @@ Applicable AGENTS.md, docs/AGENTS.md, skills, documentation standards, existing 
 
 ## 38. Final Outcome
 
-AWAITING_DELIVERY: documentation structure standardization is implemented and validated on `feature/documentation-structure`; PR https://github.com/NexGlobalOrg/NexSignVault/pull/21 is open (superseded by replacement branch `feature/replacement-documentation-structure`). Independent review and required CI for the final reviewed HEAD/base, plus manual owner merge, remain pending. No auto-merge is performed.
+AWAITING_DELIVERY: documentation structure standardization is implemented and validated on replacement branch `feature/replacement-documentation-structure`; PR https://github.com/NexGlobalOrg/NexSignVault/pull/26 is open and supersedes PR https://github.com/NexGlobalOrg/NexSignVault/pull/21. Independent review, required CI for the final reviewed HEAD/base, and manual owner merge remain pending. No auto-merge is performed.
 
 ## 39. Validation Plan
 
