@@ -517,42 +517,52 @@ const intentionalTrackedGeneratedArtifacts = new Set([
   "frontend/vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz",
 ]);
 /**
- * Product-local FlowGraph directory name rejected by workspace ownership checks.
+ * Deterministic markers required in the implementation plan template.
  *
  * @remarks
- * FlowGraph definitions and validation are centralized at the workspace and
- * organization level; product repositories must not contain this directory.
+ * Semantic review quality remains owned by existing skills and independent
+ * reviewers; these markers prevent accidental deletion of permanent lifecycle,
+ * review, manual-merge and evidence requirements.
  *
  */
-const flowgraphDirectoryName = ".flowgraph";
+const requiredImplementationTemplateMarkers = [
+  "## 40. Mandatory Implementation Workflow",
+  "5. Obtain independent plan review before implementation.",
+  "13. Execute real Husky hooks; never use --no-verify or validation bypasses.",
+  "17. Leave the pull request open for manual owner merge; never automatically merge.",
+  "18. After owner merge, verify actual main CI, synchronize safely and finalize delivery evidence.",
+];
 /**
- * Directory names excluded from product-local FlowGraph structural traversal.
+ * Deterministic markers required in the pull request template.
  *
  * @remarks
- * Dependency, generated-output, tool and test-fixture subtrees are excluded;
- * their `.flowgraph` directories are not product workflow configuration.
+ * Ensures PRs record validation evidence, independent review and manual merge
+ * ownership without claiming automatic merge or bypasses.
  *
  */
-const flowgraphExcludedDirectories = new Set([
-  ".git",
-  "node_modules",
-  "vendor",
-  ".tools",
-  "build",
-  "cache",
-  "coverage",
-  "dist",
-  "generated",
-  graphifyOutputDirectoryName,
-  "temp",
-  "tmp",
-  "fixtures",
-  "__fixtures__",
-  "testdata",
-  ".terraform",
-  pnpmStoreDirectoryName,
-  ...disposableOutputDirectoryNames,
-]);
+const requiredPullRequestTemplateMarkers = [
+  "## Validation evidence",
+  "## Independent review and merge ownership",
+  "reviewed HEAD/base",
+  "required CI checks",
+  "Never automatically merge",
+  "Implementation: IMP-###",
+];
+/**
+ * Deterministic markers required in the implementation workflow document.
+ *
+ * @remarks
+ * Keeps the permanent tool-independent standard explicit in active policy.
+ *
+ */
+const requiredWorkflowDocumentMarkers = [
+  "## Permanent tool-independent delivery standard",
+  "never implement directly on `main`",
+  "independently review the implementation plan",
+  "Execute real Husky hooks; never use `--no-verify`",
+  "Leave the PR open and ready for manual owner merge; never automatically merge or enable auto-merge.",
+  "After the owner merges, verify actual `main` CI, synchronize safely and finalize implementation delivery evidence.",
+];
 /**
  * Nested directory names whose subtrees may legitimately contain `.github`.
  *
@@ -638,8 +648,8 @@ const requiredRepositoryConfigurationFiles = new Set([
  * Frontend subtrees that would duplicate repository-wide configuration.
  *
  * @remarks
- * Repository-wide GitHub, hook, editor, Serena, FlowGraph, and AI-skill
- * configuration belongs at the repository root, not under `frontend/`.
+ * Repository-wide GitHub, hook, editor, Serena, and AI-skill configuration
+ * belongs at the repository root, not under `frontend/`.
  *
  */
 const prohibitedFrontendConfigurationPaths = new Map([
@@ -4370,7 +4380,7 @@ function inspectMonorepoOwnershipPath(filePath) {
  *
  * @remarks
  * Repository-wide Commitlint, AI registry, GitHub, hooks, editor, Serena,
- * FlowGraph, and skill configuration belongs at the repository root; frontend
+ * and skill configuration belongs at the repository root; frontend
  * package, build, and tool configuration remains under `frontend/`.
  *
  * @param filePaths - Repository-relative paths visible to Git.
@@ -4516,42 +4526,59 @@ function inspectNestedGithubDirectories(rootDirectory = repositoryRoot) {
 }
 
 /**
- * Finds product-local FlowGraph directories below or at the repository root.
+ * Validates deterministic permanent delivery-standard markers in governance files.
  *
  * @remarks
- * FlowGraph definitions and native validation belong to the NexGlobal workspace
- * and organization staging, never to a product repository. Dependency, tool,
- * generated-output and fixture subtrees are excluded.
+ * Missing files or markers fail closed. This check never performs semantic
+ * review; existing skills and independent reviewers own those requirements.
  *
  * @param rootDirectory - Absolute or relative path to the repository root.
  *
- * @returns Findings for product-local `.flowgraph` directories.
+ * @returns Findings for missing delivery-standard files or markers.
  *
  */
-function inspectProductLocalFlowgraphDirectories(
-  rootDirectory = repositoryRoot,
-) {
+function inspectDeliveryStandard(rootDirectory = repositoryRoot) {
   const resolvedRoot = resolve(rootDirectory);
-  const directories = globSync(`**/${flowgraphDirectoryName}`, {
-    cwd: resolvedRoot,
-    withFileTypes: true,
-    exclude: (entry) =>
-      entry.isDirectory() && flowgraphExcludedDirectories.has(entry.name),
-  })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) =>
-      relative(
-        resolvedRoot,
-        resolve(entry.parentPath ?? entry.path, entry.name),
-      ).replaceAll("\\", "/"),
-    )
-    .sort();
-
-  return directories.map((directory) => ({
-    fileName: `${directory}/`,
-    line: 1,
-    message: `Product-local FlowGraph directories are not allowed: ${directory}/. FlowGraph definitions and validation are centralized at the NexGlobal workspace/organization level.`,
-  }));
+  const requirements = [
+    {
+      path: "frontend/docs/engineering/implementation-workflow.md",
+      markers: requiredWorkflowDocumentMarkers,
+      label: "delivery standard marker",
+    },
+    {
+      path: "frontend/docs/implementation-plan/TEMPLATE.md",
+      markers: requiredImplementationTemplateMarkers,
+      label: "implementation template marker",
+    },
+    {
+      path: ".github/PULL_REQUEST_TEMPLATE.md",
+      markers: requiredPullRequestTemplateMarkers,
+      label: "pull request template marker",
+    },
+  ];
+  const findings = [];
+  for (const requirement of requirements) {
+    const absolute = resolve(resolvedRoot, requirement.path);
+    const content = ts.sys.readFile(absolute);
+    if (content === undefined) {
+      findings.push({
+        fileName: requirement.path,
+        line: 1,
+        message: `Missing required delivery governance file: ${requirement.path}.`,
+      });
+      continue;
+    }
+    for (const marker of requirement.markers) {
+      if (!content.includes(marker)) {
+        findings.push({
+          fileName: requirement.path,
+          line: 1,
+          message: `Missing required ${requirement.label}: ${marker}`,
+        });
+      }
+    }
+  }
+  return findings;
 }
 
 /**
@@ -5147,7 +5174,7 @@ function runCheck() {
           ),
         ),
         ...inspectNestedGithubDirectories(repositoryRoot),
-        ...inspectProductLocalFlowgraphDirectories(repositoryRoot),
+        ...inspectDeliveryStandard(repositoryRoot),
         ...inspectRepositoryHygiene({
           gitIgnore: rootGitIgnore,
           trackedPaths,
@@ -5213,7 +5240,7 @@ export {
   listRootDirectoryEntries,
   inspectWorkspaceBoundary,
   inspectNestedGithubDirectories,
-  inspectProductLocalFlowgraphDirectories,
+  inspectDeliveryStandard,
   inspectRepositoryConfigurationOwnership,
   inspectMonorepoOwnership,
   visitYaml,
