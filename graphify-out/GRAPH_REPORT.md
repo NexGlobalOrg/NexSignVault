@@ -1,34 +1,34 @@
-# Graph Report - nex-sign-vault-25  (2026-12-29)
+# Graph Report - nsv-pr23-reconcile  (2026-12-29)
 
 ## Corpus Check
-- 619 files · ~429,025 words
+- 621 files · ~433,407 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 5, .example 1, .tgz 1)
 
 ## Summary
-- 4611 nodes · 10341 edges · 226 communities (200 shown, 26 thin omitted)
+- 4697 nodes · 10426 edges · 250 communities (220 shown, 30 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 211 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d7703ebb`
+- Built from commit: `be10c89f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- TopbarActions.tsx
+- use-nexsignvault-translation.ts
 - IMP-004 — Adopt vendor-neutral agent assets
 - Dashboard.tsx
 - frontend/package.json
-- envelopes/presentation/index.ts
+- EnvelopeDisplayStatuses
 - CreateEnvelopeModalLayout.tsx
 - validate-agent-instructions.mjs
 - validate-quality-integrity.mjs
-- use-envelope-state.ts
+- client-error-codes.ts
 - contracts/package.json
-- DocumentPreview.tsx
+- useNexSignVaultTranslation
 - scripts
-- zod-validator.ts
+- validation/src/index.ts
 - documentation-remarks.ts
 - IMP-005 — Standardize skills and validation traceability
 - ref_vitest
@@ -37,7 +37,7 @@
 - IMP-000 — <descriptive title>
 - createMemoryStorage
 - mock-backend/package.json
-- api-response.ts
+- EnvelopeListToolbar.tsx
 - contact-api.test.ts
 - steps
 - App.tsx
@@ -47,75 +47,75 @@
 - contracts/src/index.ts
 - application.js
 - affected-module-validation.mjs
-- use-nexsignvault-translation.ts
-- use-document-library.ts
-- initialization.ts
+- EnvelopePagination.tsx
 - DocumentMetadata
-- app-config.ts
+- initialization.ts
+- dexie-document-store.ts
+- envelope-list-api.ts
 - envelope-controller-operations.ts
-- client-error-codes.ts
+- ApiFailure
 - skill-validation-traceability.md
 - ErrorCodes
 - compilerOptions
 - @nex-ui/react
 - eslint-plugin-nexsignvault/package.json
 - SettingsTimeZoneSection.tsx
-- server-revalidation.test.ts
-- browser.ts
+- @tanstack/react-query
+- persistence/envelope-repository.ts
 - envelope-api.ts
 - documents/index.ts
-- workspace-resource-store.ts
-- use-app-state.ts
+- envelopes/presentation/index.ts
+- navigation.ts
 - IMP-003 — Standardize documentation structure and remove historical documentation accumulation
 - affected-module-validation-cli.test.mjs
 - local-date-time.ts
 - SKILL_ACTIVATION.md
 - no-redundant-jsdoc-types.ts
-- ContactsPage.tsx
+- TemplateTable.tsx
 - validate-skill-structure.mjs
-- component-inventory.md
-- ApiFailure
+- IMP-006 — Remove FlowGraph integration from NexSignVault
+- IMP-007 — Adopt the permanent tool-independent engineering delivery standard
 - analyze
 - Design quality requirements
 - no-unsupported-component-variants.ts
 - resources.ts
 - project.yml
-- ref_node_path
-- Contact
+- validate-skill-structure.test.mjs
+- dexie-workspace-resource-stores.test.ts
 - compilerOptions
 - time-zone.ts
 - document-controller.ts
-- initialization-coordinator.test.ts
+- browser.ts
 - IMP-002 — Harden commit-range validation after history reset
 - resolveCommitRange
 - envelopes/application/index.ts
 - validate-implementation-records.mjs
-- NexSignVaultTranslate
-- TemplatesPage.tsx
+- document-handlers.test.ts
+- usePendingAction
 - Architectural contracts
-- initialization-coordinator.ts
-- validation/src/index.ts
-- ContactPort
+- application-initialization.ts
+- presentation-formatters.ts
+- ContactEditDialog.tsx
 - mockServiceWorker.js
 - validate-documentation.mjs
-- RecipientContactPicker.tsx
+- session-api.ts
 - updates
 - workspace-resource-operations.ts
 - validate-quality-integrity.test.mjs
-- envelope-list-api.test.ts
+- TemplatesPage.tsx
 - eslint-config/package.json
 - settings-composition-contract.test.mjs
 - updateBrowserQuery
-- isActiveStatus
+- document-handlers.ts
 - CreateEnvelopeModal.test.tsx
-- Quality gates
-- useToastState
+- engine.ts
+- contacts-page.tsx
 - NexSignVault brand identity
-- WorkspaceResourceStore
-- GlobalSearch.test.tsx
+- DocumentUpload.tsx
+- global-search-api.ts
 - dependencies
-- eslint-plugin-nexsignvault/src/index.ts
-- Implementation records
+- ref_typescript_eslint_utils
+- document-api.ts
 - no-cross-feature-private-imports.ts
 - inspectFlatEslintConfig
 - InitializationCoordinator
@@ -124,24 +124,26 @@
 - SettingsLanguageSection.tsx
 - envelopes/index.ts
 - semantic-conditions.ts
-- inspectNexUiDependency
+- inspectNexUiConsumption
 - validate-design-governance.mjs
-- validatePullRequest
+- validateImplementationDocuments
 - validate-implementation-records.test.mjs
-- use-envelope-create.test.tsx
-- TemplatesPage.test.tsx
+- validatePullRequest
+- inspectRootDirectoryEntries
+- parseJson
 - no-relative-imports.ts
 - no-simulated-async-delay.ts
 - no-unauthorized-native-controls.ts
-- .getSnapshot
+- startMockBackend
+- GlobalSearch.test.tsx
 - ref_node_url
 - ref_node_fs
 - validation/package.json
-- application-initialization.ts
+- app-config.ts
 - semantic-color-stylelint-plugin.mjs
 - vite.config.ts
 - no-timezone-bypass.ts
-- document-handlers.test.ts
+- mock-transport-simulation.ts
 - exports
 - Frontend quality validation
 - compilerOptions
@@ -150,20 +152,23 @@
 - compilerOptions
 - no-native-title-tooltips.ts
 - no-timezone-offset-identifier.ts
+- Screenshot generation
 - Repository governance
 - Repository release validation
 - validateReadmeContent
-- inspectTestCalls
+- exports
+- inspectComments
 - Asynchronous interaction feedback
 - Agent governance
 - envelope-openapi-contract.test.ts
 - compilerOptions
+- Frontend architecture
 - compilerOptions
 - validateDocumentation
-- validate-documentation.test.mjs
+- inspectReadmeScreenshots
 - inspectRepositoryPolicy
 - inspectTestingStrategyFile
-- AppOverlayLayers.tsx
+- eslint-plugin-integrity.test.mjs
 - declaration-property-value-disallowed-list
 - compilerOptions
 - Motion system
@@ -174,22 +179,25 @@
 - compilerOptions
 - Frontend mock backend
 - validateMarkdownReferences
-- inspectComments
+- AppMenuPopovers.tsx
 - inspectFile
 - Frontend motion system
-- Dependency updates
+- validateCommitTraceability
 - Documentation standards
+- EnvelopeTable.tsx
 - node.json
 - typescript-config/package.json
 - devDependencies
 - validateScreenshotManifest
 - main.test.tsx
-- template-controller.ts
+- Template
 - Frontend source documentation
 - ESLint policy
 - compilerOptions
+- SettingsTimeZoneSection.tsx
 - NexSignVault frontend
 - Repository compliance
+- time/index.ts
 - Frontend accessibility
 - Frontend architecture
 - Frontend component testing
@@ -199,6 +207,8 @@
 - Mandatory implementation workflow
 - Frontend source documentation
 - compilerOptions
+- dependencies
+- ref_vitest
 - architecture-documentation.md
 - declaration-coverage.md
 - documentation-examples.md
@@ -211,13 +221,28 @@
 - Visual anti-pattern catalog
 - NexSignVault page archetypes
 - type-documentation.md
-- NexSignVault repository instructions
+- use-app-state.ts
+- documentation-declaration-name.ts
+- mock-latency.ts
+- @tanstack/react-query
+- implementation-workflow.md
+- react.js
+- envelope-handlers.ts
+- AppMenuPopovers.test.tsx
+- UTC, timezone, and date-only policy
+- scripts
 - Web application instructions
+- inspectDocumentationFile
+- imports
+- @eslint/js
+- eslint-plugin-jsdoc
+- eslint-plugin-promise
 - Source code documentation standard
 - scripts
-- Repository Git hooks
+- eslint-plugin-unicorn
+- typescript-eslint
 - knip
-- useNexSignVaultTranslation
+- DocumentsPage.tsx
 - PULL_REQUEST_TEMPLATE.md
 - ./contacts
 - ./json
@@ -245,31 +270,31 @@
 4. `@testing-library/react` - 65 edges
 5. `scripts` - 46 edges
 6. `IMP-003 — Standardize documentation structure and remove historical documentation accumulation` - 43 edges
-7. `IMP-005 — Standardize skills and validation traceability` - 41 edges
+7. `IMP-006 — Remove FlowGraph integration from NexSignVault` - 41 edges
 8. `IMP-004 — Adopt vendor-neutral agent assets` - 41 edges
-9. `IMP-001 — Engineering baseline` - 41 edges
-10. `IMP-000 — <descriptive title>` - 41 edges
+9. `IMP-005 — Standardize skills and validation traceability` - 41 edges
+10. `IMP-001 — Engineering baseline` - 41 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Implementation workflow` --references--> `serializeUtcTimestamp()`  [INFERRED]
   .agents/skills/frontend-mock-backend/SKILL.md → frontend/packages/validation/src/time/utc-timestamp.ts
+- `Backend and mock implementation requirements` --references--> `UtcTimestamp`  [INFERRED]
+  frontend/docs/engineering/utc-and-timezone.md → frontend/packages/validation/src/time/utc-timestamp.ts
 - `Contact module instructions` --references--> `ContactPort`  [INFERRED]
   frontend/src/modules/contacts/AGENTS.md → frontend/src/modules/contacts/application/contact-port.ts
-- `Mock backend package` --references--> `serializeUtcTimestamp()`  [INFERRED]
-  frontend/packages/mock-backend/AGENTS.md → frontend/packages/validation/src/time/utc-timestamp.ts
-- `Hooks and CI enforcement` --references--> `resolveCommitRange()`  [INFERRED]
-  frontend/docs/engineering/implementation-workflow.md → frontend/scripts/governance/validate-implementation-records.mjs
-- `Canonical commands` --references--> `resolveCommitRange()`  [INFERRED]
-  frontend/docs/engineering/quality-gates.md → frontend/scripts/governance/validate-implementation-records.mjs
+- `Template module instructions` --references--> `TemplatePort`  [INFERRED]
+  frontend/src/modules/templates/AGENTS.md → frontend/src/modules/templates/application/template-port.ts
+- `Architecture notes` --references--> `App()`  [INFERRED]
+  frontend/docs/architecture/component-inventory.md → frontend/src/App.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (226 total, 26 thin omitted)
+## Communities (250 total, 30 thin omitted)
 
-### Community 0 - "TopbarActions.tsx"
-Cohesion: 0.05
-Nodes (62): AppSidebar(), MobileSidebarBackdrop(), mockTranslationHook(), SEARCH_RESULT, SidebarNavigationMockProps, TEST_SESSION, TopbarActionsMockProps, translate() (+54 more)
+### Community 0 - "use-nexsignvault-translation.ts"
+Cohesion: 0.08
+Nodes (44): Architecture notes, Frontend component inventory, AppSidebar(), MobileSidebarBackdrop(), mockTranslationHook(), SEARCH_RESULT, SidebarNavigationMockProps, TEST_SESSION (+36 more)
 
 ### Community 1 - "IMP-004 — Adopt vendor-neutral agent assets"
 Cohesion: 0.05
@@ -277,19 +302,19 @@ Nodes (41): 10. Impact Analysis, 11. Architecture and Design, 12. Alternatives C
 
 ### Community 2 - "Dashboard.tsx"
 Cohesion: 0.09
-Nodes (37): AppPageContentProps, AppPage(), AppPageProps, EnvelopeListingPage(), OverviewPage(), dashboardDisplayConstants, AttentionFooter(), AttentionItems() (+29 more)
+Nodes (36): AppPageContentProps, NexSignVaultTranslationKey, dashboardDisplayConstants, AttentionFooter(), AttentionItems(), AttentionLoadingSkeleton(), AttentionPanelHeader(), DashboardAttentionPanel() (+28 more)
 
 ### Community 3 - "frontend/package.json"
 Cohesion: 0.04
-Nodes (65): devDependencies, @commitlint/cli@21.3.0, @commitlint/config-conventional@21.3.0, dependency-cruiser@18.9.1, eslint@9.39.5, husky@9.1.7, jscpd@5.4.4, jsdom@31.3.0 (+57 more)
+Nodes (63): devDependencies, @commitlint/cli@21.3.0, @commitlint/config-conventional@21.3.0, dependency-cruiser@18.9.1, eslint@9.39.5, husky@9.1.7, jscpd@5.4.4, jsdom@31.3.0 (+55 more)
 
-### Community 4 - "envelopes/presentation/index.ts"
-Cohesion: 0.04
-Nodes (70): baseProps, DashboardMetricsProps, DashboardProps, CreateEnvelopeForm, CreateEnvelopeModal(), requestClose(), submit(), showIssue() (+62 more)
+### Community 4 - "EnvelopeDisplayStatuses"
+Cohesion: 0.15
+Nodes (16): DetailContent(), DetailHeader(), EnvelopeActivity(), RecipientSection(), TimelineEntry(), StatusBadge(), statusTranslationKeys, statusVariants (+8 more)
 
 ### Community 5 - "CreateEnvelopeModalLayout.tsx"
-Cohesion: 0.15
-Nodes (18): NexSignVaultErrorTranslator, CreateEnvelopeForm, CreateEnvelopeModalLayout(), handleBackdropMouseDown(), ModalActions(), ModalFeedback(), ModalFormContent(), ModalFormContentProps (+10 more)
+Cohesion: 0.09
+Nodes (36): API_ERROR_CODES, NexSignVaultErrorTranslator, NexSignVaultTranslate, CreateEnvelopeForm, CreateEnvelopeModal(), requestClose(), submit(), showIssue() (+28 more)
 
 ### Community 6 - "validate-agent-instructions.mjs"
 Cohesion: 0.07
@@ -297,43 +322,43 @@ Nodes (54): collectDirectories(), countPhysicalLines(), createBoundaries(), crea
 
 ### Community 7 - "validate-quality-integrity.mjs"
 Cohesion: 0.04
-Nodes (54): allowedGeneratedScopes, allowedRootEntryKinds, alternateFrontendLockfiles, backendRootArtifactNames, bannedKnipKeys, browserAutomationDependencyNames, canonicalContractSourceFiles, credentialContentPatterns (+46 more)
+Nodes (56): allowedGeneratedScopes, allowedRootEntryKinds, alternateFrontendLockfiles, backendRootArtifactNames, bannedKnipKeys, browserAutomationDependencyNames, canonicalContractSourceFiles, credentialContentPatterns (+48 more)
 
-### Community 8 - "use-envelope-state.ts"
-Cohesion: 0.16
-Nodes (19): useEnvelopeCreate(), buildEnvelopeListQuery(), canonicalDisplayStatusOrder, EnvelopeStateOptions, getQuickFilterForStatuses(), getStatusesForFilter(), inProgressDisplayStatuses, isExactStatusSelection() (+11 more)
+### Community 8 - "client-error-codes.ts"
+Cohesion: 0.09
+Nodes (18): collection, EnvelopeCreated, EnvelopeCreationError, EnvelopeQueryStatusProps, EnvelopeListQueryOptions, getEnvelopeCollectionState(), getEnvelopeListErrorCode(), collection (+10 more)
 
 ### Community 9 - "contracts/package.json"
 Cohesion: 0.05
 Nodes (47): devDependencies, openapi-typescript@7.13.0, typescript@5.9.3, vitest@5.1.2, yaml@2.9.1, import, types, import (+39 more)
 
-### Community 10 - "DocumentPreview.tsx"
-Cohesion: 0.20
-Nodes (15): DocumentPreview(), isPreviewCancelled(), PreviewContent(), PreviewNavigation(), PreviewNavigationProps, PreviewState, startPdfLoading(), usePdfDocument() (+7 more)
+### Community 10 - "useNexSignVaultTranslation"
+Cohesion: 0.15
+Nodes (22): useNexSignVaultTranslation(), ContactCreate(), ContactCreateActions(), ContactCreateFields(), ContactCreateForm(), ContactCreateFormProps, useContactCreate(), DocumentPreview() (+14 more)
 
 ### Community 11 - "scripts"
 Cohesion: 0.04
 Nodes (46): scripts, agents:check, build, build:demo, build:workspace-deps, design:check, dev, docs:check (+38 more)
 
-### Community 12 - "zod-validator.ts"
-Cohesion: 0.10
-Nodes (31): ErrorCode, WorkspaceDuplicateOptions, AjvJsonSchemaValidator, decodePointerSegment(), getIssueErrorCode(), getIssueParameters(), getIssuePath(), getNumberParameter() (+23 more)
+### Community 12 - "validation/src/index.ts"
+Cohesion: 0.09
+Nodes (35): ErrorCode, AjvJsonSchemaValidator, decodePointerSegment(), getIssueErrorCode(), getIssueParameters(), getIssuePath(), getNumberParameter(), getStringParameter() (+27 more)
 
 ### Community 13 - "documentation-remarks.ts"
-Cohesion: 0.10
-Nodes (39): createRule, DocumentationMessageId, documentationNodeTypes, documentationRemarksRule, DocumentationRuleContext, getDeclarationDocumentation(), getDocumentationTarget(), getFunctionVariableTarget() (+31 more)
+Cohesion: 0.14
+Nodes (28): createRule, DocumentationMessageId, documentationNodeTypes, documentationRemarksRule, DocumentationRuleContext, getDeclarationDocumentation(), getDocumentationTarget(), getFunctionVariableTarget() (+20 more)
 
 ### Community 14 - "IMP-005 — Standardize skills and validation traceability"
 Cohesion: 0.05
 Nodes (41): 10. Impact Analysis, 11. Architecture and Design, 12. Alternatives Considered, 13. Technical Decisions, 14. Implementation Strategy, 15. Atomic Commit Plan, 16. Detailed Implementation, 17. Affected Files and Modules (+33 more)
 
 ### Community 15 - "ref_vitest"
-Cohesion: 0.12
-Nodes (20): setupWorker, createDocumentCollectionFixture(), createDocumentTestPort(), createEmptyDocumentCollection(), documentFixture, renderDocumentTestPage(), TranslationValues, waitForUploadAbort() (+12 more)
+Cohesion: 0.17
+Nodes (17): createDocumentCollectionFixture(), createDocumentTestPort(), createEmptyDocumentCollection(), documentFixture, renderDocumentTestPage(), TranslationValues, waitForUploadAbort(), createPaginationResponse() (+9 more)
 
 ### Community 16 - "README.md"
-Cohesion: 0.05
-Nodes (36): Before starting, Changes and validation, Contributing, License, Capture procedure, Current assets, Optimize and save assets, Prerequisites and launch (+28 more)
+Cohesion: 0.06
+Nodes (32): Before starting, Changes and validation, Contributing, License, Architecture compliance, Broader foundation audit (incomplete), Verification, Architecture (+24 more)
 
 ### Community 17 - "IMP-001 — Engineering baseline"
 Cohesion: 0.05
@@ -344,12 +369,12 @@ Cohesion: 0.05
 Nodes (41): 10. Impact Analysis, 11. Architecture and Design, 12. Alternatives Considered, 13. Technical Decisions, 14. Implementation Strategy, 15. Atomic Commit Plan, 16. Detailed Implementation, 17. Affected Files and Modules (+33 more)
 
 ### Community 20 - "mock-backend/package.json"
-Cohesion: 0.06
-Nodes (39): import, types, dependencies, dexie@4.4.7, msw@3.0.13, @nexsignvault/contracts@workspace:*, @nexsignvault/validation@workspace:*, zod@4.6.7 (+31 more)
+Cohesion: 0.10
+Nodes (27): dependencies, dexie@4.4.7, msw@3.0.13, @nexsignvault/contracts@workspace:*, @nexsignvault/validation@workspace:*, zod@4.6.7, devDependencies, fake-indexeddb@6.2.9 (+19 more)
 
-### Community 21 - "api-response.ts"
-Cohesion: 0.13
-Nodes (29): parseJson(), createZodValidator(), getGlobalSearchApiUrl(), readJson(), parseLifecycleResponse(), createEnvelopeListQueryString(), listEnvelopes(), parseEnvelopeListResponse() (+21 more)
+### Community 21 - "EnvelopeListToolbar.tsx"
+Cohesion: 0.08
+Nodes (38): envelopeListConstraints, AppPage(), AppPageProps, EnvelopeListingPage(), OverviewPage(), baseProps, DashboardMetricsProps, DashboardAttentionState (+30 more)
 
 ### Community 22 - "contact-api.test.ts"
 Cohesion: 0.09
@@ -360,108 +385,108 @@ Cohesion: 0.05
 Nodes (39): concurrency, cancel-in-progress, group, BASE_SHA, DEFAULT_BRANCH, HEAD_SHA, NODE_AUTH_TOKEN, PR_BODY (+31 more)
 
 ### Community 24 - "App.tsx"
-Cohesion: 0.08
-Nodes (36): Architecture notes, Frontend component inventory, ActivePageContent(), App(), AppEnvelopeQueryStatus(), AppEnvelopeQueryStatusProps, AppLayout(), AppMainPanel() (+28 more)
+Cohesion: 0.09
+Nodes (30): ActivePageContent(), App(), AppEnvelopeQueryStatus(), AppEnvelopeQueryStatusProps, AppLayout(), AppMainPanel(), AppPageContent(), AppState (+22 more)
 
 ### Community 25 - "global-search-model.ts"
-Cohesion: 0.11
-Nodes (30): assertNeverSearchStatus(), createGlobalSearchGroups(), findMatchingPages(), getEmptyStatusMessage(), getErrorStatusMessage(), getGlobalSearchFeedback(), getGlobalSearchStatus(), getGlobalSearchStatusMessage() (+22 more)
+Cohesion: 0.09
+Nodes (35): assertNeverSearchStatus(), createGlobalSearchGroups(), findMatchingPages(), getEmptyStatusMessage(), getErrorStatusMessage(), getGlobalSearchFeedback(), getGlobalSearchStatus(), getGlobalSearchStatusMessage() (+27 more)
 
 ### Community 26 - "session/index.ts"
-Cohesion: 0.08
-Nodes (27): DexieSessionPreferenceStore, PREFERENCE_TABLE_SCHEMA, PreferenceRecord, STORE_UPDATE_DEFAULTS, createInvalidPreferenceResponse(), createPersistenceFailureResponse(), createSessionController(), createWorkspaceDeniedResponse() (+19 more)
+Cohesion: 0.09
+Nodes (20): DexieSessionPreferenceStore, PREFERENCE_TABLE_SCHEMA, PreferenceRecord, STORE_UPDATE_DEFAULTS, SessionPreferenceStore, controller, emptyStore, currentSessionResponseSchema (+12 more)
 
 ### Community 27 - "@typescript-eslint/rule-tester"
-Cohesion: 0.13
-Nodes (12): browserValidationMethods, createRule, getMemberName(), getStringLiteral(), nativeDialogMethods, noBrowserNativeValidationRule, noRedundantJSDocTypesRule, ruleTester (+4 more)
+Cohesion: 0.15
+Nodes (10): browserValidationMethods, createRule, getMemberName(), getStringLiteral(), nativeDialogMethods, noBrowserNativeValidationRule, ruleTester, ruleTester (+2 more)
 
 ### Community 28 - "contracts/src/index.ts"
-Cohesion: 0.12
-Nodes (20): envelopeConstraintEntries, EnvelopeConstraintMap, envelopeListConstraints, EnvelopeStatus, envelopeStatuses, inProgressEnvelopeStatuses, components, $defs (+12 more)
+Cohesion: 0.11
+Nodes (21): envelopeConstraintEntries, EnvelopeConstraintMap, envelopeConstraints, EnvelopeStatus, envelopeStatuses, inProgressEnvelopeStatuses, components, $defs (+13 more)
 
 ### Community 29 - "application.js"
-Cohesion: 0.12
-Nodes (19): nexSignVaultConfiguration, eslint-plugin-react-hooks@7.1.1, documentationFiles, handwrittenFiles, sourceFiles, typeScriptFiles, webSourceFiles, workspaceRoot (+11 more)
+Cohesion: 0.20
+Nodes (13): nexSignVaultConfiguration, documentationFiles, handwrittenFiles, sourceFiles, typeScriptFiles, webSourceFiles, workspaceRoot, applicationConfiguration (+5 more)
 
 ### Community 30 - "affected-module-validation.mjs"
 Cohesion: 0.12
 Nodes (35): collectChangedPackages(), comprehensiveRules, createWorkspaceValidationPlan(), expandAffectedPackages(), getChangedFiles(), getComprehensiveReason(), getEslintTargets(), getPackageForPath() (+27 more)
 
-### Community 31 - "use-nexsignvault-translation.ts"
-Cohesion: 0.05
-Nodes (55): NexSignVaultTranslationKey, API_ERROR_CODES, getApiErrorCode(), translateErrorCode(), DocumentDeleteConfirmation(), DocumentDeleteRequest, DocumentFileCell(), DocumentFileCellProps (+47 more)
+### Community 31 - "EnvelopePagination.tsx"
+Cohesion: 0.22
+Nodes (8): EnvelopePagination(), EnvelopePaginationProps, EnvelopeResultPagination(), CollectionPaginationPlaceholder(), CollectionPaginationLabelKeys, createCollectionPaginationLabels(), PAGINATION_LABEL_KEYS, formatNumber()
 
-### Community 32 - "use-document-library.ts"
-Cohesion: 0.09
-Nodes (29): closeDocumentRenameDialog(), DocumentRenameActions(), DocumentRenameActionsProps, DocumentRenameDialog(), DocumentRenameDialogProps, DocumentRenameFields(), DocumentRenameFieldsProps, handleRenameOpenChange() (+21 more)
+### Community 32 - "DocumentMetadata"
+Cohesion: 0.07
+Nodes (51): DocumentMetadata, DocumentDeleteConfirmation(), DocumentDeleteRequest, DocumentFileCell(), DocumentFileCellProps, PreviewProps, closeDocumentRenameDialog(), DocumentRenameActions() (+43 more)
 
 ### Community 33 - "initialization.ts"
-Cohesion: 0.18
-Nodes (20): runLatencyMeasurement(), advanceWhileTracking(), completedBeforeSession, completedBeforeTranslations, createCoordinator(), createOptions(), defaultRequiredOperationCount, Deferred (+12 more)
-
-### Community 34 - "DocumentMetadata"
-Cohesion: 0.17
-Nodes (10): DexieDocumentStore, DocumentDatabase, DocumentRecord, parseMetadata(), validateRecord(), DocumentPersistenceError, DocumentStore, StoredDocument (+2 more)
-
-### Community 35 - "app-config.ts"
 Cohesion: 0.10
-Nodes (23): { invalid, request, readJson }, parseSessionResponse(), sessionApi, config, SessionRequestError, formatConfigurationErrors(), getAppConfig(), getDocumentApiUrl() (+15 more)
+Nodes (30): runLatencyMeasurement(), InitializationOperationTimeoutError, CoordinatorTestSnapshot, advanceWhileTracking(), completedBeforeSession, completedBeforeTranslations, ConfigurationOperationResult, coordinatorTimeoutMs (+22 more)
+
+### Community 34 - "dexie-document-store.ts"
+Cohesion: 0.17
+Nodes (9): DexieDocumentStore, DocumentDatabase, DocumentRecord, parseMetadata(), validateRecord(), DocumentPersistenceError, DocumentStore, StoredDocument (+1 more)
+
+### Community 35 - "envelope-list-api.ts"
+Cohesion: 0.16
+Nodes (13): createEnvelopeListQueryString(), listEnvelopes(), parseEnvelopeListResponse(), sendEnvelopeListRequest(), CapturedListRequest, createAbortAwareFetch(), EMPTY_COLLECTION, server (+5 more)
 
 ### Community 36 - "envelope-controller-operations.ts"
 Cohesion: 0.08
-Nodes (49): EnvelopeControllerResponse, mapPersistenceFailure(), ControllerValidationResult, createEnvelopeController(), CreateEnvelopeControllerInput, EnvelopeController, GlobalSearchControllerInput, ListEnvelopeControllerInput (+41 more)
+Nodes (48): EnvelopeControllerResponse, mapPersistenceFailure(), RFC-9457, validateProblemDetails, ControllerValidationResult, createEnvelopeController(), CreateEnvelopeControllerInput, EnvelopeController (+40 more)
 
-### Community 37 - "client-error-codes.ts"
-Cohesion: 0.08
-Nodes (24): collection, collection, config, listQuery, metadata, RFC-9457, EnvelopeCreated, EnvelopeCreationError (+16 more)
+### Community 37 - "ApiFailure"
+Cohesion: 0.14
+Nodes (15): ApiFailure, createWorkspaceJsonTransport(), sendWorkspaceRequest(), createTestTransport(), testJsonResponseValidation(), testProblemDetails(), testRequestFailures(), testRequestHeaders() (+7 more)
 
 ### Community 38 - "skill-validation-traceability.md"
-Cohesion: 0.08
-Nodes (15): CI workflows, Custom agents and skills, Repository AI configuration instructions, Canonical contract source instructions, Frontend documentation instructions, Automated vs semantic validation, CI gate mapping, Skill validation traceability (+7 more)
+Cohesion: 0.09
+Nodes (14): Automated vs semantic validation, CI gate mapping, Skill validation traceability, Authority, Completion gate, NexSignVault UX governance, Generated contracts package, Mock backend package (+6 more)
 
 ### Community 39 - "ErrorCodes"
-Cohesion: 0.18
-Nodes (13): ErrorCodes, createTransitionOperation(), validateLifecycleTransition(), ProblemFieldError, RFC-9457, validateProblemDetails, EnvelopeLifecycleError, RFC-9457 (+5 more)
+Cohesion: 0.19
+Nodes (11): ErrorCodes, createTransitionOperation(), validateLifecycleTransition(), ProblemFieldError, EnvelopeLifecycleError, RFC-9457, createAbortAwareFetch(), EMPTY_SEARCH_RESPONSE (+3 more)
 
 ### Community 40 - "compilerOptions"
 Cohesion: 0.06
 Nodes (29): compilerOptions, declaration, declarationMap, incremental, noEmit, outDir, rootDir, sourceMap (+21 more)
 
 ### Community 41 - "@nex-ui/react"
-Cohesion: 0.15
-Nodes (15): ApplicationStartup(), renderApplicationStartup(), getStartupStageMessage(), StartupExperience(), createApplicationQueryClient(), sessionState, startupMessages, bootstrap() (+7 more)
+Cohesion: 0.17
+Nodes (14): ApplicationStartup(), renderApplicationStartup(), getStartupStageMessage(), StartupExperience(), createApplicationQueryClient(), sessionState, startupMessages, bootstrap() (+6 more)
 
 ### Community 42 - "eslint-plugin-nexsignvault/package.json"
 Cohesion: 0.08
 Nodes (30): dependencies, @typescript-eslint/utils@8.77.0, devDependencies, eslint@9.39.5, tsc-alias@1.9.12, @types/node@24.19.5, typescript@5.9.3, @typescript-eslint/parser@8.77.0 (+22 more)
 
 ### Community 43 - "SettingsTimeZoneSection.tsx"
+Cohesion: 0.13
+Nodes (26): TimeZonePreview(), formatUtcOffset(), getTimeZoneCityLabel(), getTimeZoneOffsetMinutes(), containsOnlyAsciiDigits(), createTimeZoneOptions(), CreateTimeZoneOptionsInput, createZoneOption() (+18 more)
+
+### Community 44 - "@tanstack/react-query"
+Cohesion: 0.17
+Nodes (18): serverQueryKeys, contactQuery, documentQuery, getServerResourceQueryKeys(), revalidateServerState(), ServerMutation, serverMutationRevalidationPolicy, ServerResource (+10 more)
+
+### Community 45 - "persistence/envelope-repository.ts"
 Cohesion: 0.07
-Nodes (41): loadTimeZonePage(), persistTimeZoneChoice(), AUTOMATIC_PREFERENCE, TIME_ZONE_EMPTY_KEY, TIME_ZONE_LABEL_KEY, TIME_ZONE_SAVE_ERROR_KEY, TimeZoneLoadRequest, TimeZoneOptionModelInput (+33 more)
-
-### Community 44 - "server-revalidation.test.ts"
-Cohesion: 0.11
-Nodes (28): serverQueryKeys, contactQuery, documentQuery, getServerResourceQueryKeys(), revalidateServerState(), ServerMutation, serverMutationRevalidationPolicy, ServerResource (+20 more)
-
-### Community 45 - "browser.ts"
-Cohesion: 0.05
-Nodes (47): startMockBackend(), DexieEnvelopeStateStore, EnvelopeStateDatabase, isRecord(), WorkspaceRecord, addMissingDemoFixtures(), AddMissingDemoFixturesInput, createEnvelopeRecord() (+39 more)
+Nodes (37): DexieEnvelopeStateStore, EnvelopeStateDatabase, isRecord(), WorkspaceRecord, addMissingDemoFixtures(), AddMissingDemoFixturesInput, createEnvelopeRecord(), createEnvelopeRepository() (+29 more)
 
 ### Community 46 - "envelope-api.ts"
-Cohesion: 0.09
-Nodes (19): getEnvelopeApiUrl(), Assert, cancelEnvelope(), createEnvelope(), createFailure(), EnvelopeApiContractAlignment, EnvelopeApiResult, IsAssignable (+11 more)
+Cohesion: 0.07
+Nodes (37): envelopeHandlers, ClientProblemDetails, clientProblemDetailsSchema, ProblemDetails, problemDetailsSchema, RFC-9457, getEnvelopeApiUrl(), readJson() (+29 more)
 
 ### Community 47 - "documents/index.ts"
-Cohesion: 0.12
-Nodes (26): compareDocumentMetadata(), createDocumentCollection(), createDocumentUseCases(), list(), upload(), createDuplicateOperation(), matchesDocumentQuery(), matchesDocumentSize() (+18 more)
+Cohesion: 0.21
+Nodes (15): compareDocumentMetadata(), createDocumentCollection(), createDocumentUseCases(), list(), upload(), createDuplicateOperation(), matchesDocumentQuery(), matchesDocumentSize() (+7 more)
 
-### Community 48 - "workspace-resource-store.ts"
-Cohesion: 0.26
-Nodes (10): createCreateOperation(), create(), createListOperation(), createReadOperation(), read(), createUpdateOperation(), update(), createWorkspaceResourceStore() (+2 more)
+### Community 48 - "envelopes/presentation/index.ts"
+Cohesion: 0.07
+Nodes (23): AppOverlayLayers(), isMenuOverlay(), MenuOverlay, OverlayChunkFallback(), renderSelectedOverlay(), createOverlayProps(), MockCreateModalProps, MockDetailModalProps (+15 more)
 
-### Community 49 - "use-app-state.ts"
-Cohesion: 0.13
-Nodes (21): CurrentSessionResponse, AppDependencies, SessionPort, AppState, isWorkspaceAuthorized(), config, collection, renderAppStateWithListMock() (+13 more)
+### Community 49 - "navigation.ts"
+Cohesion: 0.11
+Nodes (20): MockGlobalSearchProps, MockSearchablePage, mockTranslationHook(), translate(), getPathname(), envelope, useAppNavigationState(), changeSection() (+12 more)
 
 ### Community 50 - "IMP-003 — Standardize documentation structure and remove historical documentation accumulation"
 Cohesion: 0.05
@@ -476,28 +501,28 @@ Cohesion: 0.14
 Nodes (24): AmbiguousLocalDateTimeResolution, getUtcRangeForLocalDate(), CandidateResolutionInput, createUtcCalendarDate(), createWallClockEpoch(), findMatchingUtcCandidates(), hoursToMilliseconds(), isIntegerInRange() (+16 more)
 
 ### Community 53 - "SKILL_ACTIVATION.md"
-Cohesion: 0.13
-Nodes (14): Constraints, Frontend architecture, Responsibility, Workflow, Constraints, Frontend quality validation, Responsibility, Workflow (+6 more)
+Cohesion: 0.24
+Nodes (7): Constraints, Frontend quality validation, Responsibility, Workflow, NexSignVault AI skill catalog, Lifecycle activation, Project skill activation matrix
 
 ### Community 54 - "no-redundant-jsdoc-types.ts"
-Cohesion: 0.13
-Nodes (24): functionNodeTypes, getDeclaredReturnType(), getFunctionBody(), hasExplicitVoidReturnType(), hasValueReturn(), hasVoidReturnBehavior(), isAstNode(), isAsyncOrGenerator() (+16 more)
+Cohesion: 0.11
+Nodes (26): functionNodeTypes, getDeclaredReturnType(), getFunctionBody(), hasExplicitVoidReturnType(), hasValueReturn(), hasVoidReturnBehavior(), isAstNode(), isAsyncOrGenerator() (+18 more)
 
-### Community 55 - "ContactsPage.tsx"
-Cohesion: 0.12
-Nodes (28): ContactCreate(), ContactCreateActions(), ContactCreateFields(), ContactCreateForm(), ContactCreateFormProps, ContactCreateProps, useContactCreate(), ContactFeedback() (+20 more)
+### Community 55 - "TemplateTable.tsx"
+Cohesion: 0.13
+Nodes (14): getTemplateCountText(), TemplateCollection(), createTemplateActionsColumn(), createTemplateColumns(), createTemplateDescriptionColumn(), createTemplateLoadingState(), createTemplateNameColumn(), createTemplateStatusColumn() (+6 more)
 
 ### Community 56 - "validate-skill-structure.mjs"
 Cohesion: 0.10
 Nodes (37): allowedProjectOpenCodeKeys, findSkillReferenceDeclaration(), hasSkillOwnershipPrefix(), inspectDiscoveryConfiguration(), inspectLifecycleActivation(), inspectOpenCodeOwnership(), inspectReservedBackendSkillNames(), inspectSharedMcpOwnership() (+29 more)
 
-### Community 57 - "component-inventory.md"
-Cohesion: 0.09
-Nodes (23): Architecture compliance, Broader foundation audit (incomplete), Verification, createWorkspaceSwitchProps(), NotificationMenuContent(), NotificationPopover(), renderMenuPopover(), requirePopoverAnchorElement() (+15 more)
+### Community 57 - "IMP-006 — Remove FlowGraph integration from NexSignVault"
+Cohesion: 0.05
+Nodes (41): 10. Impact Analysis, 11. Architecture and Design, 12. Alternatives Considered, 13. Technical Decisions, 14. Implementation Strategy, 15. Atomic Commit Plan, 16. Detailed Implementation, 17. Affected Files and Modules (+33 more)
 
-### Community 58 - "ApiFailure"
-Cohesion: 0.14
-Nodes (15): ApiFailure, createWorkspaceJsonTransport(), sendWorkspaceRequest(), createTestTransport(), testJsonResponseValidation(), testProblemDetails(), testRequestFailures(), testRequestHeaders() (+7 more)
+### Community 58 - "IMP-007 — Adopt the permanent tool-independent engineering delivery standard"
+Cohesion: 0.05
+Nodes (41): 10. Impact Analysis, 11. Architecture and Design, 12. Alternatives Considered, 13. Technical Decisions, 14. Implementation Strategy, 15. Atomic Commit Plan, 16. Detailed Implementation, 17. Affected Files and Modules (+33 more)
 
 ### Community 59 - "analyze"
 Cohesion: 0.08
@@ -512,76 +537,76 @@ Cohesion: 0.12
 Nodes (21): colorAttributeNames, createRule, getHardcodedColorAttribute(), HardcodedColorFinding, noInlineStyleOverridesRule, collectComponentImports(), componentContracts, ComponentImportState (+13 more)
 
 ### Community 62 - "resources.ts"
-Cohesion: 0.06
-Nodes (25): i18next@27.2.16, supportedLocales, changeNexSignVaultLanguage(), getCurrentNexSignVaultLanguage(), getInitialLanguage(), getStoredLanguage(), getSupportedLanguage(), i18nReady (+17 more)
+Cohesion: 0.07
+Nodes (8): BasePluralKey, brazilianPortugueseResources, englishResources, NexSignVaultNamespace, nexSignVaultResources, TranslationKeyPath, i18next, CustomTypeOptions
 
 ### Community 63 - "project.yml"
 Cohesion: 0.08
 Nodes (25): activation_command, activation_command_timeout, added_modes, agent_interface, default_modes, encoding, excluded_apis, excluded_tools (+17 more)
 
-### Community 64 - "ref_node_path"
+### Community 64 - "validate-skill-structure.test.mjs"
 Cohesion: 0.18
-Nodes (8): runGenerator(), inspectSkillIndex(), createFixture(), fixtureNames, isolatedGitEnvironment(), lifecyclePhases, validSkill, validTraceabilityDocument
+Nodes (7): inspectSkillIndex(), createFixture(), fixtureNames, isolatedGitEnvironment(), lifecyclePhases, validSkill, validTraceabilityDocument
 
-### Community 65 - "Contact"
-Cohesion: 0.15
-Nodes (9): ContactDatabase, ContactRecord, DexieContactStore, ContactStore, demoContactFixtures, initializeDemoContactFixtures(), ResourceRecord, Contact (+1 more)
+### Community 65 - "dexie-workspace-resource-stores.test.ts"
+Cohesion: 0.10
+Nodes (4): ContactDatabase, DexieContactStore, ResourceRecord, WorkspaceResourceStore
 
 ### Community 66 - "compilerOptions"
 Cohesion: 0.08
 Nodes (25): compilerOptions, allowUnreachableCode, allowUnusedLabels, alwaysStrict, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, isolatedModules, noFallthroughCasesInSwitch (+17 more)
 
 ### Community 67 - "time-zone.ts"
-Cohesion: 0.15
-Nodes (21): TimeZonePreference, getSupportedIanaTimeZones(), TimeZoneAwareAppContentProps, TimeZoneMappedContentProps, containsOnlyDigits(), detectBrowserTimeZone(), EffectiveTimeZone, listSupportedTimeZones() (+13 more)
+Cohesion: 0.16
+Nodes (21): TimeZonePreference, TimeZoneAwareAppContent(), TimeZoneAwareAppContentProps, TimeZoneMappedContent(), TimeZoneMappedContentProps, containsOnlyDigits(), detectBrowserTimeZone(), EffectiveTimeZone (+13 more)
 
 ### Community 68 - "document-controller.ts"
 Cohesion: 0.55
 Nodes (11): createDocumentController(), createDownloadHandler(), createDuplicateHandler(), createListHandler(), createRemoveHandler(), createRenameHandler(), createUploadHandler(), handlePersistenceFailure() (+3 more)
 
-### Community 69 - "initialization-coordinator.test.ts"
-Cohesion: 0.17
-Nodes (9): CoordinatorTestSnapshot, ConfigurationOperationResult, coordinatorTimeoutMs, createDeferred(), createRetryingCoordinator(), halfProgressPercent, oneThirdProgressPercent, parallelRetryAttemptCount (+1 more)
+### Community 69 - "browser.ts"
+Cohesion: 0.15
+Nodes (13): additionalDemoEnvelopeFixtures, additionalDemoStatusCycle, demoEnvelopeFixtures, initialDemoEnvelopeFixtures, mockEnvelopeConstants, disabledTestLatency, resetMockEnvelopeData(), testingController (+5 more)
 
 ### Community 70 - "IMP-002 — Harden commit-range validation after history reset"
 Cohesion: 0.06
 Nodes (34): 10. Impact Analysis, 12. Alternatives Considered, 13. Technical Decisions, 15. Atomic Commit Plan, 18. Public API and Contract Changes, 19. Dependencies, 1. Executive Summary, 20. Data and State Changes (+26 more)
 
 ### Community 71 - "resolveCommitRange"
-Cohesion: 0.22
-Nodes (19): Validation ownership, 16. Detailed Implementation, 17. Affected Files and Modules, 8. Acceptance Criteria, collectPullRequestFrontendPaths(), defaultBranchMergeBase(), findMergeBaseCommit(), fullHistoryResolution() (+11 more)
+Cohesion: 0.26
+Nodes (17): 16. Detailed Implementation, 17. Affected Files and Modules, 8. Acceptance Criteria, defaultBranchMergeBase(), findMergeBaseCommit(), fullHistoryResolution(), gitCommandFailure(), listRangeCommits() (+9 more)
 
 ### Community 72 - "envelopes/application/index.ts"
-Cohesion: 0.24
-Nodes (10): EnvelopeCollection, ListEnvelopesQuery, attentionQuery, DashboardAttentionOptions, EnvelopeLifecycleCommand, EnvelopeLifecycleResult, EnvelopeLifecyclePort, EnvelopeListPort (+2 more)
+Cohesion: 0.19
+Nodes (13): EnvelopeCreateCommand, EnvelopeCreationResult, EnvelopeLifecycleCommand, EnvelopeLifecycleResult, EnvelopeCreationPort, EnvelopeLifecyclePort, CreateEnvelopeModalProps, EnvelopeCreateDependencies (+5 more)
 
 ### Community 73 - "validate-implementation-records.mjs"
-Cohesion: 0.07
-Nodes (52): automatedDependencyFiles, automatedDependencySubjectPattern, buildSquashSections(), collectContinuation(), commitImplementationReferences(), containsTemplateMarker(), countEntryIdentifiers(), createDraft() (+44 more)
+Cohesion: 0.08
+Nodes (48): automatedDependencyFiles, automatedDependencySubjectPattern, collectContinuation(), containsTemplateMarker(), countEntryIdentifiers(), createDraft(), createRecord(), findCategoryInsertionPoint() (+40 more)
 
-### Community 74 - "NexSignVaultTranslate"
-Cohesion: 0.36
-Nodes (8): NexSignVaultTranslate, EnvelopeCreateCommand, EnvelopeCreationResult, EnvelopeCreationPort, CreateEnvelopeModalProps, EnvelopeCreateCallbacks, EnvelopeCreateDependencies, EnvelopeStateCallbacks
+### Community 74 - "document-handlers.test.ts"
+Cohesion: 0.09
+Nodes (24): createContactController(), createCreateOperation(), createDuplicateOperation(), getContactSortValue(), createCreateOperation(), create(), createListOperation(), createReadOperation() (+16 more)
 
-### Community 75 - "TemplatesPage.tsx"
-Cohesion: 0.06
-Nodes (47): getTemplateCountText(), TemplateCollection(), TemplateCollectionProps, TemplatePageHeader(), TemplatePageHeaderProps, requestCreateDialogVisibility(), TemplateCreateDialog(), TemplateCreateDialogProps (+39 more)
+### Community 75 - "usePendingAction"
+Cohesion: 0.17
+Nodes (20): TemplateCollectionProps, TemplatePageHeaderProps, requestCreateDialogVisibility(), TemplateCreateDialog(), TemplateCreateDialogProps, useTemplateCreateDialogState(), TemplateEditDialog(), TemplateEditDialogProps (+12 more)
 
 ### Community 76 - "Architectural contracts"
 Cohesion: 0.18
 Nodes (11): Architectural contracts, Dependency direction, Design system and external libraries, Enforcement and review, Feature ownership, Global search, Mock response timing, Navigation and initialization (+3 more)
 
-### Community 77 - "initialization-coordinator.ts"
-Cohesion: 0.18
-Nodes (9): InitializationCoordinatorOptions, InitializationOperationContext, InitializationOperationSnapshot, InitializationOperationState, InitializationOperationTimeoutError, InitializationSnapshot, InitializationStatus, OperationPlan (+1 more)
+### Community 77 - "application-initialization.ts"
+Cohesion: 0.10
+Nodes (22): currentSessionQueryKey(), CurrentSessionQueryResult, getSessionErrorCode(), useCurrentSessionQuery(), updatePreferences(), createApplicationInitialization(), createInfrastructureRun(), InitializationOperationContext (+14 more)
 
-### Community 78 - "validation/src/index.ts"
-Cohesion: 0.09
-Nodes (32): Automated enforcement, Backend and mock implementation requirements, Core distinctions, Frontend implementation rules, Static-analysis limits, Timezone preference rules, UTC, timezone, and date-only policy, Validation (+24 more)
+### Community 78 - "presentation-formatters.ts"
+Cohesion: 0.15
+Nodes (15): Core distinctions, createBinaryUnitDisplay(), createFileSizeDisplay(), DATE_ONLY_OPTIONS, dateTimeFormatterCache, FILE_SIZE_LABEL_KEYS, FILE_TYPE_KEYS, formatDateOnly() (+7 more)
 
-### Community 79 - "ContactPort"
-Cohesion: 0.08
-Nodes (40): ContactCollection, ListContactsQuery, { invalid, request, readJson }, ContactPort, ContactRequestError, clearContactFieldError(), ContactEditDialog(), ContactEditDialogActions() (+32 more)
+### Community 79 - "ContactEditDialog.tsx"
+Cohesion: 0.06
+Nodes (55): ContactRecord, ContactControllerResponse, createUpdateOperation(), parseContactChanges(), ContactStore, demoContactFixtures, initializeDemoContactFixtures(), Contact (+47 more)
 
 ### Community 80 - "mockServiceWorker.js"
 Cohesion: 0.14
@@ -591,85 +616,89 @@ Nodes (19): activeClientIds, activeClientIdsRestorePromise, activeClientIdsStore
 Cohesion: 0.09
 Nodes (31): allowedBadgePrefixes, allowedDocumentationCategories, allowedReadmeTags, attributeValuePatterns, conventionalDocumentationNames, defaultRootDirectory, excludedMarkdownDirectories, expectedNavAnchors (+23 more)
 
-### Community 82 - "RecipientContactPicker.tsx"
-Cohesion: 0.36
-Nodes (9): createContactPageLoader(), createContactSelectionQuery(), RecipientContactPicker(), selectRecipientContact(), SelectedContact, toContactOption(), toSelectedContact(), toSelectedOption() (+1 more)
+### Community 82 - "session-api.ts"
+Cohesion: 0.14
+Nodes (16): CurrentSessionResponse, { invalid, request, readJson }, parseSessionResponse(), sessionApi, config, AppDependencies, SessionPort, SessionRequestError (+8 more)
 
 ### Community 83 - "updates"
 Cohesion: 0.09
 Nodes (21): include, prefix, prefix-development, patterns, update-types, github-actions-minor, npm-development-minor, npm-production-minor (+13 more)
 
 ### Community 84 - "workspace-resource-operations.ts"
-Cohesion: 0.08
-Nodes (38): createContactController(), createCreateOperation(), createDuplicateOperation(), createUpdateOperation(), getContactSortValue(), parseContactChanges(), compareCollectionValues(), matchesCollectionSearch() (+30 more)
+Cohesion: 0.09
+Nodes (36): compareCollectionValues(), matchesCollectionSearch(), normalizeCollectionSearch(), paginateCollectionItems(), PaginatedItems, PaginatedListQuery, sortCollectionItems(), SortCollectionOptions (+28 more)
 
 ### Community 85 - "validate-quality-integrity.test.mjs"
-Cohesion: 0.10
-Nodes (24): containsGoSourceInCurrentDirectory(), hasImplementedBackend(), inspectFrontendCommitlintConfiguration(), inspectFrontendGlobalTooling(), inspectJscpdConfig(), inspectMonorepoOwnership(), inspectMonorepoOwnershipPath(), inspectNestedGithubDirectories() (+16 more)
+Cohesion: 0.11
+Nodes (20): inspectDeliveryStandard(), inspectFrontendCommitlintConfiguration(), inspectJscpdConfig(), inspectMonorepoOwnership(), inspectMonorepoOwnershipPath(), inspectNestedGithubDirectories(), inspectProhibitedFrontendConfiguration(), inspectRepositoryConfigurationOwnership() (+12 more)
 
-### Community 86 - "envelope-list-api.test.ts"
-Cohesion: 0.25
-Nodes (5): CapturedListRequest, createAbortAwareFetch(), EMPTY_COLLECTION, server, waitForAbort()
+### Community 86 - "TemplatesPage.tsx"
+Cohesion: 0.09
+Nodes (27): TemplatePort, TemplatePageHeader(), createTemplateLifecycleActions(), getTemplatePageLabels(), isTemplateStatusFilter(), TemplateLifecycleActionsInput, TemplatePageView(), TemplatePageViewProps (+19 more)
 
 ### Community 87 - "eslint-config/package.json"
-Cohesion: 0.05
-Nodes (50): dependencies, eslint-config-prettier@10.2.0, eslint-import-resolver-node@0.3.9, eslint-import-resolver-typescript@4.4.6, @eslint/js@9.39.5, eslint-plugin-import-x@4.20.4, eslint-plugin-jsdoc@65.3.16, eslint-plugin-jsx-a11y@6.10.2 (+42 more)
+Cohesion: 0.13
+Nodes (16): eslint-plugin-import-x@4.20.4, eslint-plugin-security@4.2.1, @typescript-eslint/utils@8.77.0, exports, eslint, typescript, @typescript-eslint/utils, name (+8 more)
 
 ### Community 88 - "settings-composition-contract.test.mjs"
 Cohesion: 0.25
 Nodes (6): appearanceSource, languageSource, pageSource, rowSource, stylesheet, timeZoneSource
 
 ### Community 89 - "updateBrowserQuery"
-Cohesion: 0.14
-Nodes (26): useDocumentCollectionControls(), createActions(), onPageChange(), setPage(), setPageSize(), setSizeRange(), setSortOrder(), isEnvelopeLocation() (+18 more)
+Cohesion: 0.08
+Nodes (44): useDocumentCollectionControls(), createActions(), onPageChange(), setPage(), setPageSize(), setSizeRange(), setSortOrder(), useEnvelopeCreate() (+36 more)
 
-### Community 90 - "isActiveStatus"
-Cohesion: 0.29
-Nodes (8): isActiveStatus(), requiresSequencing(), unmetEarlierActive(), validateActiveSequencing(), validateRemediationMetadata(), validateRemediationReason(), validateRemediationTarget(), validateRemediationTargets()
+### Community 90 - "document-handlers.ts"
+Cohesion: 0.45
+Nodes (11): createDocumentHandlers(), createDownloadRoute(), createDuplicateRoute(), createListRoute(), createRemoveRoute(), createRenameRoute(), createUploadRoute(), readUploadedFile() (+3 more)
 
 ### Community 91 - "CreateEnvelopeModal.test.tsx"
 Cohesion: 0.36
 Nodes (5): createContactCollectionFixture(), createContactList(), createDelayedFailure(), rejectedResult(), renderCreateEnvelopeModal()
 
-### Community 92 - "Quality gates"
-Cohesion: 0.29
-Nodes (7): Affected-module validation, Canonical commands, Canonical lint responsibilities, Code quality policy, FlowGraph workflow validation, GitHub Actions workflows, Quality gates
+### Community 92 - "engine.ts"
+Cohesion: 0.13
+Nodes (19): @testing-library/jest-dom@8.0.0, supportedLocales, changeNexSignVaultLanguage(), getCurrentNexSignVaultLanguage(), getInitialLanguage(), getStoredLanguage(), getSupportedLanguage(), i18nReady (+11 more)
 
-### Community 93 - "useToastState"
-Cohesion: 0.53
-Nodes (4): useToastState(), clearTimer(), clearToast(), showToast()
+### Community 93 - "contacts-page.tsx"
+Cohesion: 0.14
+Nodes (25): ContactFeedback(), ContactFeedbackProps, ContactFilters(), ContactFiltersProps, ContactsPage(), ContactsPageProps, ContactStatusFilter, contactStatusValues (+17 more)
 
 ### Community 94 - "NexSignVault brand identity"
 Cohesion: 0.13
 Nodes (15): Assets, Concept review, Contracts and persistent data, Discovery and occurrence inventory, Documentation and tooling, Identity migration compatibility, Nex UI compatibility, NexSignVault brand identity (+7 more)
 
-### Community 96 - "GlobalSearch.test.tsx"
-Cohesion: 0.19
-Nodes (12): GlobalSearchQuery, globalSearchQuerySchema, GlobalSearchResponse, globalSearchResponseSchema, GlobalSearchPort, GlobalSearchProps, createWrapper(), emptyResponse (+4 more)
+### Community 95 - "DocumentUpload.tsx"
+Cohesion: 0.21
+Nodes (11): DocumentUpload(), DocumentUploadActions(), DocumentUploadFeedback(), DocumentUploadFileList(), getRemainingFiles(), getUploadStatusKey(), Library, toUploadFiles() (+3 more)
+
+### Community 96 - "global-search-api.ts"
+Cohesion: 0.23
+Nodes (13): envelopeListItemSchema, GlobalSearchQuery, globalSearchQuerySchema, GlobalSearchResponse, globalSearchResponseSchema, getGlobalSearchApiUrl(), createGlobalSearchQueryString(), parseGlobalSearchResponse() (+5 more)
 
 ### Community 97 - "dependencies"
-Cohesion: 0.11
-Nodes (19): dependencies, @hookform/resolvers@7.0.25, @nex-ui/react@file:vendor/gabrielalmeidaflores-nex-..., @nexsignvault/contracts@workspace:*, @nexsignvault/validation@workspace:*, pdfjs-dist@6.5.438, react@18.3.1, react-dom@18.3.1 (+11 more)
+Cohesion: 0.10
+Nodes (21): dependencies, @hookform/resolvers@7.0.25, i18next@27.2.16, @nex-ui/react@file:vendor/gabrielalmeidaflores-nex-..., @nexsignvault/contracts@workspace:*, @nexsignvault/validation@workspace:*, pdfjs-dist@6.5.438, react@18.3.1 (+13 more)
 
-### Community 98 - "eslint-plugin-nexsignvault/src/index.ts"
+### Community 98 - "ref_typescript_eslint_utils"
 Cohesion: 0.10
 Nodes (14): rules, createModuleImportVisitors(), ModuleReporter, createRule, externalUiPackages, noDirectExternalUiImportsRule, createRule, noNonDocumentationCommentsRule (+6 more)
 
-### Community 99 - "Implementation records"
-Cohesion: 0.50
-Nodes (4): Identifiers and ownership, Implementation records, Lifecycle and changelog, Sequencing and remediation
+### Community 99 - "document-api.ts"
+Cohesion: 0.13
+Nodes (17): ListDocumentsQuery, documentApi, collection, config, listQuery, metadata, RFC-9457, HTTP_STATUS (+9 more)
 
 ### Community 100 - "no-cross-feature-private-imports.ts"
 Cohesion: 0.16
 Nodes (11): createRule, FeatureImport, getDynamicModuleSpecifier(), getModuleSpecifier(), getRequiredModuleSpecifier(), getStaticModuleSpecifier(), getStringLiteralSpecifier(), getTypeModuleSpecifier() (+3 more)
 
 ### Community 101 - "inspectFlatEslintConfig"
-Cohesion: 0.15
-Nodes (19): collectFlatConfigObjects(), visit(), findVitestTestObject(), visit(), getLiteralValue(), getObjectProperty(), getPropertyName(), getPropertyValue() (+11 more)
+Cohesion: 0.16
+Nodes (18): collectFlatConfigObjects(), visit(), findVitestTestObject(), visit(), getLiteralValue(), getObjectProperty(), getPropertyName(), getPropertyValue() (+10 more)
 
 ### Community 102 - "InitializationCoordinator"
-Cohesion: 0.25
-Nodes (3): ApplicationStartupProps, InitializationCoordinator, visit()
+Cohesion: 0.21
+Nodes (4): ApplicationStartupProps, readProgress(), InitializationCoordinator, visit()
 
 ### Community 103 - "Repository compliance"
 Cohesion: 0.15
@@ -680,40 +709,44 @@ Cohesion: 0.18
 Nodes (17): createDialogKeydownHandler(), focusableElementSelector, focusInitialElement(), getFocusableElements(), getHtmlElement(), getTabBoundaryTarget(), handleDialogKeyDown(), handleTabNavigation() (+9 more)
 
 ### Community 105 - "SettingsLanguageSection.tsx"
-Cohesion: 0.12
-Nodes (22): NexSignVaultLanguage, GlobalSearchGroupInput, SettingsSection(), SettingsSectionDefinition, settingsSections, SettingsAppearanceSection(), THEME_LABEL_KEY, SettingsLanguageRegionSection() (+14 more)
+Cohesion: 0.15
+Nodes (20): NexSignVaultLanguage, GlobalSearchGroupInput, SettingsSection(), SettingsSectionDefinition, settingsSections, SettingsAppearanceSection(), THEME_LABEL_KEY, SettingsLanguageRegionSection() (+12 more)
 
 ### Community 106 - "envelopes/index.ts"
-Cohesion: 0.22
-Nodes (14): envelopeConstraints, CreatedEnvelopeResponse, createdEnvelopeResponseSchema, CreateEnvelopeRequest, createEnvelopeRequestSchema, envelopeCollectionSchema, envelopeListItemSchema, getMissingOrInvalidTypeErrorCode() (+6 more)
+Cohesion: 0.15
+Nodes (16): CreatedEnvelopeResponse, createdEnvelopeResponseSchema, createEnvelopeRequestSchema, EnvelopeCollection, envelopeCollectionSchema, getMissingOrInvalidTypeErrorCode(), getTitleMinimumErrorCode(), ListEnvelopesQuery (+8 more)
 
 ### Community 107 - "semantic-conditions.ts"
 Cohesion: 0.17
 Nodes (14): ConditionReporter, createConditionReporter(), createRule, getIdentifier(), getNullGuardIdentifier(), isBooleanType(), isJsxExpression(), isNullLiteral() (+6 more)
 
-### Community 108 - "inspectNexUiDependency"
-Cohesion: 0.40
-Nodes (6): findLineNumber(), inspectNexUiDependency(), inspectNexUiDependencySections(), inspectNexUiManifest(), isExactSemanticVersion(), reportNexUiDependencyConflict()
+### Community 108 - "inspectNexUiConsumption"
+Cohesion: 0.29
+Nodes (8): findLineNumber(), inspectNexUiConsumption(), inspectNexUiDependency(), inspectNexUiDependencySections(), inspectNexUiManifest(), inspectNexUiVendorArtifacts(), isExactSemanticVersion(), reportNexUiDependencyConflict()
 
 ### Community 109 - "validate-design-governance.mjs"
 Cohesion: 0.22
 Nodes (13): countHeading(), designGovernancePaths, inspectDesignGovernance(), inspectReferencePhrases(), inspectRequiredSections(), readDesignGovernanceFiles(), repositoryRoot, requiredDesignQualitySections (+5 more)
 
-### Community 110 - "validatePullRequest"
-Cohesion: 0.14
-Nodes (26): 11. Architecture and Design, 14. Implementation Strategy, 7. Requirements, 9. Existing Implementation Analysis, addRecord(), hasFrontendChangesInRange(), isImplementationRecordPath(), main() (+18 more)
+### Community 110 - "validateImplementationDocuments"
+Cohesion: 0.16
+Nodes (18): addRecord(), isImplementationRecordPath(), main(), parseIndexEntries(), parseOptions(), parseTrailers(), readRecords(), readStagedDocuments() (+10 more)
 
 ### Community 111 - "validate-implementation-records.test.mjs"
-Cohesion: 0.11
-Nodes (24): Automated dependency commits, changelogEntryIds(), isAutomatedDependencyMessage(), addLaterRecord(), createExecMock(), createGitHarness(), createSpawnMock(), execCommandResult() (+16 more)
+Cohesion: 0.18
+Nodes (15): addLaterRecord(), createExecMock(), createGitHarness(), createSpawnMock(), execCommandResult(), fixture, gitRangeFixture, lifecycleEvidence (+7 more)
 
-### Community 113 - "use-envelope-create.test.tsx"
-Cohesion: 0.32
-Nodes (4): createCallbacks(), createWrapper(), renderEnvelopeCreateHook(), request
+### Community 112 - "validatePullRequest"
+Cohesion: 0.22
+Nodes (14): 11. Architecture and Design, 14. Implementation Strategy, 7. Requirements, 9. Existing Implementation Analysis, changelogEntryIds(), collectPullRequestFrontendPaths(), hasFrontendChangesInRange(), parsePushRefUpdates() (+6 more)
 
-### Community 114 - "TemplatesPage.test.tsx"
-Cohesion: 0.24
-Nodes (12): TemplatesPage(), CREATED_TEMPLATE_NAME, createTemplateTestPort(), NEW_TEMPLATE_DESCRIPTION, openTemplateCreateDialog(), REFRESHED_LIST_CALLS, renderTemplatesPage(), TEMPLATE (+4 more)
+### Community 113 - "inspectRootDirectoryEntries"
+Cohesion: 0.20
+Nodes (12): containsGoSourceInCurrentDirectory(), hasImplementedBackend(), inspectAllowedRootEntry(), inspectBackendEntry(), inspectFrontendGlobalTooling(), inspectGitMetadataEntry(), inspectRootDirectoryEntries(), inspectRootEntryOwnership() (+4 more)
+
+### Community 114 - "parseJson"
+Cohesion: 0.22
+Nodes (16): createCollectionHandlers(), createContactHandlers(), createItemHandlers(), toResponse(), MockLatencyOptions, createMockTransportSimulator(), MockRouteResolverInput, MockTransportDependencies (+8 more)
 
 ### Community 115 - "no-relative-imports.ts"
 Cohesion: 0.17
@@ -727,9 +760,17 @@ Nodes (11): containsTimerCall(), createRule, enqueueChildNodes(), ExecutorCandid
 Cohesion: 0.24
 Nodes (14): createCallExpressionListener(), createImportListener(), createJsxElementListener(), createRule, createVariableListener(), getFactoryTag(), getIdentifierName(), getStringLiteral() (+6 more)
 
+### Community 118 - "startMockBackend"
+Cohesion: 0.19
+Nodes (12): startMockBackend(), createSessionHandlers(), toResponse(), createInvalidPreferenceResponse(), createPersistenceFailureResponse(), createSessionController(), createWorkspaceDeniedResponse(), SessionControllerResponse (+4 more)
+
+### Community 119 - "GlobalSearch.test.tsx"
+Cohesion: 0.29
+Nodes (6): createWrapper(), emptyResponse, persistedEnvelope, QueryProviderProps, renderGlobalSearch(), RenderGlobalSearchOptions
+
 ### Community 120 - "ref_node_url"
-Cohesion: 0.13
-Nodes (8): catalog, entries, generatedContent, renderCatalog(), shouldCheck, toIdentifier(), catalog, runGenerator()
+Cohesion: 0.15
+Nodes (9): catalog, entries, generatedContent, renderCatalog(), shouldCheck, toIdentifier(), catalog, runGenerator() (+1 more)
 
 ### Community 121 - "ref_node_fs"
 Cohesion: 0.17
@@ -739,9 +780,9 @@ Nodes (11): generateOpenApiTypes(), isKnownLowInformationDescription(), lowInfor
 Cohesion: 0.19
 Nodes (13): dependencies, ajv@8.20.0, ajv-formats@3.0.1, @nexsignvault/contracts@workspace:*, zod@4.6.7, @nexsignvault/contracts, zod, name (+5 more)
 
-### Community 123 - "application-initialization.ts"
-Cohesion: 0.18
-Nodes (12): currentSessionQueryKey(), updatePreferences(), ApplicationInitializationOptions, createApplicationInitialization(), createInfrastructureRun(), InitializationOperationContext, isDefaultDevelopmentOrDemo(), MockBackendLatencyOptions (+4 more)
+### Community 123 - "app-config.ts"
+Cohesion: 0.16
+Nodes (14): ApplicationInitializationOptions, formatConfigurationErrors(), getDocumentApiUrl(), getEnvelopeListApiUrl(), getRawAppConfig(), parseAppConfig(), apiModes, AppConfig (+6 more)
 
 ### Community 124 - "semantic-color-stylelint-plugin.mjs"
 Cohesion: 0.29
@@ -755,9 +796,9 @@ Nodes (6): vite@7.3.8, vite-plugin-static-copy@4.1.1, @vitejs/plugin-react@5.2.0
 Cohesion: 0.18
 Nodes (9): approvedTimeZoneFiles, createRule, DateMethodConcern, getDateMethodConcern(), getMemberName(), localDateMethodNames, noTimezoneBypassRule, timestampSerializationMethodNames (+1 more)
 
-### Community 127 - "document-handlers.test.ts"
-Cohesion: 0.06
-Nodes (62): createCollectionHandlers(), createContactHandlers(), createItemHandlers(), toResponse(), ContactControllerResponse, createDocumentHandlers(), createDownloadRoute(), createDuplicateRoute() (+54 more)
+### Community 127 - "mock-transport-simulation.ts"
+Cohesion: 0.21
+Nodes (12): assertValidFailureOptions(), createInternalServerErrorResponse(), createMockFailureResponse(), createMockFailureSelector(), getValidSample(), MockFailureDependencies, MockFailureMode, mockFailureModes (+4 more)
 
 ### Community 128 - "exports"
 Cohesion: 0.15
@@ -772,7 +813,7 @@ Cohesion: 0.15
 Nodes (12): compilerOptions, allowImportingTsExtensions, baseUrl, moduleDetection, noFallthroughCasesInSwitch, noUnusedLocals, noUnusedParameters, paths (+4 more)
 
 ### Community 131 - "CHANGELOG.md"
-Cohesion: 0.22
+Cohesion: 0.18
 Nodes (5): Added, Changed, Changelog, Fixed, [Unreleased]
 
 ### Community 132 - "Repository hygiene and Git ignore policy"
@@ -791,6 +832,10 @@ Nodes (9): collectNexUiAliases(), createRule, getImportedName(), getSimpleElemen
 Cohesion: 0.20
 Nodes (11): areOffsetFieldsDigits(), areValidFieldWidths(), areValidOffsetFields(), createRule, hasOffsetSign(), isAsciiDigits(), isNumericOffset(), noTimezoneOffsetIdentifierRule (+3 more)
 
+### Community 136 - "Screenshot generation"
+Cohesion: 0.29
+Nodes (7): Capture procedure, Current assets, Optimize and save assets, Prerequisites and launch, Review checklist, Screenshot generation, Update references and validate
+
 ### Community 137 - "Repository governance"
 Cohesion: 0.18
 Nodes (11): Boundaries, Definition of done, Evidence, Implementation workflow, Lifecycle and sequencing governance, Prerequisites, Prohibited patterns, Related skills (+3 more)
@@ -803,9 +848,13 @@ Nodes (11): Boundaries, Definition of done, Evidence, Implementation workflow, P
 Cohesion: 0.17
 Nodes (12): containsEmoji(), inspectLogoAltCount(), inspectReadmeCommands(), inspectReadmeEnvironment(), inspectReadmeHeadings(), inspectReadmeHtml(), inspectReadmeMarkdownMedia(), inspectReadmeRequiredContent() (+4 more)
 
-### Community 141 - "inspectTestCalls"
-Cohesion: 0.38
-Nodes (7): getMemberName(), getProhibitedTestMethod(), hasTestControlRoot(), inspectTestCalls(), visit(), isTestSource(), unwrapParentheses()
+### Community 140 - "exports"
+Cohesion: 0.29
+Nodes (7): import, types, exports, ./browser, ./testing, import, types
+
+### Community 141 - "inspectComments"
+Cohesion: 0.19
+Nodes (13): getCommentTokens(), getCssCommentTokens(), getMemberName(), getProhibitedTestMethod(), getScriptKind(), hasTestControlRoot(), inspectComments(), inspectSourceFile() (+5 more)
 
 ### Community 142 - "Asynchronous interaction feedback"
 Cohesion: 0.22
@@ -816,36 +865,36 @@ Cohesion: 0.17
 Nodes (12): Activation and ownership matrix, Agent governance, Boundary registry, Complexity and boundaries, Content and validation, Handoff and permissions, Maintenance and semantic review, Naming and ownership (+4 more)
 
 ### Community 144 - "envelope-openapi-contract.test.ts"
-Cohesion: 0.36
+Cohesion: 0.42
 Nodes (9): expectDescription(), expectDocumentedOperations(), expectDocumentedPath(), expectDocumentedSchema(), expectDocumentedSchemas(), expectOperationDocumentation(), getNestedArray(), getNestedRecord() (+1 more)
 
 ### Community 145 - "compilerOptions"
 Cohesion: 0.18
 Nodes (11): compilerOptions, baseUrl, composite, declaration, declarationMap, noEmit, outDir, paths (+3 more)
 
+### Community 146 - "Frontend architecture"
+Cohesion: 0.40
+Nodes (4): Constraints, Frontend architecture, Responsibility, Workflow
+
 ### Community 147 - "compilerOptions"
 Cohesion: 0.18
 Nodes (11): compilerOptions, baseUrl, composite, declaration, declarationMap, noEmit, outDir, paths (+3 more)
 
 ### Community 148 - "validateDocumentation"
-Cohesion: 0.19
-Nodes (17): collectDirectoryMarkdown(), collectMarkdownEntry(), collectMarkdownFiles(), createReadmeContext(), inspectDocumentationDirectory(), inspectDocumentationFile(), isLowercaseKebabCase(), isNumberedImplementationPlan() (+9 more)
+Cohesion: 0.16
+Nodes (16): collectDirectoryMarkdown(), collectMarkdownEntry(), collectMarkdownFiles(), createReadmeContext(), joinRelativePath(), pathExists(), readDirectoryEntries(), readTextFile() (+8 more)
 
-### Community 149 - "validate-documentation.test.mjs"
-Cohesion: 0.17
-Nodes (9): collectScreenshotReferences(), createScreenshotDimensionReader(), inspectReadmeScreenshots(), inspectScreenshotLocations(), readBinaryFile(), readWebpDimensions(), context, readme (+1 more)
+### Community 149 - "inspectReadmeScreenshots"
+Cohesion: 0.33
+Nodes (6): collectScreenshotReferences(), createScreenshotDimensionReader(), inspectReadmeScreenshots(), inspectScreenshotLocations(), readBinaryFile(), readWebpDimensions()
 
 ### Community 150 - "inspectRepositoryPolicy"
-Cohesion: 0.18
-Nodes (13): commandIncludesRequiredGate(), hasValidationBypass(), inspectCredentialHygiene(), inspectHooks(), inspectNexUiConsumption(), inspectNexUiVendorArtifacts(), inspectRepositoryPolicy(), inspectRootPackage() (+5 more)
+Cohesion: 0.22
+Nodes (11): commandIncludesRequiredGate(), hasValidationBypass(), inspectCredentialHygiene(), inspectHooks(), inspectRepositoryPolicy(), inspectRootPackage(), inspectWorkflow(), inspectYamlEntry() (+3 more)
 
 ### Community 151 - "inspectTestingStrategyFile"
-Cohesion: 0.19
-Nodes (14): containsUnauthorizedTestingCommand(), inspectDeclaredTestingDependencies(), inspectPackageTestingStrategy(), inspectPnpmLockfileTestingStrategy(), inspectTestingCommandConfiguration(), inspectTestingStrategy(), inspectTestingStrategyFile(), inspectTestingWorkflow() (+6 more)
-
-### Community 152 - "AppOverlayLayers.tsx"
-Cohesion: 0.09
-Nodes (17): AppOverlayLayers(), isMenuOverlay(), MenuOverlay, OverlayChunkFallback(), renderSelectedOverlay(), createOverlayProps(), MockCreateModalProps, MockDetailModalProps (+9 more)
+Cohesion: 0.25
+Nodes (11): containsUnauthorizedTestingCommand(), inspectDeclaredTestingDependencies(), inspectPackageTestingStrategy(), inspectPnpmLockfileTestingStrategy(), inspectTestingCommandConfiguration(), inspectTestingStrategyFile(), inspectTestingWorkflow(), isUnauthorizedTestingDependency() (+3 more)
 
 ### Community 153 - "declaration-property-value-disallowed-list"
 Cohesion: 0.18
@@ -860,12 +909,12 @@ Cohesion: 0.22
 Nodes (8): Durable checklist, Implementation rules, Motion integration checklist and surface matrix, Motion system, Recorded verification, Surface matrix, Surfaces in this application, Validation
 
 ### Community 156 - "pnpm-workspace.yaml"
-Cohesion: 0.20
-Nodes (9): allowBuilds, esbuild, skills, minimumReleaseAgeExclude, overrides, rollup, packages, permissions (+1 more)
+Cohesion: 0.29
+Nodes (6): allowBuilds, esbuild, minimumReleaseAgeExclude, overrides, rollup, packages
 
 ### Community 157 - "Implementation traceability"
-Cohesion: 0.17
-Nodes (12): Changelog, Commit policy, Configuration ownership, GitHub multi-commit squash messages, Implementation traceability, Lifecycle evidence and sequencing, Mandatory workflow, Pull requests and squash merges (+4 more)
+Cohesion: 0.15
+Nodes (13): Changelog, Commit policy, Configuration ownership, GitHub multi-commit squash messages, Implementation traceability, Lifecycle evidence and sequencing, Mandatory workflow, Pull requests and squash merges (+5 more)
 
 ### Community 158 - "compilerOptions"
 Cohesion: 0.20
@@ -887,9 +936,9 @@ Nodes (4): Constraints, Frontend mock backend, Responsibility, Workflow
 Cohesion: 0.22
 Nodes (10): collectHeadingSlugs(), extractHeadings(), extractReferences(), headingSlug(), isExternalReference(), isWithinDirectory(), reportMissingAnchor(), stripCode() (+2 more)
 
-### Community 163 - "inspectComments"
-Cohesion: 0.22
-Nodes (10): getCommentTokens(), getCssCommentTokens(), getNormalizedCommentLines(), getProhibitedEslintDirective(), inspectComments(), inspectShellComments(), inspectSourceComment(), inspectSourceFile() (+2 more)
+### Community 163 - "AppMenuPopovers.tsx"
+Cohesion: 0.18
+Nodes (16): createWorkspaceSwitchProps(), NotificationMenuContent(), NotificationPopover(), renderMenuPopover(), requirePopoverAnchorElement(), switchWorkspaceAndClose(), WorkspaceOption(), WorkspacePopover() (+8 more)
 
 ### Community 164 - "inspectFile"
 Cohesion: 0.19
@@ -899,13 +948,17 @@ Nodes (14): inspectCompilerOptions(), inspectFile(), inspectKnipConfig(), inspec
 Cohesion: 0.40
 Nodes (4): Constraints, Frontend motion system, Responsibility, Workflow
 
-### Community 166 - "Dependency updates"
-Cohesion: 0.40
-Nodes (4): Canonical acceptance workflow, Deferred upgrades, Dependency updates, Nex UI package updates
+### Community 166 - "validateCommitTraceability"
+Cohesion: 0.10
+Nodes (20): Automated dependency commits, Canonical acceptance workflow, Deferred upgrades, Dependency updates, Nex UI package updates, buildSquashSections(), commitImplementationReferences(), hasTrailerOnlyFooter() (+12 more)
 
 ### Community 167 - "Documentation standards"
 Cohesion: 0.22
 Nodes (9): Automated validation, Badges and navigation, Documentation maintenance, Documentation standards, Manual review, README content and writing, README identity block, Scope and authority (+1 more)
+
+### Community 168 - "EnvelopeTable.tsx"
+Cohesion: 0.17
+Nodes (13): createActionsColumn(), createDocumentColumn(), createEnvelopeDataColumns(), createEnvelopeSkeletonColumns(), createParticipantColumn(), createStatusColumn(), createUpdatedColumn(), EnvelopeTable() (+5 more)
 
 ### Community 169 - "node.json"
 Cohesion: 0.22
@@ -927,21 +980,25 @@ Nodes (9): groupScreenshotPairs(), inspectScreenshotAlt(), inspectScreenshotDime
 Cohesion: 0.25
 Nodes (8): bootstrapMocks, ChildrenContainerProps, findQueryClient(), findStartupProps(), findStartupPropsInChildren(), QueryClientElementProps, StartupContainerElementProps, StartupContainerProps
 
-### Community 174 - "template-controller.ts"
-Cohesion: 0.10
-Nodes (21): DexieTemplateStore, TemplateDatabase, TemplateRecord, createUpdateOperation(), parseTemplateChanges(), TemplateStore, createTemplateSchema, ListTemplatesQuery (+13 more)
+### Community 174 - "Template"
+Cohesion: 0.12
+Nodes (14): DexieTemplateStore, TemplateDatabase, TemplateRecord, TemplateStore, Template, TemplateCollection, templateCollectionSchema, templateSchema (+6 more)
 
 ### Community 175 - "Frontend source documentation"
 Cohesion: 0.40
 Nodes (4): Constraints, Frontend source documentation, Responsibility, Workflow
 
 ### Community 176 - "ESLint policy"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (6): Adding or changing a rule, Custom plugin and rule inventory, ESLint policy, Ownership and execution, Rule inventory and ownership, Standalone checks and boundaries
 
 ### Community 177 - "compilerOptions"
 Cohesion: 0.25
 Nodes (7): compilerOptions, incremental, noEmit, tsBuildInfoFile, types, extends, include
+
+### Community 178 - "SettingsTimeZoneSection.tsx"
+Cohesion: 0.15
+Nodes (15): loadTimeZonePage(), persistTimeZoneChoice(), SettingsTimeZoneSection(), AUTOMATIC_PREFERENCE, TIME_ZONE_EMPTY_KEY, TIME_ZONE_LABEL_KEY, TIME_ZONE_SAVE_ERROR_KEY, TimeZoneLoadRequest (+7 more)
 
 ### Community 179 - "NexSignVault frontend"
 Cohesion: 0.25
@@ -950,6 +1007,10 @@ Nodes (7): Environment, Nex UI distribution status, NexSignVault frontend, Owner
 ### Community 180 - "Repository compliance"
 Cohesion: 0.40
 Nodes (4): Constraints, Repository compliance, Responsibility, Workflow
+
+### Community 181 - "time/index.ts"
+Cohesion: 0.20
+Nodes (14): areOffsetDigitsValid(), areOffsetFieldsValid(), areOffsetWidthsValid(), getSupportedIanaTimeZones(), isAsciiDigits(), isFixedOffsetIdentifier(), isValidIanaTimeZone(), DateOnly (+6 more)
 
 ### Community 182 - "Frontend accessibility"
 Cohesion: 0.20
@@ -976,8 +1037,8 @@ Cohesion: 0.20
 Nodes (10): Boundaries, Definition of done, Evidence, Frontend motion system, Implementation workflow, Prerequisites, Prohibited patterns, Related skills (+2 more)
 
 ### Community 188 - "Mandatory implementation workflow"
-Cohesion: 0.29
-Nodes (7): Applicability by change type, Evidence and completion, Hooks and CI enforcement, Lifecycle states, sequencing and evidence, Mandatory implementation workflow, Prohibited behavior, Required sequence
+Cohesion: 0.13
+Nodes (14): Applicability by change type, Evidence and completion, Hooks and CI enforcement, Lifecycle states, sequencing and evidence, Mandatory implementation workflow, Permanent tool-independent delivery standard, Prohibited behavior, Required sequence (+6 more)
 
 ### Community 189 - "Frontend source documentation"
 Cohesion: 0.20
@@ -986,6 +1047,10 @@ Nodes (10): Boundaries, Definition of done, Evidence, Frontend source documentat
 ### Community 190 - "compilerOptions"
 Cohesion: 0.29
 Nodes (7): compilerOptions, esModuleInterop, lib, module, moduleResolution, noEmit, types
+
+### Community 191 - "dependencies"
+Cohesion: 0.12
+Nodes (17): dependencies, eslint-config-prettier@10.2.0, eslint-import-resolver-node@0.3.9, eslint-import-resolver-typescript@4.4.6, eslint-plugin-regexp@3.3.3, eslint-plugin-sonarjs@4.2.3, globals@17.15.1, @nexsignvault/eslint-plugin-nexsignvault@workspace:* (+9 more)
 
 ### Community 201 - "Zero validation suppression policy"
 Cohesion: 0.33
@@ -999,13 +1064,57 @@ Nodes (6): Acceptable composition, Action example, Concrete composition examples
 Cohesion: 0.33
 Nodes (6): Archetype catalog, Container and density rules, Current evidence, NexSignVault page archetypes, Resource-management pattern, Shared page frame
 
-### Community 209 - "NexSignVault repository instructions"
+### Community 205 - "use-app-state.ts"
+Cohesion: 0.26
+Nodes (11): AppState, isWorkspaceAuthorized(), useAppState(), switchWorkspace(), useWorkspaceResolution(), useToastState(), clearTimer(), clearToast() (+3 more)
+
+### Community 206 - "documentation-declaration-name.ts"
+Cohesion: 0.27
+Nodes (11): functionValueNodeTypes, getDocumentationDeclarationName(), getFunctionValueName(), getMemberName(), getNamedDeclarationName(), getVariableDeclarationName(), isFunctionValueNode(), isMemberDeclarationNode() (+3 more)
+
+### Community 207 - "mock-latency.ts"
+Cohesion: 0.27
+Nodes (8): assertValidLatencyBounds(), createMockRequestLatency(), getAbortReason(), getRandomLatencyDelay(), MockLatencyDependencies, waitForAbortableDelay(), handleAbort(), latencyRange
+
+### Community 208 - "@tanstack/react-query"
+Cohesion: 0.25
+Nodes (7): renderRecipientModal(), SAVED_CONTACT, useTemplateCollection(), useTemplateMutation(), QueryRevalidationResult, revalidateQueryKeys(), @tanstack/react-query
+
+### Community 209 - "implementation-workflow.md"
+Cohesion: 0.09
+Nodes (18): CI workflows, Custom agents and skills, Repository AI configuration instructions, Canonical policies, Engineering requirements, Inheritance and authority, NexSignVault repository instructions, Repository ownership (+10 more)
+
+### Community 210 - "react.js"
+Cohesion: 0.22
+Nodes (8): eslint-plugin-jsx-a11y@6.10.2, eslint-plugin-react@7.37.5, eslint-plugin-react-hooks@7.1.1, reactConfiguration, reactRecommendedRules, eslint-plugin-jsx-a11y, eslint-plugin-react, eslint-plugin-react-hooks
+
+### Community 211 - "envelope-handlers.ts"
+Cohesion: 0.57
+Nodes (7): createCreateHandler(), createEnvelopeHandlers(), createListHandler(), createSearchHandler(), createTransitionHandler(), getEnvelopeId(), toMswResponse()
+
+### Community 212 - "AppMenuPopovers.test.tsx"
+Cohesion: 0.29
+Nodes (4): MockPopoverProps, mockTranslationHook(), TEST_SESSION, translate()
+
+### Community 213 - "UTC, timezone, and date-only policy"
+Cohesion: 0.29
+Nodes (7): Automated enforcement, Backend and mock implementation requirements, Frontend implementation rules, Static-analysis limits, Timezone preference rules, UTC, timezone, and date-only policy, Validation
+
+### Community 214 - "scripts"
 Cohesion: 0.40
-Nodes (5): Canonical policies, Engineering requirements, Inheritance and authority, NexSignVault repository instructions, Repository ownership
+Nodes (5): scripts, build, test, test:coverage, typecheck
 
 ### Community 215 - "Web application instructions"
 Cohesion: 0.40
 Nodes (5): Architecture and ownership, Loading, navigation, and domain behavior, Product behavior and UI quality, Source, testing, and governance, Web application instructions
+
+### Community 216 - "inspectDocumentationFile"
+Cohesion: 0.50
+Nodes (5): inspectDocumentationDirectory(), inspectDocumentationFile(), isLowercaseKebabCase(), isNumberedImplementationPlan(), isProhibitedDocumentationName()
+
+### Community 217 - "imports"
+Cohesion: 0.67
+Nodes (3): imports, #configuration-scope, #configurations/*
 
 ### Community 221 - "Source code documentation standard"
 Cohesion: 0.18
@@ -1015,21 +1124,17 @@ Nodes (11): Complete function, Documentation Examples, Documentation Review, Doc
 Cohesion: 0.40
 Nodes (5): scripts, build, test, test:coverage, typecheck
 
-### Community 237 - "Repository Git hooks"
-Cohesion: 0.40
-Nodes (4): Constraints, Repository Git hooks, Responsibility, Workflow
-
 ### Community 239 - "knip"
 Cohesion: 0.50
 Nodes (4): knip, workspaces, entry, packages/mock-backend
 
-### Community 240 - "useNexSignVaultTranslation"
-Cohesion: 0.07
-Nodes (50): useNexSignVaultTranslation(), DocumentCollectionToolbar(), DocumentCollectionToolbarProps, DocumentError(), defaultDocumentPageSize, documentPageSizeOptions, DocumentSizeFilter(), DocumentSizeRange (+42 more)
+### Community 240 - "DocumentsPage.tsx"
+Cohesion: 0.09
+Nodes (40): DocumentCollectionToolbar(), DocumentCollectionToolbarProps, DocumentError(), defaultDocumentPageSize, documentPageSizeOptions, DocumentPagination(), DocumentResults(), DocumentSizeFilter() (+32 more)
 
 ### Community 241 - "PULL_REQUEST_TEMPLATE.md"
-Cohesion: 0.50
-Nodes (3): Change, Implementation traceability, Verification
+Cohesion: 0.40
+Nodes (4): Change, Implementation traceability, Independent review and merge ownership, Validation evidence
 
 ### Community 245 - "./contacts"
 Cohesion: 0.67
@@ -1068,24 +1173,24 @@ Cohesion: 0.67
 Nodes (3): ./zod, import, types
 
 ## Knowledge Gaps
-- **35 isolated node(s):** `Contacts`, `Documents`, `Envelopes`, `Overview`, `Settings` (+30 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1810 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **35 isolated node(s):** `../lazy.js`, `@/lazy.js`, `./value.js`, `@nexsignvault/typescript-config/browser.json`, `stylelint-config-standard` (+30 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1893 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@nex-ui/react` connect `@nex-ui/react` to `TopbarActions.tsx`, `Dashboard.tsx`, `frontend/package.json`, `envelopes/presentation/index.ts`, `CreateEnvelopeModalLayout.tsx`, `DocumentPreview.tsx`, `App.tsx`, `global-search-model.ts`, `use-nexsignvault-translation.ts`, `use-document-library.ts`, `client-error-codes.ts`, `SettingsTimeZoneSection.tsx`, `ContactsPage.tsx`, `component-inventory.md`, `TemplatesPage.tsx`, `ContactPort`, `RecipientContactPicker.tsx`, `CreateEnvelopeModal.test.tsx`, `GlobalSearch.test.tsx`, `dependencies`, `useDialogFocus`, `SettingsLanguageSection.tsx`, `application-initialization.ts`, `semantic-color-stylelint-plugin.mjs`, `AppOverlayLayers.tsx`, `useNexSignVaultTranslation`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **What connects `Contacts`, `Documents`, `Envelopes` to the rest of the system?**
+- **Why does `@nex-ui/react` connect `@nex-ui/react` to `use-nexsignvault-translation.ts`, `Dashboard.tsx`, `frontend/package.json`, `EnvelopeDisplayStatuses`, `CreateEnvelopeModalLayout.tsx`, `client-error-codes.ts`, `useNexSignVaultTranslation`, `EnvelopeListToolbar.tsx`, `App.tsx`, `global-search-model.ts`, `EnvelopePagination.tsx`, `DocumentMetadata`, `envelopes/presentation/index.ts`, `navigation.ts`, `TemplateTable.tsx`, `usePendingAction`, `application-initialization.ts`, `ContactEditDialog.tsx`, `CreateEnvelopeModal.test.tsx`, `contacts-page.tsx`, `DocumentUpload.tsx`, `dependencies`, `useDialogFocus`, `SettingsLanguageSection.tsx`, `GlobalSearch.test.tsx`, `semantic-color-stylelint-plugin.mjs`, `AppMenuPopovers.tsx`, `EnvelopeTable.tsx`, `Template`, `SettingsTimeZoneSection.tsx`, `AppMenuPopovers.test.tsx`, `DocumentsPage.tsx`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **What connects `../lazy.js`, `@/lazy.js`, `./value.js` to the rest of the system?**
   _35 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `TopbarActions.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.050140056022408966 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `@nex-ui/react` to `TopbarActions.tsx`, `Dashboard.tsx`, `frontend/package.json`, `envelopes/presentation/index.ts`, `CreateEnvelopeModalLayout.tsx`, `use-envelope-state.ts`, `DocumentPreview.tsx`, `ref_vitest`, `App.tsx`, `global-search-model.ts`, `use-nexsignvault-translation.ts`, `use-document-library.ts`, `client-error-codes.ts`, `SettingsTimeZoneSection.tsx`, `server-revalidation.test.ts`, `use-app-state.ts`, `ContactsPage.tsx`, `component-inventory.md`, `time-zone.ts`, `TemplatesPage.tsx`, `ContactPort`, `RecipientContactPicker.tsx`, `updateBrowserQuery`, `CreateEnvelopeModal.test.tsx`, `useToastState`, `GlobalSearch.test.tsx`, `dependencies`, `useDialogFocus`, `SettingsLanguageSection.tsx`, `use-envelope-create.test.tsx`, `AppOverlayLayers.tsx`, `main.test.tsx`, `useNexSignVaultTranslation`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
-- **Should `IMP-004 — Adopt vendor-neutral agent assets` be split into smaller, more focused modules?**
-  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
+- **Should `use-nexsignvault-translation.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.07727272727272727 - nodes in this community are weakly interconnected._
 - **Why does `scripts` connect `scripts` to `frontend/package.json`?**
   _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Should `IMP-004 — Adopt vendor-neutral agent assets` be split into smaller, more focused modules?**
+  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `@nex-ui/react` to `use-nexsignvault-translation.ts`, `Dashboard.tsx`, `frontend/package.json`, `EnvelopeDisplayStatuses`, `CreateEnvelopeModalLayout.tsx`, `client-error-codes.ts`, `useNexSignVaultTranslation`, `EnvelopeListToolbar.tsx`, `App.tsx`, `global-search-model.ts`, `EnvelopePagination.tsx`, `DocumentMetadata`, `envelopes/presentation/index.ts`, `navigation.ts`, `TemplateTable.tsx`, `time-zone.ts`, `envelopes/application/index.ts`, `usePendingAction`, `ContactEditDialog.tsx`, `session-api.ts`, `TemplatesPage.tsx`, `updateBrowserQuery`, `CreateEnvelopeModal.test.tsx`, `DocumentUpload.tsx`, `dependencies`, `useDialogFocus`, `SettingsLanguageSection.tsx`, `GlobalSearch.test.tsx`, `main.test.tsx`, `SettingsTimeZoneSection.tsx`, `use-app-state.ts`, `@tanstack/react-query`, `AppMenuPopovers.test.tsx`, `DocumentsPage.tsx`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `Dashboard.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08599033816425121 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08970099667774087 - nodes in this community are weakly interconnected._

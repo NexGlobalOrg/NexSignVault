@@ -131,3 +131,5 @@
   are created. Do not create `backend/` unless backend work is requested.
 
 - Lifecycle states are `PLANNED`, `IN_PROGRESS`, `LOCALLY_VALIDATED`, `AWAITING_DELIVERY`, `BLOCKED`, and `COMPLETED`. Require unit-test and quality evidence for local validation, a precise blocker/action for blocked records, and a recorded pending delivery action or blocker for awaiting delivery. Local quality is not remote delivery; strict prospective sequencing applies to current IMP-### records, with documented non-circular remediation for governance or security blockers.
+
+- Every change follows the permanent tool-independent delivery standard in `docs/engineering/implementation-workflow.md`: dedicated branch from the updated base, plan/changelog before code, independent plan review, specialist implementation, independent implementation review, full canonical quality, recorded evidence, atomic Conventional Commits through real Husky hooks, PR with independent review, manual owner merge only (never auto-merge), then post-merge verification and synchronization. Keep frontend-owned records, changelog entries and evidence independent; never bypass hooks or protections.

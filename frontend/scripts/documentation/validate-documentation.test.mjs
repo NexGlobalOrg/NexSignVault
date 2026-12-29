@@ -14,6 +14,7 @@ import {
   validateMarkdownReferences,
   validateReadmeContent,
   validateScreenshotManifest,
+  validateWorkflowTemplateMarkers,
 } from "#scripts/documentation/validate-documentation.mjs";
 
 /**
@@ -152,6 +153,24 @@ describe("documentation validator", () => {
   it("validates the repository documentation contract", () => {
     expect(validateDocumentation(rootDirectory)).toEqual([]);
     expect(validateReadmeContent(readme, context)).toEqual([]);
+  });
+
+  it("accepts the current implementation template workflow markers", () => {
+    const template = readFileSync(
+      join(rootDirectory, "frontend/docs/implementation-plan/TEMPLATE.md"),
+      "utf8",
+    );
+    expect(validateWorkflowTemplateMarkers(template)).toEqual([]);
+  });
+
+  it("reports missing implementation template workflow markers", () => {
+    const findings = validateWorkflowTemplateMarkers(
+      "## 40. Mandatory Implementation Workflow\n1. Read applicable AGENTS.md files and skills.\n",
+    );
+    expect(findings).toContain(
+      "frontend/docs/implementation-plan/TEMPLATE.md is missing required workflow marker: 18. After owner merge, verify actual main CI, synchronize safely and finalize delivery evidence.",
+    );
+    expect(findings).toHaveLength(6);
   });
 
   it("reports missing required documentation files", () => {

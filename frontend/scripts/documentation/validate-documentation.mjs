@@ -260,7 +260,11 @@ const requiredWorkflowTemplateMarkers = [
   "## 39. Validation Plan",
   "## 40. Mandatory Implementation Workflow",
   "1. Read applicable AGENTS.md files and skills.",
-  "12. Create atomic Conventional Commits.",
+  "5. Obtain independent plan review before implementation.",
+  "9. Run full canonical lint, formatting, typecheck, tests, coverage, architecture, security checks, builds and quality gates.",
+  "13. Execute real Husky hooks; never use --no-verify or validation bypasses.",
+  "17. Leave the pull request open for manual owner merge; never automatically merge.",
+  "18. After owner merge, verify actual main CI, synchronize safely and finalize delivery evidence.",
 ];
 /**
  * Built-in pnpm commands accepted in README examples.
@@ -2399,6 +2403,30 @@ export function validateDocumentationStructure(
 }
 
 /**
+ * Validates that the implementation template exposes every required workflow marker.
+ *
+ * @param implementationTemplate - Complete implementation template Markdown.
+ *
+ * @returns Actionable findings for every missing required marker.
+ *
+ * @remarks
+ * Marker failures are deterministic so unit tests can exercise the contract
+ * without touching the real repository template.
+ *
+ */
+export function validateWorkflowTemplateMarkers(implementationTemplate) {
+  const findings = [];
+  for (const marker of requiredWorkflowTemplateMarkers) {
+    if (!implementationTemplate.includes(marker)) {
+      findings.push(
+        `${implementationTemplatePath} is missing required workflow marker: ${marker}`,
+      );
+    }
+  }
+  return findings;
+}
+
+/**
  * Validates all repository documentation contracts.
  *
  * @param rootDirectory - Absolute repository root.
@@ -2424,13 +2452,7 @@ export function validateDocumentation(rootDirectory = defaultRootDirectory) {
   const implementationTemplate = readTextFile(
     join(rootDirectory, implementationTemplatePath),
   );
-  for (const marker of requiredWorkflowTemplateMarkers) {
-    if (!implementationTemplate.includes(marker)) {
-      findings.push(
-        `${implementationTemplatePath} is missing required workflow marker: ${marker}.`,
-      );
-    }
-  }
+  findings.push(...validateWorkflowTemplateMarkers(implementationTemplate));
   const context = createReadmeContext(rootDirectory);
   const readme = readTextFile(join(rootDirectory, "README.md"));
   findings.push(...validateReadmeContent(readme, context));

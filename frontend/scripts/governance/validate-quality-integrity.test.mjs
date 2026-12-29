@@ -12,6 +12,7 @@ import {
   inspectDependencyCruiser,
   inspectFlatEslintConfig,
   inspectJscpdConfig,
+  inspectDeliveryStandard,
   inspectRepositoryPolicy,
   inspectRepositoryHygiene,
   inspectTestCalls,
@@ -25,12 +26,45 @@ import {
   listRootDirectoryEntries,
   inspectWorkspaceBoundary,
   inspectNestedGithubDirectories,
-  inspectProductLocalFlowgraphDirectories,
   inspectRepositoryConfigurationOwnership,
   inspectMonorepoOwnership,
   visitYaml,
 } from "#scripts/governance/validate-quality-integrity.mjs";
 
+/**
+ * Fixture path for the delivery workflow policy document.
+ *
+ * @remarks
+ * Shared by positive and negative delivery-standard fixture tests.
+ *
+ */
+const deliveryWorkflowPath =
+  "frontend/docs/engineering/implementation-workflow.md";
+/**
+ * Fixture path for the implementation plan template.
+ *
+ * @remarks
+ * Shared by positive and negative delivery-standard fixture tests.
+ *
+ */
+const deliveryTemplatePath = "frontend/docs/implementation-plan/TEMPLATE.md";
+/**
+ * Fixture path for the pull request template.
+ *
+ * @remarks
+ * Shared by positive and negative delivery-standard fixture tests.
+ *
+ */
+const deliveryPullRequestPath = ".github/PULL_REQUEST_TEMPLATE.md";
+/**
+ * Required heading for the implementation plan workflow checklist.
+ *
+ * @remarks
+ * Reused in fixture generation and negative assertions.
+ *
+ */
+const implementationWorkflowHeading =
+  "## 40. Mandatory Implementation Workflow";
 /**
  * Filesystem kind used by regular-file root fixture entries.
  *
@@ -145,14 +179,6 @@ const rootAllowlistDiagnosticFragment = "explicit repository-wide allowlist";
  */
 const unregisteredRootPolicyEntryName = ".unregistered-policy";
 
-/**
- * FlowGraph workflow directory name reused by repository-root ownership tests.
- *
- * @remarks
- * Repository-wide tooling belongs at the monorepo root and not under `frontend/`.
- *
- */
-const flowgraphDirectoryName = ".flowgraph";
 /**
  * Builds an isolated environment for fixture Git commands.
  *
@@ -1307,26 +1333,6 @@ describe("quality integrity checks", () => {
     expect(findings).toEqual([]);
   });
 
-  it("rejects product-local FlowGraph directories while excluding dependency and fixture trees", () => {
-    const findings = withRepositoryRoot((rootDirectory) => {
-      mkdirSync(flowgraphDirectoryName);
-      mkdirSync(`frontend/${flowgraphDirectoryName}`);
-      mkdirSync("frontend/node_modules/pkg/.flowgraph", { recursive: true });
-      mkdirSync("frontend/testdata/.flowgraph", { recursive: true });
-      return inspectProductLocalFlowgraphDirectories(rootDirectory);
-    });
-
-    expect(findings.map((finding) => finding.fileName)).toEqual([
-      ".flowgraph/",
-      "frontend/.flowgraph/",
-    ]);
-    for (const finding of findings) {
-      expect(finding.message).toContain(
-        "Product-local FlowGraph directories are not allowed",
-      );
-    }
-  });
-
   it.each([
     {
       toolingDirectory: ".husky",
@@ -2098,7 +2104,6 @@ describe("repository configuration ownership", () => {
       "frontend/.husky/pre-commit",
       "frontend/.vscode/settings.json",
       "frontend/.serena/project.yml",
-      "frontend/.flowgraph/feature-delivery.yaml",
       "frontend/skills/frontend-architecture/SKILL.md",
       frontendCommitlintConfigPath,
       "frontend/agents.config.json",
@@ -2290,5 +2295,84 @@ describe("monorepo ownership boundaries", () => {
           finding.fileName.startsWith("backend/node_modules"),
       ),
     ).toBe(true);
+  });
+});
+
+/**
+ * Writes minimal files satisfying deterministic delivery-standard markers.
+ *
+ * @remarks
+ * Used only by positive and negative delivery-standard tests.
+ *
+ * @returns Nothing; writes fixture files into the current fixture root.
+ *
+ */
+function writeDeliveryStandardFixture() {
+  mkdirSync("frontend/docs/engineering", { recursive: true });
+  mkdirSync("frontend/docs/implementation-plan", { recursive: true });
+  mkdirSync(".github", { recursive: true });
+  writeFileSync(
+    deliveryWorkflowPath,
+    [
+      "## Permanent tool-independent delivery standard",
+      "Create a dedicated branch; never implement directly on `main`.",
+      "Run applicable planning skills and independently review the implementation plan.",
+      "Execute real Husky hooks; never use `--no-verify`, lint suppressions or validation bypasses.",
+      "Leave the PR open and ready for manual owner merge; never automatically merge or enable auto-merge.",
+      "After the owner merges, verify actual `main` CI, synchronize safely and finalize implementation delivery evidence.",
+    ].join("\n"),
+  );
+  writeFileSync(
+    deliveryTemplatePath,
+    [
+      implementationWorkflowHeading,
+      "5. Obtain independent plan review before implementation.",
+      "13. Execute real Husky hooks; never use --no-verify or validation bypasses.",
+      "17. Leave the pull request open for manual owner merge; never automatically merge.",
+      "18. After owner merge, verify actual main CI, synchronize safely and finalize delivery evidence.",
+    ].join("\n"),
+  );
+  writeFileSync(
+    deliveryPullRequestPath,
+    [
+      "## Validation evidence",
+      "## Independent review and merge ownership",
+      "reviewed HEAD/base and required CI checks",
+      "Never automatically merge",
+      "Implementation: IMP-###",
+    ].join("\n"),
+  );
+}
+
+describe("permanent delivery standard", () => {
+  it("accepts the required workflow, implementation template and pull request markers", () => {
+    const findings = withRepositoryRoot((rootDirectory) => {
+      writeDeliveryStandardFixture(rootDirectory);
+      return inspectDeliveryStandard(rootDirectory);
+    });
+    expect(findings).toEqual([]);
+  });
+
+  it("rejects missing template, PR template and manual-merge markers", () => {
+    const findings = withRepositoryRoot((rootDirectory) => {
+      writeDeliveryStandardFixture(rootDirectory);
+      writeFileSync(deliveryTemplatePath, `${implementationWorkflowHeading}\n`);
+      writeFileSync(
+        deliveryPullRequestPath,
+        "## Validation evidence\nImplementation: IMP-###\n",
+      );
+      rmSync(deliveryWorkflowPath);
+      return inspectDeliveryStandard(rootDirectory);
+    });
+    const messages = findings.map((finding) => finding.message);
+    expect(messages).toContain(
+      "Missing required implementation template marker: 17. Leave the pull request open for manual owner merge; never automatically merge.",
+    );
+    expect(messages).toContain(
+      "Missing required pull request template marker: Never automatically merge",
+    );
+    expect(messages).toContain(
+      `Missing required delivery governance file: ${deliveryWorkflowPath}.`,
+    );
   });
 });

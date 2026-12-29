@@ -5,6 +5,15 @@ description: Maintain repository implementation records, changelog links, Conven
 
 # Repository governance
 
+Delivery follows the permanent tool-independent standard in
+`frontend/docs/engineering/implementation-workflow.md`: dedicated branch from
+the updated base, plan/changelog before code, independent plan review,
+specialist implementation, independent implementation review, full canonical
+quality, recorded evidence, atomic Conventional Commits through real Husky
+hooks, PR with accurate scope/evidence, independent PR review of the actual
+diff/reviewed HEAD/base/required CI, manual owner merge only (never auto-merge),
+and post-merge verification/synchronization.
+
 ## When to activate
 
 Use before substantive frontend work that changes behavior, architecture,

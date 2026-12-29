@@ -59,6 +59,16 @@ change remote policy without explicit authorization.
 
 ## Pull requests and squash merges
 
+Delivery follows the permanent tool-independent standard in
+[the implementation workflow](./implementation-workflow.md): work on a
+dedicated branch from the updated base, never directly on `main`; open a pull
+request with accurate scope, motivation, changes and validation evidence;
+independently review the actual diff, traceability, architecture, security,
+documentation, stale data, reviewed HEAD, base freshness and required CI
+checks; correct findings and rerun validations; and leave the PR open for
+manual owner merge. Never automatically merge, enable auto-merge or bypass
+hooks and branch protection.
+
 Both repositories are configured so a GitHub squash merge uses the pull
 request title as the subject and the pull request body as the body, and `main`
 accepts squash merges only. The pull request is therefore responsible for the

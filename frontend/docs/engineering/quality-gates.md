@@ -11,7 +11,7 @@ the root `Makefile` provides repository-level delegates and
 
 ## Canonical commands
 
-- `pnpm lint` — governance, custom plugin build, workspace dependency build, full zero-warning ESLint, Stylelint, and FlowGraph workflow validation.
+- `pnpm lint` — governance, custom plugin build, workspace dependency build, full zero-warning ESLint, and Stylelint.
 - `pnpm lint:affected` — graph-backed affected lint via `scripts/shared/affected-module-validation.mjs lint`.
 - `pnpm test` — workspace and web unit tests.
 - `pnpm test:affected` — affected unit tests via `scripts/shared/affected-module-validation.mjs test`.
@@ -181,14 +181,6 @@ production build, and mock-isolation verification.
 commands; configuration, shared tooling, governance, and unmapped changes
 still fall back to comprehensive validation. Use `pnpm lint` for all static
 checks and `pnpm quality` before final closure.
-
-## FlowGraph workflow validation
-
-FlowGraph validation is centralized at the workspace/organization level using
-the pinned native CLI and runtime/canonical parity checks. NexSignVault has no
-`.flowgraph` directory or FlowGraph dependency, so its quality gates do not
-require OpenCode, FlowGraph, or a sibling workspace. See
-[workflow automation](./implementation-traceability.md).
 
 ## Code quality policy
 

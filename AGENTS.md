@@ -15,13 +15,11 @@ rules.
 
 - Root `.agents/`, `.husky/`, `.serena/`, `.github/`, `.gitignore`, repository-specific `opencode.jsonc`, `commitlint.config.mjs`,
   `CONTRIBUTING.md`, `SECURITY.md`, this file, `README.md`, and `Makefile` govern the entire monorepo.
-- FlowGraph delivery workflows are centralized in `nex-workspace/.flowgraph`,
-  with a sanitized canonical copy in the organization staging; see
-  [workflow automation](frontend/docs/engineering/implementation-traceability.md).
-  NexSignVault has no `.flowgraph` directory or FlowGraph dependency and its
-  quality gates remain independent of OpenCode/FlowGraph. Each repository keeps
-  its own branch, commits, PR, review, CI, owner-controlled manual merge, and
-  separate post-merge governance.
+- Every change follows the permanent tool-independent delivery standard in
+  [the implementation workflow](frontend/docs/engineering/implementation-workflow.md).
+  Each repository keeps its own branch, commits, PR, review, CI, manual owner
+  merge and post-merge governance; never implement directly on `main`, bypass
+  hooks, or automatically merge or enable auto-merge.
 - Shared OpenCode orchestration settings live in global/workspace configuration;
   repository `opencode.jsonc` retains only repository-specific skills (and
   optional project-specific MCP integrations).

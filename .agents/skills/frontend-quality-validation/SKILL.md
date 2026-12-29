@@ -39,8 +39,7 @@ Read `frontend/docs/engineering/quality-gates.md`, `frontend/docs/engineering/ze
    Graphify whenever policy or dependency relationships change. When
    instruction boundaries change, update `agents.config.json`, its governance
    tests, and `docs/engineering/agent-governance.md`.
-8. For repository structure changes, keep `pnpm lint` and `pnpm docs:check` as canonical entry points and reject product-local workflow directories through existing governance validation.
-9. For record, changelog, hook, Commitlint, or CI range findings, follow
+8. For record, changelog, hook, Commitlint, or CI range findings, follow
    [implementation traceability](../repository-governance/SKILL.md) and
    verify the precise worktree, index, or commit snapshot required by the gate.
 
