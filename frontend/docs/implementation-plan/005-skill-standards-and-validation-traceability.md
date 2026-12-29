@@ -167,7 +167,7 @@ Validator additionally rejects obsolete legacy skill paths and retired FlowGraph
 
 2026-12-29: Created plan and changelog entry before edits; standardized all 11 skills, updated catalog and lifecycle activation matrix, added the traceability matrix, extended validator and tests, corrected lint/coverage findings, and reran canonical gates. Atomic commit `e7050cf` is on `chore/skill-standards-traceability`; PR https://github.com/NexGlobalOrg/NexSignVault/pull/25 is open against the stacked `.agents` migration branch `chore/repository-skill-agent-ownership` (PR #24). Independent review, required CI and owner-controlled merge remain pending.
 
-2026-12-29: Review gap closure added Validation scripts, Configuration files and Regression tests declarations to every skill and extended skill validation/tests to require non-empty declarations and existing repository-relative paths; no gate was weakened.
+2026-12-29: Review gap closure added Validation scripts, Configuration files and Regression tests declarations to every skill and extended skill validation/tests to require non-empty declarations and existing repository-relative paths; no gate was weakened. The reviewed head also retained the explicit no-E2E/visual-regression-suite prohibition in the accessibility skill within the 200-line limit.
 
 ## 37. Related Resources
 

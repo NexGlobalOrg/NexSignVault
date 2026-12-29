@@ -171,11 +171,11 @@ declaring UI work complete and record its result in the plan/changelog:
 - Run focused unit tests, lint, typecheck, build, and quality. `pnpm design:check`
   must confirm the canonical requirements remain present.
 - Perform and record a **visual self-review** against measurable standards,
-  approved Storybook examples, and anti-patterns before declaring UI work
-  complete; lint/types/build/tests are not visual acceptance. Check one primary
-  action, consistent geometry, restrained accent, recoverable behavior, root
-  layout fixes, bounded table scrolling, no E2E suites, and explicit inspected
-  viewport/theme/state evidence or limitations.
+  approved Storybook examples and anti-patterns before declaring UI work
+  complete; lint/types/build/tests are not visual proof. Check one primary
+  action, consistent geometry, restrained accent, recovery, root layout fixes,
+  bounded table scrolling, no E2E/visual-regression suites, and explicit
+  inspected viewport/theme/state evidence or limitations.
 
 Run from `frontend/`: `pnpm design:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm quality`; record the rendered visual quality gate outcome and any uninspected state.
 
