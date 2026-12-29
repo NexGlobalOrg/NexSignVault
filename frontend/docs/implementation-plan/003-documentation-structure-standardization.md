@@ -6,7 +6,7 @@ area: "documentation"
 type: "documentation"
 status: AWAITING_DELIVERY
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 completed: null
 related_implementations: []
 related_issues: []
@@ -45,7 +45,7 @@ Audit all project-owned documentation; extract unresolved findings and durable k
 
 ## 6. Non-Objectives
 
-No product runtime/API/design/dependency/version changes; no deletion of intentional screenshots, fixtures, generated contract docs or legitimate ADRs; no duplicate validation system; no weakening/suppression of gates; no automatic merge; no changes to global Ralph agents or FlowGraph centralization.
+No product runtime/API/design/dependency/version changes; no deletion of intentional screenshots, fixtures, generated contract docs or legitimate ADRs; no duplicate validation system; no weakening/suppression of gates; no automatic merge; no changes to global Ralph agents or workspace/organization configuration outside this repository.
 
 ## 7. Requirements
 
@@ -77,7 +77,7 @@ Use `git mv` for documentation moves to preserve history; update all references 
 
 ## 14. Implementation Strategy
 
-1. Inventory docs and extract unresolved/durable information. 2. Remove temporary audit snapshot directories after preserving findings/references. 3. Merge motion integration guidance into permanent motion-system doc and update links. 4. Rename documentation files/dirs to lowercase kebab-case and update all references/tests/validators. 5. Update AGENTS.md, skills, engineering docs and documentation standard policy. 6. Extend existing validators/tests with positive/negative cases. 7. Run focused tests, link/asset checks, discovery checks, full canonical gates; validate FlowGraph workflows/parity; deliver independent commits/PRs via workspace lifecycle, manually merged by owner.
+1. Inventory docs and extract unresolved/durable information. 2. Remove temporary audit snapshot directories after preserving findings/references. 3. Merge motion integration guidance into permanent motion-system doc and update links. 4. Rename documentation files/dirs to lowercase kebab-case and update all references/tests/validators. 5. Update AGENTS.md, skills, engineering docs and documentation standard policy. 6. Extend existing validators/tests with positive/negative cases. 7. Run focused tests, link/asset checks, discovery checks, and full canonical repository gates; deliver independent commits/PRs through the repository branch, hook, and pull-request workflow for manual owner merge.
 
 ## 15. Atomic Commit Plan
 
@@ -145,8 +145,8 @@ Extend existing validator tests with positive/negative cases for date-based/time
 
 - `pnpm quality` passed on 2026-12-28: `pnpm lint` (governance, quality integrity, implementation records, built ESLint plugin, workspace deps, ESLint max-warnings=0, styles, agents, design, architecture, duplicates, dead code), `pnpm format:check`, `pnpm typecheck`, `pnpm test:coverage`, `@nexsignvault/web` build and mock-isolation verification.
 - `graphify update . --force` regenerated `graphify-out/` without deleted snapshot/prohibited references; `graphify check-update .` passed.
-- Workspace FlowGraph native validation/parity passed via `make -C organization flowgraph-check flowgraph-test` (11 workflows; Node tests 7/7). No FlowGraph execution run was started, so there is no FlowGraph run ID to record.
-- Delivery action pending: branch `feature/documentation-structure` commit is pushed and its PR is opened for required CI and independent review; PR stays open for manual owner merge, with PR URL and CI evidence recorded in the delivery report.
+- Repository-local validation completed without external workflow orchestration; no external workflow validation, execution runs, or run IDs are required or recorded.
+- Delivery action: atomic commits are pushed on `feature/documentation-structure`; the pull request is open for independent review, required CI on the reviewed HEAD/base, and manual owner merge. No remote completion is claimed before merge and post-merge verification.
 
 ## 31. Migration and Compatibility
 
@@ -166,11 +166,13 @@ Semantic duplication/outdated ownership remains review-owned and cannot be fully
 
 ## 35. Implementation Deviations
 
-No functional deviations. The existing implementation-record validator already enforced record filename/identifier alignment, repository ownership and heading alignment; regression tests and deterministic documentation-structure checks were added to existing validators. Generated `graphify-out/` artifacts were refreshed after documentation renames/removals, and the existing motion-system document absorbed the misplaced audit-directory checklist/matrix.
+No functional deviations. The existing implementation-record validator already enforced record filename/identifier alignment, repository ownership and heading alignment; regression tests and deterministic documentation-structure checks were added to existing validators. Generated `graphify-out/` artifacts were refreshed after documentation renames/removals, and the existing motion-system document absorbed the misplaced audit-directory checklist/matrix. Delivery-hook compatibility: fixture Git helpers and affected-validation Git commands scrub inherited `GIT_*` variables so real pre-commit hooks in linked worktrees cannot mutate parent or worktree Git metadata; no validation was skipped or weakened.
 
 ## 36. Implementation Progress
 
-2026-12-28: Documentation audit, audit directory removal, consolidation of durable async/motion/identity/ESLint/source-doc/agent/workflow/quality content, lowercase kebab-case renames, reference/policy updates, validator enforcement with positive/negative tests, full local quality gates and FlowGraph validation completed. Delivery (commit/push/open PR/CI) remains awaiting owner-controlled manual merge.
+2026-12-28: Documentation audit, audit directory removal, consolidation of durable async/motion/identity/ESLint/source-doc/agent/workflow/quality content, lowercase kebab-case renames, reference/policy updates, validator enforcement with positive/negative tests, full local quality gates completed. Delivery (commit/push/open PR/CI/review) remains awaiting owner-controlled manual merge.
+
+2026-12-29: Review correction removed obsolete FlowGraph validation and run-ID evidence, synchronized PR/CI delivery records, and isolated fixture Git commands from inherited hook environment variables; validation behavior was not weakened.
 
 ## 37. Related Resources
 
@@ -178,15 +180,15 @@ Applicable AGENTS.md, docs/AGENTS.md, skills, documentation standards, existing 
 
 ## 38. Final Outcome
 
-AWAITING_DELIVERY: documentation structure standardization for nexsignvault/frontend is locally implemented and validated. The branch commit and pull request await delivery and CI review; the PR remains open for manual owner merge. No auto-merge is performed.
+AWAITING_DELIVERY: documentation structure standardization is implemented and validated on `feature/documentation-structure`; PR https://github.com/NexGlobalOrg/NexSignVault/pull/21 is open. Independent review and required CI for the final reviewed HEAD/base, plus manual owner merge, remain pending. No auto-merge is performed.
 
 ## 39. Validation Plan
 
 1. Verify audit snapshot removal preserves all referenced durable knowledge/unresolved findings in this record and permanent docs.
 2. Run focused documentation/repository governance validator tests with positive/negative cases for date/timestamp directories, prohibited naming, temporary snapshots, broken references and allowed conventional/sequential/excluded paths.
 3. Run documentation link/reference checks, README asset checks, skill discovery checks and canonical lint/format/typecheck/tests/coverage/build/full quality gates.
-4. Validate native FlowGraph workflow definitions and runtime/canonical parity.
-5. Deliver via atomic commit, PR, independent PR review and required CI; leave PR open for manual owner merge; record FlowGraph run IDs, commit SHAs, PR URLs, CI URLs and remaining limitations.
+4. Verify repository documentation references resolve and changed documentation contains no obsolete external-orchestration requirements.
+5. Deliver via atomic commit, PR, independent PR review and required CI; leave PR open for manual owner merge; record commit SHAs, PR URLs, CI URLs and remaining limitations.
 
 ## 40. Mandatory Implementation Workflow
 
@@ -232,6 +234,6 @@ Unresolved findings preserved from removed NexSignVault/frontend audit reports: 
 
 ## 42. Exact enforcement impact and rename exclusions
 
-Primary existing validators/tests to extend: `frontend/scripts/documentation/validate-documentation.mjs` and `validate-documentation.test.mjs` (required documentation paths/headings, docs structure/naming/no-empty-directory/broken-link/asset checks), `frontend/scripts/governance/validate-implementation-records.mjs` and test (implementation record naming/ownership), `frontend/scripts/governance/validate-quality-integrity.mjs` and test, `frontend/scripts/governance/validate-agent-instructions.mjs` and test (inventory path and references), `validate-skill-structure.mjs` and test, plus hardcoded path constants in `frontend/scripts/documentation/validate-design-governance.mjs`, `validate-documentation-design.mjs` and tests. Update `validate-documentation.mjs` `requiredStandardHeadings`, `requiredDocumentationFiles`, documentation-standard/screenshot-guide constants and tests to lowercase kebab-case paths. Update `agents.config.json` inventory path and tests when merging agent docs. Canonical commands: `pnpm lint`, `pnpm docs:check`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:coverage`, `pnpm quality`, root `make quality`/`make repository-check`; workspace FlowGraph validation/parity via `make -C organization flowgraph-check flowgraph-test`.
+Primary existing validators/tests to extend: `frontend/scripts/documentation/validate-documentation.mjs` and `validate-documentation.test.mjs` (required documentation paths/headings, docs structure/naming/no-empty-directory/broken-link/asset checks), `frontend/scripts/governance/validate-implementation-records.mjs` and test (implementation record naming/ownership), `frontend/scripts/governance/validate-quality-integrity.mjs` and test, `frontend/scripts/governance/validate-agent-instructions.mjs` and test (inventory path and references), `validate-skill-structure.mjs` and test, plus hardcoded path constants in `frontend/scripts/documentation/validate-design-governance.mjs`, `validate-documentation-design.mjs` and tests. Update `validate-documentation.mjs` `requiredStandardHeadings`, `requiredDocumentationFiles`, documentation-standard/screenshot-guide constants and tests to lowercase kebab-case paths. Update `agents.config.json` inventory path and tests when merging agent docs. Canonical commands: `pnpm lint`, `pnpm docs:check`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:coverage`, `pnpm quality`, root `make quality`/`make repository-check`.
 
 Rename/exclusion rules: ordinary `frontend/docs/` Markdown files become lowercase kebab-case (exceptions: `AGENTS.md`, `README.md`, `TEMPLATE.md`, numbered implementation-plan/ADR files, screenshots/assets). Reject date/timestamp/temporary milestone/snapshot basenames/directories. Legitimate enduring review documents such as documentation-review content retained inside merged `source-code-documentation.md` are allowed; no over-broad "review" rejection. Exclude `.git`, `node_modules`, `.tools`, generated/build/coverage/vendor/fixture directories and `graphify-out/` from documentation traversal. Update all audit README/COMPLIANCE/REMAINING_BLOCKERS cross-repo links by removing the snapshot; update motion skill reference and regenerate/validate `graphify-out` references before quality gates.

@@ -705,6 +705,24 @@ const strictKnipScript =
  */
 const looseKnipScript = "knip";
 
+/**
+ * Builds an isolated environment for fixture Git commands.
+ *
+ * @remarks
+ * Fixture repositories invoked from Husky hooks must not inherit the parent
+ * repository's Git hook variables.
+ *
+ * @returns Environment object suitable for isolated fixture Git commands.
+ *
+ */
+function isolatedGitEnvironment() {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
+  return environment;
+}
+
 describe("quality integrity checks", () => {
   it("requires explicit Vitest discovery without exclusions", () => {
     const file = "vitest.config.ts";
@@ -1142,11 +1160,15 @@ describe("quality integrity checks", () => {
     const deletedSourcePath = "frontend/src/deleted-source.ts";
 
     withRepositoryRoot((rootDirectory) => {
-      execFileSync("git", ["init", "--quiet"], { cwd: rootDirectory });
+      execFileSync("git", ["init", "--quiet"], {
+        cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
+      });
       mkdirSync("frontend/src", { recursive: true });
       writeFileSync(deletedSourcePath, emptyModuleFixtureSource);
       execFileSync("git", ["add", deletedSourcePath], {
         cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
       });
       rmSync(deletedSourcePath);
 
@@ -1474,9 +1496,13 @@ describe("quality integrity checks", () => {
   it("detects physically present root node_modules even when Git ignores it", () => {
     const findings = withRepositoryRoot((rootDirectory) => {
       mkdirSync("node_modules");
-      execFileSync("git", ["init", "--quiet"], { cwd: rootDirectory });
+      execFileSync("git", ["init", "--quiet"], {
+        cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
+      });
       execFileSync("git", ["check-ignore", "--no-index", "node_modules"], {
         cwd: rootDirectory,
+        env: isolatedGitEnvironment(),
         stdio: "ignore",
       });
 

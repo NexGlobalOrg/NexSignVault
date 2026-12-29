@@ -157,36 +157,28 @@ earlier active blocker in `remediation_of` and provides a substantive
 `remediation_reason`; earlier-only targets prevent circular remediation chains.
 Only the current `IMP-###` records participate in governance validation.
 
-## Workflow automation ownership
+## Repository tooling ownership
 
-OpenCode FlowGraph orchestration is centralized at the NexGlobal workspace level.
-NexSignVault has no `.flowgraph/` directory and no product-local FlowGraph
-dependency; its canonical quality commands remain fully executable without
-OpenCode, FlowGraph, or sibling repositories.
+Repository quality commands are self-contained and do not depend on external
+workflow orchestration or sibling repositories. `NexSignVault` owns its repository-specific
+tooling and OpenCode configuration; shared workspace/global configuration is
+outside this repository.
 
 ## Configuration ownership
 
 - **Global:** `~/.config/opencode/opencode.jsonc` owns user-global MCP servers,
   global plugins, and global agents/skills in `~/.config/opencode/`.
-- **Workspace:** `nex-workspace/opencode.jsonc` owns the pinned
-  `@alvarolorentedev/opencode-flowgraph@2.0.1` plugin and the shared skill
-  sources for the three product repositories.
-- **Repository:** this repository's root `opencode.jsonc` retains only the
-  repository-specific `./.github/skills` discovery source. Shared orchestration
-  keys such as `plugins` and global MCP servers must not be duplicated here.
-  Project-specific MCP integrations may still be configured under `mcp.servers`
-  when they are not shared global servers.
-
-The FlowGraph workflows live in the workspace `.flowgraph/` runtime directory,
-with a byte-identical canonical copy in the organization staging at
-`organization/workflows/workspace/`. NexSignVault keeps no local workflow
-definitions.
+- **Workspace:** `nex-workspace/opencode.jsonc` owns shared workspace
+  configuration and shared skill sources.
+- **Repository:** this repository's root `opencode.jsonc` retains only
+  repository-specific discovery. Shared orchestration keys such as `plugins`
+  and global MCP servers must not be duplicated here. Project-specific MCP
+  integrations may still be configured under `mcp.servers` when they are not
+  shared global servers.
 
 ## Validation
 
-Workflow schema validation and runtime/canonical parity are performed at the
-organization/workspace level using the pinned native FlowGraph CLI. The frontend
-quality pipeline validates only repository-specific configuration ownership and
-does not import or resolve the FlowGraph plugin.
+`pnpm lint` validates repository-specific configuration ownership, documentation
+references, and policy consistency without requiring external orchestration.
 
 See [repository hygiene](./repository-hygiene.md) and [quality gates](./quality-gates.md).

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import process from "node:process";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -85,6 +86,24 @@ const nameMismatchFinding = `${mismatchedSkillPath} metadata name must match its
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+/**
+ * Builds an isolated environment for fixture Git commands.
+ *
+ * @remarks
+ * Fixture repositories invoked from Husky hooks must not inherit the parent
+ * repository's Git hook variables.
+ *
+ * @returns Environment object suitable for isolated fixture Git commands.
+ *
+ */
+function isolatedGitEnvironment() {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
+  return environment;
+}
 
 describe("inspectSkillDocument", () => {
   it("accepts valid metadata, sections, and a compliant line count", () => {
@@ -218,6 +237,7 @@ describe("inspectSkillIndex", () => {
       created = true;
       const git = spawnSync("git", ["init", "--quiet"], {
         cwd: root,
+        env: isolatedGitEnvironment(),
       });
       expect(git.status).toBe(0);
       mkdirSync(".skill-check-fixture/frontend/scripts/governance", {

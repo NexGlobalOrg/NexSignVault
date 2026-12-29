@@ -172,8 +172,13 @@ function splitGitPaths(output) {
  *
  */
 function runGit(repositoryRoot, arguments_) {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
   return execFileSync("git", arguments_, {
     cwd: repositoryRoot,
+    env: environment,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();

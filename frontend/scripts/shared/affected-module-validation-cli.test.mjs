@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import process from "node:process";
 
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
@@ -153,6 +154,24 @@ function writeFixture(root, relativePath, content) {
 }
 
 /**
+ * Builds an isolated environment for fixture Git commands.
+ *
+ * @remarks
+ * Fixture repositories invoked from Husky hooks must not inherit the parent
+ * repository's Git hook variables.
+ *
+ * @returns Environment object suitable for isolated fixture Git commands.
+ *
+ */
+function isolatedGitEnvironment() {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
+  return environment;
+}
+
+/**
  * Runs one Git command in a fixture repository.
  *
  * @remarks
@@ -168,6 +187,7 @@ function writeFixture(root, relativePath, content) {
 function runGit(root, arguments_) {
   execFileSync("git", arguments_, {
     cwd: root,
+    env: isolatedGitEnvironment(),
     stdio: ["ignore", "pipe", "pipe"],
   });
 }
