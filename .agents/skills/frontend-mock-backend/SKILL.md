@@ -11,6 +11,10 @@ Use this workflow when changing `frontend/packages/mock-backend`, demo fixtures,
 browser-worker startup, mock persistence, mock API contracts, or the boundary
 between the web app and mock services.
 
+## Prerequisites
+
+Read `frontend/AGENTS.md`, `frontend/packages/mock-backend`, `frontend/scripts/build/verify-mock-isolation.mjs`, `frontend/package.json`, and API contracts under `contracts/`.
+
 ## Implementation workflow
 
 1. Read `frontend/packages/mock-backend/AGENTS.md`,
@@ -42,6 +46,14 @@ between the web app and mock services.
    behavior, persistence, and state isolation when the changed behavior
    affects those concerns, including UTC/date-only timezone behavior.
 
+## Prohibited patterns
+
+Do not leak mock workers, fixtures, markers, or dependencies into production assets, weaken isolation checks, use real services, or invoke browser/E2E suites.
+
+## Related skills
+
+`frontend-architecture`, `frontend-development`, `frontend-component-testing`, `frontend-quality-validation`.
+
 ## Validation and remediation
 
 - Run these pnpm commands from `frontend/`.
@@ -56,6 +68,10 @@ between the web app and mock services.
 - Resolve findings at their source. Do not hide mock dependencies or weaken
   production/demo boundaries to satisfy a checker.
 
+Validation scripts: `frontend/scripts/build/verify-mock-isolation.mjs`, `frontend/scripts/governance/validate-quality-integrity.mjs`.
+Configuration files: `frontend/package.json`, `frontend/vite.config.ts`.
+Regression tests: `frontend/scripts/build/verify-mock-isolation.test.mjs`, `frontend/scripts/governance/validate-quality-integrity.test.mjs`.
+
 ## Boundaries
 
 This skill owns the mock service and its runtime isolation. Use
@@ -63,3 +79,11 @@ This skill owns the mock service and its runtime isolation. Use
 ports and web feature composition, and
 [frontend-quality-validation](../frontend-quality-validation/SKILL.md) for check
 remediation.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record mock behavior changes, `pnpm --filter @nexsignvault/mock-backend typecheck`, its tests, web production/demo builds, isolation output, `pnpm lint:architecture`, `pnpm lint:dead-code`, and `pnpm quality`.

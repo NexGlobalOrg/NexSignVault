@@ -12,6 +12,10 @@ engineering, documentation, testing, security, or quality requirements. Do not
 use it for a single localized review that can be completed from a small set of
 files.
 
+## Prerequisites
+
+Read root and frontend AGENTS.md files, `.agents/AGENTS.md`, `frontend/docs/engineering` policies, `.agents/skills` catalog, `agents.config.json`, workflows, hooks, and configuration files.
+
 ## Implementation workflow
 
 1. Read the root `AGENTS.md` and each applicable instruction file along the
@@ -44,7 +48,7 @@ files.
 ## NexSignVault architecture checks
 
 - Verify monorepo ownership boundaries: repository governance (`.github/`,
-  `.agents/`, `.husky/`, `.serena/`, `.flowgraph/`, root AI configuration, root
+  `.agents/`, `.husky/`, `.serena/`, root AI configuration, root
   instructions, `Makefile`, and shared `contracts/`) stays at the root;
   application source, packages, mock backend, dependencies, lockfiles, scripts,
   lint/build/test configuration, docs, changelog, and implementation plans stay
@@ -72,6 +76,14 @@ files.
 - Every `SKILL.md` must have accurate activation guidance and no more than 200
   physical lines. Catalog and activation matrix must match discovered skills.
 
+## Prohibited patterns
+
+Do not claim compliance from docs alone, weaken gates, delete unidentified files, infer licenses/ownership, alter unrelated repositories, or treat structural checks as semantic proof.
+
+## Related skills
+
+`frontend-quality-validation`, `repository-governance`, `frontend-architecture`, `frontend-source-documentation`, `repository-release-validation`.
+
 ## Validation and remediation
 
 Use source, tests, configuration, build artifacts, and executed commands as
@@ -98,6 +110,12 @@ are verified.
 Refer to [frontend-quality-validation](../frontend-quality-validation/SKILL.md) for
 remediation of individual gate findings.
 
+Run from the repository root `make quality` and `make repository-check`; from `frontend/` run `pnpm agents:check`, `pnpm skills:check`, `pnpm implementation:validate`, and `pnpm quality` as applicable.
+
+Validation scripts: `frontend/scripts/governance/validate-agent-instructions.mjs`, `frontend/scripts/governance/validate-skill-structure.mjs`, `frontend/scripts/governance/validate-quality-integrity.mjs`.
+Configuration files: `Makefile`, `frontend/package.json`, `opencode.jsonc`, `agents.config.json`.
+Regression tests: `frontend/scripts/governance/validate-agent-instructions.test.mjs`, `frontend/scripts/governance/validate-skill-structure.test.mjs`.
+
 ## Boundaries
 
 This skill owns repository-wide evidence gathering and compliance findings. It
@@ -106,7 +124,7 @@ the requested scope.
 
 ## Permanent structural enforcement
 
-Verify root ownership (`.github`, agents/skills, `.husky`, editor/Serena/FlowGraph
+Verify root ownership (`.github`, agents/skills, `.husky`, editor/Serena
 configuration, `contracts/`, governance docs, Makefile) versus frontend
 application ownership (source, packages, dependencies/lockfiles, build/lint
 config, scripts, tests, docs, CHANGELOG, implementation plans) and future
@@ -117,3 +135,11 @@ misplaced documentation/plans, or prohibited generated artifact is accepted.
 ## Completion-state compliance
 
 Verify lifecycle evidence and sequencing: no completion declaration from a generated file or lint-only result; local quality does not prove remote delivery; blocked records state blocker and resolution action; awaiting-delivery records state the pending delivery action; strict prospective sequencing blocks later active or completed work behind an earlier active record unless every earlier blocker is named in documented non-circular remediation; legitimate blockers remain non-completed.
+
+## Definition of done
+
+The applicable checks, tests, documentation, and traceability evidence pass with existing thresholds intact; remaining visual or semantic limitations are recorded explicitly.
+
+## Evidence
+
+Record exact commands and outputs, verified findings with file evidence, corrections, unresolved blockers, Graphify freshness, and explicit automated-versus-semantic limits.

@@ -6,6 +6,7 @@ import process from "node:process";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  inspectDiscoveryConfiguration,
   inspectSkillDocument,
   inspectSkillIndex,
   runCheck,
@@ -52,6 +53,96 @@ const fixtureNames = {
  * Tests mutate its path or line count to exercise each validation boundary.
  *
  */
+/**
+ * Validation command shared by valid and mutated skill fixtures.
+ *
+ * @remarks
+ * It must match a script declared in the fixture package manifest.
+ *
+ */
+const validValidationCommand = "Run `pnpm test` and fix checks.";
+/**
+ * Demo activation text shared by valid and mutated skill fixtures.
+ *
+ * @remarks
+ * Mutations replace it to exercise obsolete-path and FlowGraph detection.
+ *
+ */
+const demoActivationText = "Use for the demo workflow.";
+/**
+ * Expected finding for obsolete skill paths in skill content.
+ *
+ * @remarks
+ * Shared by direct and subprocess validation assertions.
+ *
+ */
+const obsoleteSkillPathFinding = "references an obsolete skill path";
+/**
+ * Expected finding for retired FlowGraph guidance in skill content.
+ *
+ * @remarks
+ * Shared by direct and subprocess validation assertions.
+ *
+ */
+const obsoleteFlowGraphFinding =
+  "must not reference obsolete FlowGraph guidance.";
+/**
+ * Required evidence heading shared by valid and mutated fixtures.
+ *
+ * @remarks
+ * Mutations remove this heading to verify structural enforcement.
+ *
+ */
+const evidenceHeading = "## Evidence";
+/**
+ * Final lifecycle phase used in matrix completeness tests.
+ *
+ * @remarks
+ * Removing it proves missing-phase detection.
+ *
+ */
+const finalLifecyclePhase = "Post-merge verification";
+/**
+ * Reference declaration lines shared by valid and mutated skill fixtures.
+ *
+ * @remarks
+ * Mutations remove or invalidate these lines to verify reference governance.
+ *
+ */
+const validationScriptsLine =
+  "Validation scripts: `frontend/scripts/sample.mjs`.";
+/**
+ * Valid configuration reference declaration shared by skill fixtures.
+ *
+ * @remarks
+ * Mutations remove it to prove missing-declaration detection.
+ *
+ */
+const configurationFilesLine = "Configuration files: `frontend/package.json`.";
+/**
+ * Valid regression test reference declaration shared by skill fixtures.
+ *
+ * @remarks
+ * Mutations remove it to prove missing-declaration detection.
+ *
+ */
+const regressionTestsLine =
+  "Regression tests: `frontend/tests/sample.test.mjs`.";
+/**
+ * Minimal module source written into fixture script and test files.
+ *
+ * @remarks
+ * Shared by the sample validation script and regression test fixtures.
+ *
+ */
+const sampleModuleSource = "export {};\n";
+/**
+ * Valid skill fixture containing every required section and command.
+ *
+ * @remarks
+ * Tests mutate individual sections, commands, and paths.
+ *
+ */
 const validSkill = [
   "---",
   `name: ${fixtureNames.demo}`,
@@ -62,20 +153,99 @@ const validSkill = [
   "",
   fixtureNames.activationHeading,
   "",
-  "Use for the demo workflow.",
+  demoActivationText,
+  "",
+  "## Prerequisites",
+  "",
+  "Read the canonical documentation.",
   "",
   "## Implementation workflow",
   "",
   "Follow the implementation steps.",
   "",
+  "## Prohibited patterns",
+  "",
+  "Do not suppress gates.",
+  "",
+  "## Related skills",
+  "",
+  "Use a related skill when boundaries change.",
+  "",
   "## Validation and remediation",
   "",
-  "Run and fix checks.",
+  validValidationCommand,
+  "",
+  validationScriptsLine,
+  "",
+  configurationFilesLine,
+  "",
+  regressionTestsLine,
   "",
   "## Boundaries",
   "",
   "Use another skill for other work.",
+  "",
+  "## Definition of done",
+  "",
+  "Applicable checks pass and evidence is recorded.",
+  "",
+  evidenceHeading,
+  "",
+  "Record commands, results, and limitations.",
 ].join("\n");
+/**
+ * Lifecycle phases required in the activation matrix fixture.
+ *
+ * @remarks
+ * The matrix fixture derives its rows from this list.
+ *
+ */
+const lifecyclePhases = [
+  "Initial analysis",
+  "Architecture discovery",
+  "Implementation planning",
+  "Independent plan review",
+  "Branch preparation",
+  "Implementation",
+  "Unit testing",
+  "Independent implementation review",
+  "Documentation",
+  "Security review",
+  "Canonical quality validation",
+  "Commit preparation",
+  "Pull request creation",
+  "Independent PR review",
+  "CI validation",
+  finalLifecyclePhase,
+];
+/**
+ * Valid activation matrix fixture including every lifecycle phase.
+ *
+ * @remarks
+ * The catalog link and lifecycle rows keep the fixture self-consistent.
+ *
+ */
+const validActivationMatrix = `[Demo](./${fixtureNames.demo}/SKILL.md)\n\n## Lifecycle activation\n${lifecyclePhases.map((phase) => `- ${phase}`).join("\n")}\n`;
+/**
+ * Valid traceability document fixture containing required matrix markers.
+ *
+ * @remarks
+ * Tests replace it with incomplete content to verify marker enforcement.
+ *
+ */
+const validTraceabilityDocument = [
+  "| Requirement | Owning skill | Enforcement | Positive and negative tests |",
+  "## Automated vs semantic validation",
+].join("\n");
+/**
+ * Repository-relative path to the traceability fixture file.
+ *
+ * @remarks
+ * The path mirrors the canonical frontend documentation location.
+ *
+ */
+const traceabilityFixturePath =
+  "node_modules/.skill-check-fixture/frontend/docs/engineering/skill-validation-traceability.md";
 /**
  * Repository path used to verify metadata-to-directory consistency.
  *
@@ -183,6 +353,56 @@ describe("inspectSkillDocument", () => {
     ).toEqual([]);
   });
 
+  it("rejects obsolete paths and FlowGraph guidance in skill documents", () => {
+    const content = validSkill.replace(
+      demoActivationText,
+      "Use .github/skills and FlowGraph.",
+    );
+    const findings = inspectSkillDocument(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md`,
+      content,
+    ).findings.join("\n");
+
+    expect(findings).toContain(obsoleteSkillPathFinding);
+    expect(findings).toContain(obsoleteFlowGraphFinding);
+  });
+
+  it("requires the complete standardized section contract", () => {
+    const content = validSkill.replace(evidenceHeading, "## Other");
+    const findings = inspectSkillDocument(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md`,
+      content,
+    ).findings;
+
+    expect(findings).toContain(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md is missing the required section "${evidenceHeading}".`,
+    );
+  });
+
+  it("requires validation, configuration and regression test declarations", () => {
+    const content = validSkill.replace(configurationFilesLine, "");
+    const findings = inspectSkillDocument(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md`,
+      content,
+    ).findings;
+
+    expect(findings).toContain(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md is missing Configuration files declarations.`,
+    );
+  });
+
+  it("rejects metadata without a description value", () => {
+    const content = validSkill.replace(`${fixtureNames.descriptionLine}\n`, "");
+    const findings = inspectSkillDocument(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md`,
+      content,
+    ).findings;
+
+    expect(findings).toContain(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md must declare a non-empty description.`,
+    );
+  });
+
   it("counts a final newline correctly at the 200-line boundary", () => {
     const path = `.agents/skills/${fixtureNames.demo}/SKILL.md`;
     const lineCount = validSkill.split("\n").length;
@@ -192,6 +412,45 @@ describe("inspectSkillDocument", () => {
     expect(
       inspectSkillDocument(path, `${exactly200}extra\n`).findings,
     ).toContain(`${path} exceeds the 200-physical-line limit.`);
+  });
+});
+
+describe("inspectDiscoveryConfiguration", () => {
+  it("rejects non-string, duplicate, conflicting, and remote skill entries", () => {
+    const canonicalSource = "./.agents/skills";
+    const findings = inspectDiscoveryConfiguration(
+      JSON.stringify({
+        skills: [
+          123,
+          canonicalSource,
+          canonicalSource,
+          "./skills",
+          "https://example.invalid/skills",
+        ],
+      }),
+    ).join("\n");
+
+    expect(findings).toContain(
+      "Root opencode.jsonc skills entries must be strings.",
+    );
+    expect(findings).toContain(
+      `Root opencode.jsonc has duplicate skill source: ${canonicalSource}`,
+    );
+    expect(findings).toContain(
+      "Root opencode.jsonc has conflicting local skill source: ./skills",
+    );
+    expect(findings).not.toContain(
+      "conflicting local skill source: https://example.invalid/skills",
+    );
+  });
+
+  it("reports missing skills arrays and malformed JSON", () => {
+    expect(inspectDiscoveryConfiguration("{}").join("\n")).toContain(
+      "Root opencode.jsonc must declare a skills array.",
+    );
+    expect(inspectDiscoveryConfiguration("{").join("\n")).toContain(
+      "Root opencode.jsonc has invalid JSON:",
+    );
   });
 });
 
@@ -208,15 +467,19 @@ describe("inspectSkillIndex", () => {
 
   describe("skill checker process", () => {
     let created = false;
-    const root = ".skill-check-fixture";
+    const root = "node_modules/.skill-check-fixture";
     const scriptPath =
-      ".skill-check-fixture/frontend/scripts/governance/validate-skill-structure.mjs";
-    const catalogPath = ".skill-check-fixture/.agents/skills/README.md";
+      "node_modules/.skill-check-fixture/frontend/scripts/governance/validate-skill-structure.mjs";
+    const catalogPath =
+      "node_modules/.skill-check-fixture/.agents/skills/README.md";
     const matrixPath =
-      ".skill-check-fixture/.agents/skills/SKILL_ACTIVATION.md";
+      "node_modules/.skill-check-fixture/.agents/skills/SKILL_ACTIVATION.md";
     const skillPath =
-      ".skill-check-fixture/.agents/skills/frontend-demo-skill/SKILL.md";
-    const discoveryConfigPath = ".skill-check-fixture/opencode.jsonc";
+      "node_modules/.skill-check-fixture/.agents/skills/frontend-demo-skill/SKILL.md";
+    const discoveryConfigPath =
+      "node_modules/.skill-check-fixture/opencode.jsonc";
+    const packageManifestPath =
+      "node_modules/.skill-check-fixture/frontend/package.json";
 
     afterEach(() => {
       if (created) rmSync(root, { recursive: true, force: true });
@@ -228,33 +491,57 @@ describe("inspectSkillIndex", () => {
      *
      * @remarks
      * The checker resolves its repository root relative to its copied path.
+     * The fixture lives under node_modules so documentation scans ignore it.
      *
      * @returns Absolute path to the copied checker.
      *
      */
     function createFixture() {
-      mkdirSync(root);
+      rmSync(root, { recursive: true, force: true });
       created = true;
+      mkdirSync(
+        "node_modules/.skill-check-fixture/frontend/scripts/governance",
+        {
+          recursive: true,
+        },
+      );
+      mkdirSync(
+        "node_modules/.skill-check-fixture/.agents/skills/frontend-demo-skill",
+        { recursive: true },
+      );
       const git = spawnSync("git", ["init", "--quiet"], {
         cwd: root,
         env: isolatedGitEnvironment(),
       });
       expect(git.status).toBe(0);
-      mkdirSync(".skill-check-fixture/frontend/scripts/governance", {
-        recursive: true,
-      });
-      mkdirSync(".skill-check-fixture/.agents/skills/frontend-demo-skill", {
-        recursive: true,
-      });
       copyFileSync(
         "scripts/governance/validate-skill-structure.mjs",
         scriptPath,
       );
       const index = `[Demo](./${fixtureNames.demo}/SKILL.md)\n`;
       writeFileSync(catalogPath, index);
-      writeFileSync(matrixPath, index);
+      writeFileSync(matrixPath, validActivationMatrix);
       writeFileSync(skillPath, validSkill);
       writeFileSync(discoveryConfigPath, '{"skills":["./.agents/skills"]}\n');
+      mkdirSync("node_modules/.skill-check-fixture/frontend", {
+        recursive: true,
+      });
+      writeFileSync(packageManifestPath, '{"scripts":{"test":"vitest run"}}\n');
+      writeFileSync(
+        "node_modules/.skill-check-fixture/frontend/scripts/sample.mjs",
+        sampleModuleSource,
+      );
+      mkdirSync("node_modules/.skill-check-fixture/frontend/tests", {
+        recursive: true,
+      });
+      writeFileSync(
+        "node_modules/.skill-check-fixture/frontend/tests/sample.test.mjs",
+        sampleModuleSource,
+      );
+      mkdirSync("node_modules/.skill-check-fixture/frontend/docs/engineering", {
+        recursive: true,
+      });
+      writeFileSync(traceabilityFixturePath, validTraceabilityDocument);
       return resolve(scriptPath);
     }
 
@@ -303,6 +590,73 @@ describe("inspectSkillIndex", () => {
       expect(result.stderr).toContain('is missing skill "frontend-demo-skill"');
     });
 
+    it("rejects unknown validation commands, obsolete paths, and FlowGraph guidance", () => {
+      const script = createFixture();
+      writeFileSync(
+        skillPath,
+        validSkill
+          .replace(
+            validValidationCommand,
+            "Run `pnpm missing-gate`. See .github/skills and FlowGraph.",
+          )
+          .replace(evidenceHeading, "## Other"),
+      );
+      const result = run(script);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        'references unknown validation command "pnpm missing-gate".',
+      );
+      expect(result.stderr).toContain(obsoleteSkillPathFinding);
+      expect(result.stderr).toContain(obsoleteFlowGraphFinding);
+      expect(result.stderr).toContain(
+        `missing the required section "${evidenceHeading}"`,
+      );
+    });
+
+    it("rejects incomplete lifecycle activation and traceability markers", () => {
+      const script = createFixture();
+      writeFileSync(
+        matrixPath,
+        validActivationMatrix.replace(finalLifecyclePhase, "Done"),
+      );
+      writeFileSync(traceabilityFixturePath, "Documentation only.\n");
+      const result = run(script);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        `missing lifecycle phase "${finalLifecyclePhase}"`,
+      );
+      expect(result.stderr).toContain(
+        'frontend/docs/engineering/skill-validation-traceability.md is missing "Owning skill"',
+      );
+      expect(result.stderr).toContain(
+        'frontend/docs/engineering/skill-validation-traceability.md is missing "Automated vs semantic validation"',
+      );
+    });
+
+    it("rejects missing or nonexistent skill reference declarations", () => {
+      const script = createFixture();
+      writeFileSync(
+        skillPath,
+        validSkill
+          .replace(
+            validationScriptsLine,
+            "Validation scripts: `frontend/scripts/missing.mjs`.",
+          )
+          .replace(configurationFilesLine, ""),
+      );
+      const result = run(script);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        ".agents/skills/frontend-demo-skill/SKILL.md references missing validation scripts path frontend/scripts/missing.mjs.",
+      );
+      expect(result.stderr).toContain(
+        ".agents/skills/frontend-demo-skill/SKILL.md is missing Configuration files declarations.",
+      );
+    });
+
     it("fails when no skills are discovered even if both indexes are empty", () => {
       const script = createFixture();
       rmSync(skillPath);
@@ -318,9 +672,11 @@ describe("inspectSkillIndex", () => {
 
     it("rejects reserved backend- skill names before a backend application exists", () => {
       const script = createFixture();
-      mkdirSync(".skill-check-fixture/.agents/skills/backend-example");
+      mkdirSync(
+        "node_modules/.skill-check-fixture/.agents/skills/backend-example",
+      );
       writeFileSync(
-        ".skill-check-fixture/.agents/skills/backend-example/SKILL.md",
+        "node_modules/.skill-check-fixture/.agents/skills/backend-example/SKILL.md",
         validSkill.replace(
           `name: ${fixtureNames.demo}`,
           "name: backend-example",
@@ -336,9 +692,11 @@ describe("inspectSkillIndex", () => {
 
     it("reports duplicated metadata names across different skill directories", () => {
       const script = createFixture();
-      mkdirSync(".skill-check-fixture/.agents/skills/frontend-other-skill");
+      mkdirSync(
+        "node_modules/.skill-check-fixture/.agents/skills/frontend-other-skill",
+      );
       writeFileSync(
-        ".skill-check-fixture/.agents/skills/frontend-other-skill/SKILL.md",
+        "node_modules/.skill-check-fixture/.agents/skills/frontend-other-skill/SKILL.md",
         validSkill,
       );
       const result = run(script);
@@ -352,11 +710,12 @@ describe("inspectSkillIndex", () => {
 
     it("rejects conflicting skill definitions outside canonical .agents/skills", () => {
       const script = createFixture();
-      mkdirSync(".skill-check-fixture/.opencode/skills/frontend-demo-skill", {
-        recursive: true,
-      });
+      mkdirSync(
+        "node_modules/.skill-check-fixture/.opencode/skills/frontend-demo-skill",
+        { recursive: true },
+      );
       writeFileSync(
-        ".skill-check-fixture/.opencode/skills/frontend-demo-skill/SKILL.md",
+        "node_modules/.skill-check-fixture/.opencode/skills/frontend-demo-skill/SKILL.md",
         validSkill,
       );
       const result = run(script);
@@ -399,6 +758,61 @@ describe("inspectSkillIndex", () => {
       expect(result.stderr).toContain(
         "must not duplicate shared global MCP server: playwright",
       );
+    });
+
+    it("reports missing package manifests and empty script collections", () => {
+      let script = createFixture();
+      rmSync(packageManifestPath);
+      let result = run(script);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        "frontend/package.json is required for skill command validation.",
+      );
+
+      script = createFixture();
+      writeFileSync(packageManifestPath, "{}\n");
+      result = run(script);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        'references unknown validation command "pnpm test".',
+      );
+    });
+
+    it("reports a missing activation matrix", () => {
+      const script = createFixture();
+      rmSync(matrixPath);
+      const result = run(script);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        "Could not read required repository file: .agents/skills/SKILL_ACTIVATION.md",
+      );
+    });
+
+    it("reports a missing traceability document", () => {
+      const script = createFixture();
+      rmSync(traceabilityFixturePath);
+      const result = run(script);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        "Could not read required repository file: frontend/docs/engineering/skill-validation-traceability.md",
+      );
+    });
+
+    it("ignores built-in pnpm commands when validating script references", () => {
+      const script = createFixture();
+      writeFileSync(
+        skillPath,
+        validSkill.replace(
+          validValidationCommand,
+          "Run `pnpm install --frozen-lockfile`, `pnpm exec vitest run`, and `pnpm test`.",
+        ),
+      );
+      const result = run(script);
+
+      expect(result.status).toBe(0);
+      expect(result.stderr).toBe("");
     });
 
     it("fails explicitly when a required index cannot be read", () => {
