@@ -137,11 +137,11 @@ Extend `validate-skill-structure.test.mjs` with fixtures covering complete skill
 
 ## 29. Actual Unit Test Results
 
-2026-12-29: `pnpm exec vitest run scripts/governance/validate-skill-structure.test.mjs` passed (1 file / 35 tests); focused documentation and governance tests passed. Full `make quality` passed: package test suites 6 files / 23 tests, 8 files / 52 tests, 18 files / 95 tests, 16 files / 202 tests, and 105 files / 693 tests (totals: 153 files / 1,065 tests).
+2026-12-29: `pnpm exec vitest run scripts/governance/validate-skill-structure.test.mjs` passed (1 file / 37 tests); focused documentation and governance tests passed. Full `make quality` passed: package test suites 6 files / 23 tests, 8 files / 52 tests, 18 files / 95 tests, 16 files / 202 tests, and 105 files / 695 tests (totals: 153 files / 1,067 tests).
 
 ## 30. Quality Gate Results
 
-2026-12-29: `make quality` exited 0: lint (governance, quality-integrity zero suppressions, ESLint zero warnings, Stylelint, agents and skills checks, design, architecture, duplicates, dead code), Prettier check, typecheck, coverage (statements 92.88%, branches 85.2%, functions 94.38%, lines 93.42%), production build, and mock-isolation verification passed. `make repository-check` exited 0 (`quality:no-suppressions`, `agents:check`, `skills:check`, formatting); all 11 skills are within the 200-line limit and no FlowGraph reference or legacy skill path remains in `.agents/skills`. The FlowGraph-removal PR remains a separate dependency for repository-wide historical references.
+2026-12-29: `make quality` exited 0: lint (governance, quality-integrity zero suppressions, ESLint zero warnings, Stylelint, agents and skills checks, design, architecture, duplicates, dead code), Prettier check, typecheck, coverage (statements 92.86%, branches 85.14%, functions 94.4%, lines 93.42%), production build, and mock-isolation verification passed. `make repository-check` exited 0 (`quality:no-suppressions`, `agents:check`, `skills:check`, formatting); all 11 skills are within the 200-line limit and no FlowGraph reference or legacy skill path remains in `.agents/skills`. Every skill declares Validation scripts, Configuration files and Regression tests with existing repository-relative paths; missing declarations and missing paths are rejected by skill validation with positive/negative coverage. The FlowGraph-removal PR remains a separate dependency for repository-wide historical references.
 
 ## 31. Migration and Compatibility
 
@@ -161,11 +161,13 @@ Historical FlowGraph references in other active PRs and baseline records are own
 
 ## 35. Implementation Deviations
 
-Validator additionally rejects obsolete legacy skill paths and retired FlowGraph guidance in skills, validates pnpm scripts referenced by skills against `frontend/package.json`, requires 16 lifecycle phases, and requires traceability matrix markers. Coverage was raised above the branch threshold by adding validator branch tests rather than lowering thresholds. The skill process fixture moved under `node_modules/.skill-check-fixture` so its temporary repository cannot collide with documentation scans.
+Validator additionally rejects obsolete legacy skill paths and retired FlowGraph guidance in skills, validates pnpm scripts referenced by skills against `frontend/package.json`, requires explicit Validation scripts, Configuration files and Regression tests declarations whose repository-relative paths exist, requires 16 lifecycle phases, and requires traceability matrix markers. The explicit reference declarations close the review gap where skills named commands without naming their governing scripts, configuration and regression tests. Coverage was raised above the branch threshold by adding validator branch tests rather than lowering thresholds. The skill process fixture moved under `node_modules/.skill-check-fixture` so its temporary repository cannot collide with documentation scans.
 
 ## 36. Implementation Progress
 
 2026-12-29: Created plan and changelog entry before edits; standardized all 11 skills, updated catalog and lifecycle activation matrix, added the traceability matrix, extended validator and tests, corrected lint/coverage findings, and reran canonical gates. Atomic commit `e7050cf` is on `chore/skill-standards-traceability`; PR https://github.com/NexGlobalOrg/NexSignVault/pull/25 is open against the stacked `.agents` migration branch `chore/repository-skill-agent-ownership` (PR #24). Independent review, required CI and owner-controlled merge remain pending.
+
+2026-12-29: Review gap closure added Validation scripts, Configuration files and Regression tests declarations to every skill and extended skill validation/tests to require non-empty declarations and existing repository-relative paths; no gate was weakened.
 
 ## 37. Related Resources
 

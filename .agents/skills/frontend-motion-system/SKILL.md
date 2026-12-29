@@ -65,6 +65,10 @@ Do not use `transition: all`, ad-hoc durations, fake progress, timer-based busin
 - Do not add E2E/browser automation or publish, commit, or push without
   explicit user authorization.
 
+Validation scripts: `frontend/scripts/documentation/validate-design-governance.mjs`, `frontend/scripts/design/validate-css-semantic-colors.mjs`.
+Configuration files: `frontend/.stylelintrc.json`, `frontend/vitest.config.ts`.
+Regression tests: `frontend/scripts/design/validate-css-semantic-colors.test.mjs`, `frontend/src/app/components/AppOverlayLayers.test.tsx`.
+
 ## Boundaries
 
 This skill owns motion integration only. Use

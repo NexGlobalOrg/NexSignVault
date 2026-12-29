@@ -80,6 +80,10 @@ or reintroduce vendored tarballs.
 
 Run from `frontend/`: `pnpm install --frozen-lockfile`, `pnpm quality`, and `pnpm implementation:validate`; run root `make repository-check` after dependency or registry changes.
 
+Validation scripts: `frontend/scripts/governance/validate-quality-integrity.mjs`.
+Configuration files: `frontend/package.json`, `frontend/pnpm-lock.yaml`, `.github/workflows/quality.yml`.
+Regression tests: `frontend/scripts/governance/validate-quality-integrity.test.mjs`, `frontend/scripts/governance/validate-agent-instructions.test.mjs`.
+
 ## Boundaries
 
 This skill owns NexSignVault's consumer-side package release rules. It does not

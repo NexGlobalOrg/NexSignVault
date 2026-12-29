@@ -110,6 +110,10 @@ Do not cross feature-private boundaries, import infrastructure into presentation
 
 Run from `frontend/`: `pnpm lint`, `pnpm lint:architecture`, `pnpm typecheck`, focused tests, and `pnpm quality`; run root `make quality` when root contracts or tooling change.
 
+Validation scripts: `frontend/scripts/governance/validate-quality-integrity.mjs`, `frontend/scripts/shared/affected-module-validation.mjs`.
+Configuration files: `frontend/.dependency-cruiser.mjs`, `frontend/eslint.config.mjs`, `frontend/package.json`.
+Regression tests: `frontend/scripts/governance/validate-quality-integrity.test.mjs`, `frontend/scripts/shared/affected-module-validation.test.mjs`.
+
 ## Boundaries
 
 This skill owns web feature structure and presentation boundaries. Use

@@ -65,6 +65,10 @@ Do not add implementation comments, TODO/FIXME, lint suppressions, inaccurate do
 
 Run from `frontend/`: `pnpm lint`, `pnpm docs:check`, `pnpm typecheck`, and applicable tests; run root `make quality` when root governance or tooling changes.
 
+Validation scripts: `frontend/scripts/governance/validate-quality-integrity.mjs`, `frontend/scripts/documentation/validate-documentation.mjs`.
+Configuration files: `frontend/eslint.config.mjs`, `frontend/tsconfig.app.json`.
+Regression tests: `frontend/scripts/documentation/validate-documentation.test.mjs`, `frontend/scripts/governance/validate-quality-integrity.test.mjs`.
+
 ## Boundaries
 
 This skill owns source-code documentation quality, not architectural

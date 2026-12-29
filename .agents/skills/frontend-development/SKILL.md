@@ -62,6 +62,10 @@ Do not fabricate progress or readiness, bypass API contracts, hard-code sensitiv
 
 Run from `frontend/`: `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage`, `pnpm build`, and `pnpm quality`; run root `make quality` when shared policies or root files change.
 
+Validation scripts: `frontend/scripts/governance/validate-quality-integrity.mjs`, `frontend/scripts/build/verify-mock-isolation.mjs`.
+Configuration files: `frontend/package.json`, `frontend/vitest.config.ts`, `.github/workflows/quality.yml`.
+Regression tests: `frontend/src/app/navigation.test.ts`, `frontend/src/app/initialization/initialization-coordinator.test.ts`.
+
 ## Boundaries
 
 This skill coordinates product evidence and journeys; it does not replace

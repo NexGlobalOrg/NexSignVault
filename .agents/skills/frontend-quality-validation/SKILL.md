@@ -80,6 +80,10 @@ Do not add suppressions, disable rules, lower thresholds or severities, skip tes
   centralized policy, report evidence and request explicit approval. Do not
   manufacture compliance.
 
+Validation scripts: `frontend/scripts/governance/validate-quality-integrity.mjs`, `frontend/scripts/governance/validate-skill-structure.mjs`, `frontend/scripts/governance/validate-agent-instructions.mjs`.
+Configuration files: `frontend/package.json`, `Makefile`, `frontend/eslint.config.mjs`.
+Regression tests: `frontend/scripts/governance/validate-quality-integrity.test.mjs`, `frontend/scripts/governance/validate-skill-structure.test.mjs`.
+
 ## Boundaries
 
 This skill owns remediation of a concrete quality finding. Use

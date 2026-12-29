@@ -67,6 +67,10 @@ Do not skip or focus tests, weaken assertions, relax coverage thresholds (90% st
   [frontend quality validation](../frontend-quality-validation/SKILL.md) and
   record actual command results in the implementation record.
 
+Validation scripts: `frontend/scripts/shared/affected-module-validation.mjs`, `frontend/scripts/governance/validate-quality-integrity.mjs`.
+Configuration files: `frontend/vitest.config.ts`, `frontend/vitest.base.config.ts`, `frontend/package.json`.
+Regression tests: `frontend/scripts/shared/affected-module-validation.test.mjs`, `frontend/src/app/navigation.test.ts`.
+
 ## Boundaries
 
 - This skill owns frontend unit and component test design and execution. It

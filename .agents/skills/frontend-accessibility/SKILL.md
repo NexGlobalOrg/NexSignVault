@@ -170,17 +170,18 @@ declaring UI work complete and record its result in the plan/changelog:
 
 - Run focused unit tests, lint, typecheck, build, and quality. `pnpm design:check`
   must confirm the canonical requirements remain present.
-- Perform and record a **visual self-review** against the measurable visual
-  standards, approved Nex UI Storybook examples, and anti-pattern catalog before
-  declaring UI work complete; passing lint, types, build, or unit tests is not
-  visual acceptance. Inspect long content and populated action groups for one
-  primary action, consistent padding/radius, aligned metadata, restrained accent
-  color, and recoverable behavior; fix root layout defects instead of hiding
-  overflow, keep scrolling tables in bounded containers, never add E2E or
-  visual-regression suites, and report inspected screens, viewports, themes,
-  states, and screenshot evidence or explicit uninspected limitations.
+- Perform and record a **visual self-review** against measurable standards,
+  approved Storybook examples, and anti-patterns before declaring UI work
+  complete; lint/types/build/tests are not visual acceptance. Check one primary
+  action, consistent geometry, restrained accent, recoverable behavior, root
+  layout fixes, bounded table scrolling, no E2E suites, and explicit inspected
+  viewport/theme/state evidence or limitations.
 
 Run from `frontend/`: `pnpm design:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm quality`; record the rendered visual quality gate outcome and any uninspected state.
+
+Validation scripts: `frontend/scripts/documentation/validate-design-governance.mjs`.
+Configuration files: `frontend/eslint.config.mjs`, `frontend/.stylelintrc.json`, `frontend/vitest.config.ts`.
+Regression tests: `frontend/scripts/documentation/validate-design-governance.test.mjs`, `frontend/scripts/design/validate-css-semantic-colors.test.mjs`.
 
 ## Boundaries
 

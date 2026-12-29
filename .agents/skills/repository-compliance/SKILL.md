@@ -112,6 +112,10 @@ remediation of individual gate findings.
 
 Run from the repository root `make quality` and `make repository-check`; from `frontend/` run `pnpm agents:check`, `pnpm skills:check`, `pnpm implementation:validate`, and `pnpm quality` as applicable.
 
+Validation scripts: `frontend/scripts/governance/validate-agent-instructions.mjs`, `frontend/scripts/governance/validate-skill-structure.mjs`, `frontend/scripts/governance/validate-quality-integrity.mjs`.
+Configuration files: `Makefile`, `frontend/package.json`, `opencode.jsonc`, `agents.config.json`.
+Regression tests: `frontend/scripts/governance/validate-agent-instructions.test.mjs`, `frontend/scripts/governance/validate-skill-structure.test.mjs`.
+
 ## Boundaries
 
 This skill owns repository-wide evidence gathering and compliance findings. It

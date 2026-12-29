@@ -107,6 +107,19 @@ const pnpmBuiltinCommands = new Set([
   "why",
 ]);
 /**
+ * Reference labels every repository skill must declare.
+ *
+ * @remarks
+ * Each declaration must reference at least one existing repository-relative
+ * validation script, configuration file, or regression test.
+ *
+ */
+const requiredSkillReferenceLabels = [
+  "Validation scripts",
+  "Configuration files",
+  "Regression tests",
+];
+/**
  * Allowed ownership prefixes for repository-owned skill names.
  *
  * @remarks
@@ -284,6 +297,7 @@ export function inspectSkillDocument(fileName, content) {
     ...metadataFindings,
     ...inspectSkillMetadata(fileName, expectedName, metadata),
     ...inspectSkillSections(fileName, content),
+    ...inspectSkillReferenceDeclarations(fileName, content),
     ...inspectSkillReferencePolicy(fileName, content),
   ];
 
@@ -315,6 +329,62 @@ function inspectSkillReferencePolicy(fileName, content) {
     findings.push(
       `${fileName} must not reference obsolete FlowGraph guidance.`,
     );
+  }
+  return findings;
+}
+
+/**
+ * Finds one non-empty skill reference declaration by label.
+ *
+ * @remarks
+ * Declaration lines use the exact prefix `<label>:` and contain backticked
+ * repository-relative paths.
+ *
+ * @param content - Complete skill document.
+ *
+ * @param label - Required declaration label.
+ *
+ * @returns Trimmed declaration text, or undefined when absent or empty.
+ *
+ */
+function findSkillReferenceDeclaration(content, label) {
+  const prefix = `${label}:`;
+  const line = content
+    .split(/\r?\n/)
+    .find((candidate) => candidate.startsWith(prefix));
+  const value = line?.slice(prefix.length).trim();
+  return value === "" ? undefined : value;
+}
+
+/**
+ * Validates that a skill declares validation, configuration and test references.
+ *
+ * @remarks
+ * Declaration presence and backticked token requirements are checked here;
+ * repository path existence is checked against the real repository in
+ * `runCheck`.
+ *
+ * @param fileName - Repository-relative skill document path.
+ *
+ * @param content - Complete skill document.
+ *
+ * @returns Findings for missing or empty reference declarations.
+ *
+ */
+function inspectSkillReferenceDeclarations(fileName, content) {
+  const findings = [];
+  for (const label of requiredSkillReferenceLabels) {
+    const declaration = findSkillReferenceDeclaration(content, label);
+    if (declaration === undefined) {
+      findings.push(`${fileName} is missing ${label} declarations.`);
+      continue;
+    }
+    const referencedPaths = [...declaration.matchAll(/`([^`]+)`/g)];
+    if (referencedPaths.length === 0) {
+      findings.push(
+        `${fileName} ${label} must reference at least one repository path.`,
+      );
+    }
   }
   return findings;
 }
@@ -838,6 +908,54 @@ function inspectSkillCommands(skillFiles) {
 }
 
 /**
+ * Verifies declared skill reference paths for one skill document.
+ *
+ * @remarks
+ * Paths are interpreted relative to the repository root.
+ *
+ * @param fileName - Repository-relative skill document path.
+ *
+ * @param content - Complete skill document.
+ *
+ * @returns Findings for missing referenced paths.
+ *
+ */
+function inspectSkillReferencePathsForFile(fileName, content) {
+  const findings = [];
+  for (const label of requiredSkillReferenceLabels) {
+    const declaration = findSkillReferenceDeclaration(content, label);
+    if (declaration === undefined) continue;
+    for (const match of declaration.matchAll(/`([^`]+)`/g)) {
+      const referencedPath = match[1];
+      if (!ts.sys.fileExists(resolve(repositoryRoot, referencedPath))) {
+        findings.push(
+          `${fileName} references missing ${label.toLowerCase()} path ${referencedPath}.`,
+        );
+      }
+    }
+  }
+  return findings;
+}
+
+/**
+ * Verifies that skill reference declarations point at existing repository paths.
+ *
+ * @remarks
+ * Paths are interpreted relative to the repository root, independent of the
+ * frontend workspace where the command may run.
+ *
+ * @param skillFiles - Repository-relative skill document paths.
+ *
+ * @returns Findings for missing referenced validation, configuration or test paths.
+ *
+ */
+function inspectSkillReferencePaths(skillFiles) {
+  return skillFiles.flatMap((fileName) =>
+    inspectSkillReferencePathsForFile(fileName, readRequiredFile(fileName)),
+  );
+}
+
+/**
  * Validates lifecycle activation coverage in the activation matrix.
  *
  * @remarks
@@ -918,6 +1036,7 @@ export function runCheck() {
   const { skillNames } = inspection;
 
   findings.push(...inspectSkillCommands(skillFiles));
+  findings.push(...inspectSkillReferencePaths(skillFiles));
   findings.push(...inspectLifecycleActivation());
   findings.push(...inspectSkillTraceability());
 

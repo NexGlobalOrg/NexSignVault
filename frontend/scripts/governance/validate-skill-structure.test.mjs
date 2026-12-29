@@ -103,6 +103,40 @@ const evidenceHeading = "## Evidence";
  */
 const finalLifecyclePhase = "Post-merge verification";
 /**
+ * Reference declaration lines shared by valid and mutated skill fixtures.
+ *
+ * @remarks
+ * Mutations remove or invalidate these lines to verify reference governance.
+ *
+ */
+const validationScriptsLine =
+  "Validation scripts: `frontend/scripts/sample.mjs`.";
+/**
+ * Valid configuration reference declaration shared by skill fixtures.
+ *
+ * @remarks
+ * Mutations remove it to prove missing-declaration detection.
+ *
+ */
+const configurationFilesLine = "Configuration files: `frontend/package.json`.";
+/**
+ * Valid regression test reference declaration shared by skill fixtures.
+ *
+ * @remarks
+ * Mutations remove it to prove missing-declaration detection.
+ *
+ */
+const regressionTestsLine =
+  "Regression tests: `frontend/tests/sample.test.mjs`.";
+/**
+ * Minimal module source written into fixture script and test files.
+ *
+ * @remarks
+ * Shared by the sample validation script and regression test fixtures.
+ *
+ */
+const sampleModuleSource = "export {};\n";
+/**
  * Valid skill fixture containing every required section and command.
  *
  * @remarks
@@ -140,6 +174,12 @@ const validSkill = [
   "## Validation and remediation",
   "",
   validValidationCommand,
+  "",
+  validationScriptsLine,
+  "",
+  configurationFilesLine,
+  "",
+  regressionTestsLine,
   "",
   "## Boundaries",
   "",
@@ -339,6 +379,18 @@ describe("inspectSkillDocument", () => {
     );
   });
 
+  it("requires validation, configuration and regression test declarations", () => {
+    const content = validSkill.replace(configurationFilesLine, "");
+    const findings = inspectSkillDocument(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md`,
+      content,
+    ).findings;
+
+    expect(findings).toContain(
+      `.agents/skills/${fixtureNames.demo}/SKILL.md is missing Configuration files declarations.`,
+    );
+  });
+
   it("rejects metadata without a description value", () => {
     const content = validSkill.replace(`${fixtureNames.descriptionLine}\n`, "");
     const findings = inspectSkillDocument(
@@ -475,6 +527,17 @@ describe("inspectSkillIndex", () => {
         recursive: true,
       });
       writeFileSync(packageManifestPath, '{"scripts":{"test":"vitest run"}}\n');
+      writeFileSync(
+        "node_modules/.skill-check-fixture/frontend/scripts/sample.mjs",
+        sampleModuleSource,
+      );
+      mkdirSync("node_modules/.skill-check-fixture/frontend/tests", {
+        recursive: true,
+      });
+      writeFileSync(
+        "node_modules/.skill-check-fixture/frontend/tests/sample.test.mjs",
+        sampleModuleSource,
+      );
       mkdirSync("node_modules/.skill-check-fixture/frontend/docs/engineering", {
         recursive: true,
       });
@@ -569,6 +632,28 @@ describe("inspectSkillIndex", () => {
       );
       expect(result.stderr).toContain(
         'SKILL_VALIDATION_TRACEABILITY.md is missing "Automated vs semantic validation"',
+      );
+    });
+
+    it("rejects missing or nonexistent skill reference declarations", () => {
+      const script = createFixture();
+      writeFileSync(
+        skillPath,
+        validSkill
+          .replace(
+            validationScriptsLine,
+            "Validation scripts: `frontend/scripts/missing.mjs`.",
+          )
+          .replace(configurationFilesLine, ""),
+      );
+      const result = run(script);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        ".agents/skills/frontend-demo-skill/SKILL.md references missing validation scripts path frontend/scripts/missing.mjs.",
+      );
+      expect(result.stderr).toContain(
+        ".agents/skills/frontend-demo-skill/SKILL.md is missing Configuration files declarations.",
       );
     });
 

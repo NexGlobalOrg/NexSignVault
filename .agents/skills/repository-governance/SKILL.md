@@ -74,6 +74,10 @@ Do not skip plans/changelog/trailers, stage unrelated files, rewrite history, by
 
 Run from `frontend/`: `pnpm implementation:validate`, `pnpm lint:governance`, `pnpm lint:commits -- <base-sha> <head-sha>`, and `pnpm implementation:pr -- <base-sha> <head-sha> <message-file>`; run root `make quality` for repository-wide gates.
 
+Validation scripts: `frontend/scripts/governance/validate-implementation-records.mjs`.
+Configuration files: `commitlint.config.mjs`, `Makefile`, `.github/workflows/quality.yml`.
+Regression tests: `frontend/scripts/governance/validate-implementation-records.test.mjs`, `frontend/scripts/governance/validate-quality-integrity.test.mjs`.
+
 ## Boundaries
 
 This workflow owns frontend-local traceability; each affected repository owns

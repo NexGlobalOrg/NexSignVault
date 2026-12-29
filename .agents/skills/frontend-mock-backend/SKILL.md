@@ -68,6 +68,10 @@ Do not leak mock workers, fixtures, markers, or dependencies into production ass
 - Resolve findings at their source. Do not hide mock dependencies or weaken
   production/demo boundaries to satisfy a checker.
 
+Validation scripts: `frontend/scripts/build/verify-mock-isolation.mjs`, `frontend/scripts/governance/validate-quality-integrity.mjs`.
+Configuration files: `frontend/package.json`, `frontend/vite.config.ts`.
+Regression tests: `frontend/scripts/build/verify-mock-isolation.test.mjs`, `frontend/scripts/governance/validate-quality-integrity.test.mjs`.
+
 ## Boundaries
 
 This skill owns the mock service and its runtime isolation. Use
