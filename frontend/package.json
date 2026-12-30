@@ -59,17 +59,17 @@
     "quality:affected": "node scripts/shared/affected-module-validation.mjs quality"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.25",
+    "@hookform/resolvers": "7.0.29",
     "@nex-ui/react": "file:vendor/gabrielalmeidaflores-nex-ui-0.13.0.tgz",
     "@nexsignvault/contracts": "workspace:*",
     "@nexsignvault/validation": "workspace:*",
-    "@tanstack/react-query": "^5.108.9",
-    "i18next": "27.2.16",
+    "@tanstack/react-query": "^5.108.10",
+    "i18next": "27.2.17",
     "pdfjs-dist": "6.5.438",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-hook-form": "7.94.0",
-    "react-i18next": "18.0.4",
+    "react-i18next": "18.0.5",
     "zod": "4.6.7"
   },
   "devDependencies": {
